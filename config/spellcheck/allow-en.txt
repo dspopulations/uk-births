@@ -1,0 +1,38 @@
+# Project dictionary for cspell.
+#
+# One word per line. Keep in alphabetical order within each group to minimise
+# merge conflicts. British English (en-GB) is the preferred variant.
+
+# Organisations, registers and datasets
+BINOCAR
+CARDRISS
+CARIS
+DHSC
+EUROCAT
+JRC
+NCARDRS
+NDSCR
+NIRADCAR
+NISRA
+NRS
+SLiCCD
+
+# People and conditions named after them
+Alberman
+Graaf
+Patau's
+Skotko
+
+# Statistics and modelling
+ArviZ
+nutpie
+PyMC
+PyTensor
+trisomies
+trisomy
+
+# Tools and code
+dspopulations
+jupytext
+pytest
+uv

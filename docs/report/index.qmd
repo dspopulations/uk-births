@@ -1,0 +1,11 @@
+---
+title: "Report scaffold"
+---
+
+::: {.callout-note title="AI-assisted"}
+AI-assisted draft by Claude Code (Opus 5.5).
+:::
+
+This Quarto book is a scaffold. It will hold the study's technical report once there are data and results to report.
+
+The planned chapters are the sources and their checks, descriptive trends, the models, and projections. See the [study plan](https://github.com/dspopulations/uk-births/blob/main/plans/readme.md).
