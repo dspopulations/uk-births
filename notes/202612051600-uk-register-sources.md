@@ -3,11 +3,11 @@
 
 # UK registers of births with Down syndrome: a first review of sources
 
-Note dated 5 December 2026. It records what an initial search found about each source, before any raw files were collected. Much of it comes from search results and report summaries rather than full reading, so each source record must check it again.
+Note dated 5 December 2026. It records what an initial search found about each source, before any raw files were collected. Much of it comes from search results and report summaries rather than full reading, so each source record must check it again. It was corrected on 6 December 2026, after a review of the scaffold, for the NDSCR periods, NCARDRS coverage of Down syndrome and the Northern Ireland tables.
 
 ## Summary
 
-England has a register series of live births with Down syndrome from 2015, from NCARDRS. It covered all of England only from April 2017, and changed its definitions in 2018 and 2020. Before that, NDSCR covered England and Wales from 1989. Wales has had its own register, CARIS, since 1998. Scotland's register, CARDRISS, covers births from 2021, and earlier Scottish figures use a different method. Northern Ireland has no register. EUROCAT holds data from the English and Welsh registers on common definitions.
+England has a register series of live births with Down syndrome from 2015, from NCARDRS. Its Down syndrome figures cover all of England from 2015, although other anomalies were registered across England only from April 2017. It changed its definitions in 2018 and 2020. Before that, NDSCR covered England and Wales from 1989. Wales has had its own register, CARIS, since 1998. Scotland's register, CARDRISS, covers births from 2021, and earlier Scottish figures use a different method. Northern Ireland has no register, but the Public Health Agency publishes yearly counts from its child health systems. EUROCAT holds data from the English and Welsh registers on common definitions.
 
 The DHSC abortion statistics under ground E are not usable as a count of terminations for Down syndrome.
 
@@ -16,12 +16,14 @@ The DHSC abortion statistics under ground E are not usable as a count of termina
 - NDSCR started on 1 January 1989. It collected a form for each diagnosis from the clinical cytogenetics laboratories in England and Wales ([first-year results](https://pmc.ncbi.nlm.nih.gov/articles/PMC1050608)).
 - It was incorporated into NCARDRS in 2015, according to the NCARDRS 2017 report.
 - The NCARDRS 2017 and 2018 reports say NDSCR data show live birth prevalence "largely stable since 2005", though not directly comparable with NCARDRS.
-- [Morris and Alberman 2009](https://www.bmj.com/content/339/bmj.b3794) gives live births and prenatal diagnoses for 1989 to 2008.
+- [Morris and Alberman 2009](https://www.bmj.com/content/339/bmj.b3794) gives live births and prenatal diagnoses for 1989 to 2008. Its Table 1 counts by financial year of diagnosis, April to March, from 1989/90 to 2007/08.
+- For live births, Table 1 gives the reported count and an estimate that includes 6% of unknown outcomes. For 2007/08 these are 730 and 743.
 - [Find where the NDSCR annual reports are archived, and the last birth year they cover.]
 
 ## England: NCARDRS, from 2015
 
-- NCARDRS began on 1 April 2015 under Public Health England, and covered all of England from 1 April 2017.
+- NCARDRS began on 1 April 2015 under Public Health England. It registered congenital anomalies across all of England from 1 April 2017.
+- Its figures for Down syndrome cover the whole of England from 2015 (2017 report, chapter 5).
 - Public Health England closed in October 2021. NCARDRS moved to NHS Digital, which later merged into NHS England.
 - Each release revises earlier years as late diagnoses arrive. The 2023 release restated 2018 to 2022 in its data table 3a.
 
@@ -39,7 +41,8 @@ Live births with Down syndrome per 10,000 live births in England, as each report
 
 The 2018 and 2019 reports give their intervals only in a table published as an image. Changes in method:
 
-- The 2017 report pools 2015 to 2017 for the whole of England, although coverage was partial until April 2017.
+- The 2017 report gives Down syndrome figures for the whole of England for babies delivered from 1 January 2015 to 31 December 2017.
+- The same report warns that newer regions more often lacked the gestation and outcome. Some miscarriages before 20 weeks were therefore counted, and it says the national prevalence is likely overestimated. It reports timing and outcome only for the 7 established regions.
 - The 2018 report stopped counting several kinds of early fetal loss. This lowered total prevalence but not live birth prevalence.
 - The 2020 report counted partial trisomies within Down syndrome for the first time.
 - The 2021 figure includes the Crown Dependencies. The 2023 report says NCARDRS has not collected their data since 2021.
@@ -74,6 +77,7 @@ Reports read on 5 December 2026:
 - A [Public Health Scotland report from 2021](https://publichealthscotland.scot/media/9504/2021-10-05-congenitalanomaliesinscotland2019-main-report.pdf) says discussions on setting one up were under way.
 - A [Northern Ireland Rare Disease and Congenital Abnormality Registry](https://raremap.co.uk/organisation/northern-ireland-rare-disease-and-congenital-abnormality-registry-niradcar/) is described as in development. [Check whether it publishes data.]
 - The Public Health Agency's [core tables](https://www.publichealth.hscni.net/sites/default/files/Core%20Tables%202016%20-%20final%20-%208%20Dec%202017_0.pdf) give Down syndrome births by maternal age for 2012 to 2016.
+- The [2022 core tables](https://www.publichealth.hscni.net/sites/default/files/2024-03/Core%20Tables%202022%20-%20final.pdf) give Down syndrome counts and rates for each year from 2013 to 2022 (table 14a), and by maternal-age band for 2018 to 2022 pooled (table 14b). Rates are per 1,000 total registered births. Counts below 5 are suppressed, and their rates are calculated on 3 cases. [Check whether the counts include stillbirths and terminations.]
 - A [parliamentary answer](https://api.parliament.uk/historic-hansard/written-answers/2004/mar/17/birth-statistics) gave counts for 1999 to 2003 from the Child Health System.
 
 ## EUROCAT

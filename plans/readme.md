@@ -9,7 +9,7 @@
 ## Aims
 
 1. Build a reliable yearly series of live births with Down syndrome for each UK nation, as far back as the sources allow. Keep every published version of each figure.
-2. Separate the three drivers of that series: the number of births, mothers' ages, and the share of pregnancies with Down syndrome that end before birth.
+2. Separate the three drivers of that series: the number of births, mothers' ages, and the reduction in live births that follows prenatal screening and termination.
 3. Model the trends with PyMC, with stated uncertainty, and project them from official projections of births.
 4. Later, and only if the data review supports it, model the factors behind the trends, such as changes in prenatal screening.
 
@@ -19,7 +19,7 @@ Live births with Down syndrome in a year can be written as:
 
 > live births = Σ over mother's age (births × chance of Down syndrome at that age) × (1 − reduction)
 
-The chance of Down syndrome at each maternal age comes from the Morris curve, which was fitted to NDSCR data for England and Wales ([Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2), with the [2005 correction](https://doi.org/10.1258/096914105775220679)). The sum gives expected births: the number that mothers' ages alone would produce if no affected pregnancy ended before birth.
+The chance of Down syndrome at each maternal age comes from the Morris curve, which was fitted to NDSCR data for England and Wales ([Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2), with the [2005 correction](https://doi.org/10.1258/096914105775220679)). The sum gives expected births: the live births with Down syndrome that mothers' ages alone would produce without prenatal screening and selective termination. The curve counts live births, so it already leaves out affected pregnancies that would end in miscarriage or stillbirth.
 
 The reduction is the share of those expected births that are not born alive, mostly because of termination after a prenatal diagnosis, net of the miscarriages that would have happened anyway. The ratio of recorded live births to expected births is therefore (1 − reduction), multiplied by the register's completeness.
 
@@ -30,6 +30,9 @@ This splits a trend into fewer births, older mothers, and more screening and ter
 - Registers count diagnoses that reach them. A fall in recorded births can reflect fewer births or less complete recording. Comparing sources helps to separate the two, but cannot rule out a bias they share.
 - Registers revise earlier years as late diagnoses arrive. The latest year of any release is the least complete.
 - Definitions change. NCARDRS counted partial trisomies within Down syndrome from its 2020 report, and stopped counting some early fetal losses from its 2018 report.
+- Sources count over different periods and events. The NCARDRS 2017 report counts babies delivered in each calendar year. Morris and Alberman 2009 give NDSCR figures by financial year of diagnosis, from April to March. The study keeps each source's period, and converts between them only under a stated assumption.
+- Some sources give an estimate beside the recorded count, such as live births allowing for pregnancies with unknown outcomes. The study keeps both and marks which is which.
+- Some sources give births only in maternal-age bands. The chance of Down syndrome rises steeply with age, so expected births then depend on how births spread within each band, and a change in the bands published could create a trend on its own. The study uses single years of age where they exist, and states the assumption where they do not.
 - The Morris curve was fitted to NDSCR data for [check which years]. If the chance of Down syndrome at a given maternal age has changed since, expected births will be biased. The study cannot test this without independent data.
 - Northern Ireland has no register. Its figures will rest more on assumptions than those of the other nations.
 
@@ -37,17 +40,17 @@ This splits a trend into fewer births, older mothers, and more screening and ter
 
 Phase 1 is England and Wales, which have the longest series. See the [data guide](../data/readme.md) for the status of each source.
 
-| Phase | Source                                                                                                                | Coverage                                                                             |
-| ----: | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-|     1 | NCARDRS annual reports and data tables, including the restated tables                                                 | England, 2015 to 2023, with full coverage from April 2017                            |
-|     1 | NDSCR: [Morris and Alberman 2009](https://www.bmj.com/content/339/bmj.b3794) and annual reports [find where archived] | England and Wales, 1989 to [check the last year published]                           |
-|     1 | CARIS annual reviews and data tables                                                                                  | Wales, 1998 to 2024                                                                  |
-|     1 | ONS births by single year of mother's age                                                                             | England and Wales                                                                    |
-|     2 | EUROCAT prevalence tables for UK registries                                                                           | Wales, England through NCARDRS, and former English regional registers such as Wessex |
-|     3 | CARDRISS, and earlier Public Health Scotland releases on a different method                                           | Scotland, 2000 to 2024, with a break at 2021 [check coverage of 2019 and 2020]       |
-|     3 | NRS births by mother's age                                                                                            | Scotland                                                                             |
-|     3 | Public Health Agency core tables, NISRA births, and a data request for later years                                    | Northern Ireland                                                                     |
-|     4 | Published estimates for comparison, such as de Graaf et al. 2021                                                      | Varies                                                                               |
+| Phase | Source                                                                                                                | Coverage                                                                                                                         |
+| ----: | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+|     1 | NCARDRS annual reports and data tables, including the restated tables                                                 | England, 2015 to 2023; outcomes less complete in newer regions in 2015 to 2017                                                   |
+|     1 | NDSCR: [Morris and Alberman 2009](https://www.bmj.com/content/339/bmj.b3794) and annual reports [find where archived] | England and Wales, by financial year of diagnosis from 1989/90 to 2007/08, and annual reports to [check the last year published] |
+|     1 | CARIS annual reviews and data tables                                                                                  | Wales, 1998 to 2024                                                                                                              |
+|     1 | ONS births by single year of mother's age                                                                             | England and Wales                                                                                                                |
+|     2 | EUROCAT prevalence tables for UK registries                                                                           | Wales, England through NCARDRS, and former English regional registers such as Wessex                                             |
+|     3 | CARDRISS, and earlier Public Health Scotland releases on a different method                                           | Scotland, 2000 to 2024, with a break at 2021 [check coverage of 2019 and 2020]                                                   |
+|     3 | NRS births by mother's age                                                                                            | Scotland                                                                                                                         |
+|     3 | Public Health Agency core tables and NISRA births                                                                     | Northern Ireland, 2013 to 2022 in the 2022 tables, and maternal-age bands for 2018 to 2022 pooled                                |
+|     4 | Published estimates for comparison, such as de Graaf et al. 2021                                                      | Varies                                                                                                                           |
 
 The DHSC abortion statistics under ground E are excluded. The Department of Health's matching against NDSCR found terminations for Down syndrome under-reported ([2012 data](https://assets.publishing.service.gov.uk/media/5a7dd4b640f0b65d8b4e3c3c/data_matching_and_under_reporting_HSA4s_final_230514.pdf), [2013 data](https://www.gov.uk/government/publications/reporting-of-abortions-with-fetal-abnormalities-2013)). The registers count terminations themselves.
 
@@ -82,4 +85,4 @@ The DHSC abortion statistics under ground E are excluded. The Department of Heal
 ## Open decisions
 
 - Move the Morris curve from the US births study into `dse-research-utils`, so both studies use one copy.
-- Decide whether to request NDSCR data for 2009 to 2014, and Northern Ireland data after 2016, if they are not published.
+- Decide whether to request NDSCR data for 2009 to 2014 if they are not published, and Northern Ireland counts by outcome.

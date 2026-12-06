@@ -23,8 +23,8 @@ RECORDED_COLOUR = CHART_COLOURS[5]
 """Births with Down syndrome as a source recorded them."""
 
 EXPECTED_COLOUR = CHART_COLOURS[0]
-"""Expected births with Down syndrome from mothers' ages, with no prenatal
-reduction."""
+"""Expected live births with Down syndrome from mothers' ages, without prenatal
+screening and selective termination."""
 
 ESTIMATED_COLOUR = CHART_COLOURS[2]
 """Births with Down syndrome estimated by a model."""

@@ -37,3 +37,8 @@
 *.xlsx      binary
 *.xls       binary
 *.ods       binary
+
+# Raw downloads: keep the published bytes, so each file still matches the
+# checksum in its source record. This overrides the rules above.
+data/raw/** -text -eol
+data/raw/README.md text eol=lf

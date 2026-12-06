@@ -6,10 +6,11 @@
 Two tables in ``data/`` hold the study's data:
 
 - ``register-observations.csv``: counts and rates of births with Down syndrome
-  as each source published them, one row per release, nation, area, period,
-  outcome and case definition.
-- ``births-by-mother-age.csv``: all births by nation, year and mother's age,
-  the denominators for expected births.
+  as each source published them. A row covers one release, nation, area,
+  period, maternal-age band, outcome and case definition, and holds either
+  the figure the source reported or the source's own estimate.
+- ``births-by-mother-age.csv``: all births by nation, calendar year and
+  mother's age, the denominators for expected births.
 
 Each row names the release it came from. A restated figure is a new row with
 its own release and vintage, so every published version stays in the data.
@@ -20,7 +21,7 @@ reports everything wrong with a table.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,6 +43,14 @@ OUTCOMES: tuple[str, ...] = ("live_birth", "fetal_death", "termination", "total"
 
 VINTAGES: tuple[str, ...] = ("first_published", "restated")
 """Whether a release first published a figure or revised an earlier one."""
+
+DATED_BY: tuple[str, ...] = ("pregnancy_end", "diagnosis")
+"""What places a case in a period: the date of birth or other end of
+pregnancy, or the date of diagnosis."""
+
+FIGURE_TYPES: tuple[str, ...] = ("reported", "estimated")
+"""Whether a figure is the source's count as recorded, or the source's own
+estimate, such as one that allows for unknown outcomes."""
 
 DENOMINATORS: tuple[str, ...] = ("live_births", "total_births")
 """Births a rate is expressed over. Total births include stillbirths."""
@@ -75,12 +84,38 @@ REGISTER_COLUMNS: tuple[Column, ...] = (
     Column(
         "area", "A region within the nation, or empty for all of it.", required=False
     ),
-    Column("year_start", "First birth year covered."),
-    Column("year_end", "Last birth year covered. Equal to year_start for one year."),
+    Column("period_start", "First day of the period covered, as YYYY-MM-DD."),
+    Column(
+        "period_end",
+        "Last day of the period covered, as YYYY-MM-DD. A calendar year ends on "
+        "31 December, and a financial year runs from 1 April to 31 March.",
+    ),
+    Column(
+        "dated_by",
+        "pregnancy_end if cases fall in the period by the date of birth or other "
+        "end of pregnancy, or diagnosis if by the date of diagnosis.",
+    ),
+    Column(
+        "mother_age_low",
+        "Lowest maternal age in the band, or empty for all ages or an open band "
+        "such as under 20.",
+        required=False,
+    ),
+    Column(
+        "mother_age_high",
+        "Highest maternal age in the band, or empty for all ages or an open band "
+        "such as 45 and over.",
+        required=False,
+    ),
     Column("outcome", "live_birth, fetal_death, termination or total."),
     Column(
         "definition",
         "The case definition, described in the source record, such as ncardrs-2020.",
+    ),
+    Column(
+        "figure_type",
+        "reported for the source's count as recorded, or estimated for the "
+        "source's own estimate, such as one that allows for unknown outcomes.",
     ),
     Column("count", "Babies or pregnancies with Down syndrome.", required=False),
     Column("denominator_type", "live_births or total_births.", required=False),
@@ -97,7 +132,7 @@ BIRTHS_COLUMNS: tuple[Column, ...] = (
     Column("release", "The publication the figures were read from."),
     Column("published", "Publication date of the release, as YYYY-MM-DD."),
     Column("nation", "The nation covered."),
-    Column("year", "Birth year."),
+    Column("year", "Calendar year of birth."),
     Column(
         "mother_age_low",
         "Lowest age in the band, or empty for an open band such as under 20.",
@@ -117,10 +152,14 @@ _REGISTER_KEY = (
     "release",
     "nation",
     "area",
-    "year_start",
-    "year_end",
+    "period_start",
+    "period_end",
+    "dated_by",
+    "mother_age_low",
+    "mother_age_high",
     "outcome",
     "definition",
+    "figure_type",
     "denominator_type",
 )
 _BIRTHS_KEY = (
@@ -196,7 +235,8 @@ def _check_allowed(
         )
 
 
-def _check_dates(frame: pd.DataFrame, column: str, problems: list[str]) -> None:
+def _dates(frame: pd.DataFrame, column: str, problems: list[str]) -> pd.Series:
+    """Return ``column`` as dates, noting values that are not YYYY-MM-DD."""
     present = ~_missing(frame[column])
     parsed = pd.to_datetime(
         frame[column].where(present), format="%Y-%m-%d", errors="coerce"
@@ -204,16 +244,53 @@ def _check_dates(frame: pd.DataFrame, column: str, problems: list[str]) -> None:
     bad = present & parsed.isna()
     if bad.any():
         problems.append(f"{column}: not a YYYY-MM-DD date on lines {_lines(bad)}")
+    return parsed
 
 
-def _check_unique(frame: pd.DataFrame, key: Sequence[str], problems: list[str]) -> None:
-    repeated = (
-        frame.astype("string").fillna("").duplicated(subset=list(key), keep=False)
-    )
+def _by_value(
+    frame: pd.DataFrame, columns: Sequence[str], parsed: Mapping[str, pd.Series]
+) -> pd.DataFrame:
+    """Return ``columns`` as text, with each parsed column written one way.
+
+    A year written as 2023 or 2023.0, or an age as 30 or 30.0, then compares
+    equal. Values that did not parse keep their text, as other checks report
+    them.
+    """
+    keyed = frame[list(columns)].astype("string").fillna("")
+    for column, values in parsed.items():
+        if column not in keyed.columns:
+            continue
+        if pd.api.types.is_datetime64_any_dtype(values):
+            text = values.dt.strftime("%Y-%m-%d").astype("string")
+        else:
+            text = values.astype("string")
+        keyed[column] = text.where(values.notna(), keyed[column])
+    return keyed
+
+
+def _check_unique(
+    frame: pd.DataFrame,
+    key: Sequence[str],
+    parsed: Mapping[str, pd.Series],
+    problems: list[str],
+) -> None:
+    repeated = _by_value(frame, key, parsed).duplicated(keep=False)
     if repeated.any():
         problems.append(
             f"rows repeat the key ({', '.join(key)}) on lines {_lines(repeated)}"
         )
+
+
+def _age_bands(frame: pd.DataFrame, problems: list[str]) -> tuple[pd.Series, pd.Series]:
+    """Return the maternal-age bounds, noting bad values and reversed bands."""
+    low = _numeric(frame, "mother_age_low", problems, whole=True)
+    high = _numeric(frame, "mother_age_high", problems, whole=True)
+    reversed_ages = low.notna() & high.notna() & (high < low)
+    if reversed_ages.any():
+        problems.append(
+            f"mother_age_high below mother_age_low on lines {_lines(reversed_ages)}"
+        )
+    return low, high
 
 
 def _check_one_date_per_release(frame: pd.DataFrame, problems: list[str]) -> None:
@@ -234,7 +311,7 @@ def _rate_tolerance(rates: pd.Series) -> pd.Series:
 
 
 def _overlapping_bands(
-    frame: pd.DataFrame, low: pd.Series, high: pd.Series
+    frame: pd.DataFrame, low: pd.Series, high: pd.Series, year: pd.Series
 ) -> pd.Series:
     """True for each maternal-age band that shares an age with another band
     of the same source, release, nation and year.
@@ -248,7 +325,7 @@ def _overlapping_bands(
     usable = ((low.notna() | high.notna()) & ~unreadable).to_numpy(copy=True)
     start = low.fillna(-np.inf).to_numpy()
     stop = high.fillna(np.inf).to_numpy()
-    tables = frame[list(_BIRTHS_TABLE)].astype("string").fillna("")
+    tables = _by_value(frame, _BIRTHS_TABLE, {"year": year})
     codes = tables.groupby(list(_BIRTHS_TABLE), sort=False).ngroup().to_numpy()
     overlapping = np.zeros(len(frame), dtype=bool)
     for code in np.unique(codes):
@@ -269,15 +346,20 @@ def check_register_observations(frame: pd.DataFrame) -> list[str]:
 
     _check_allowed(frame, "vintage", VINTAGES, problems)
     _check_allowed(frame, "nation", NATIONS, problems)
+    _check_allowed(frame, "dated_by", DATED_BY, problems)
     _check_allowed(frame, "outcome", OUTCOMES, problems)
+    _check_allowed(frame, "figure_type", FIGURE_TYPES, problems)
     _check_allowed(frame, "denominator_type", DENOMINATORS, problems)
-    _check_dates(frame, "published", problems)
+    _dates(frame, "published", problems)
 
-    start = _numeric(frame, "year_start", problems, whole=True)
-    end = _numeric(frame, "year_end", problems, whole=True)
-    reversed_years = start.notna() & end.notna() & (end < start)
-    if reversed_years.any():
-        problems.append(f"year_end before year_start on lines {_lines(reversed_years)}")
+    start = _dates(frame, "period_start", problems)
+    end = _dates(frame, "period_end", problems)
+    reversed_period = start.notna() & end.notna() & (end < start)
+    if reversed_period.any():
+        problems.append(
+            f"period_end before period_start on lines {_lines(reversed_period)}"
+        )
+    age_low, age_high = _age_bands(frame, problems)
 
     count = _numeric(frame, "count", problems, whole=True)
     denominator = _numeric(frame, "denominator", problems, whole=True)
@@ -337,7 +419,13 @@ def check_register_observations(frame: pd.DataFrame) -> list[str]:
             f"rate_per_10000: outside its interval on lines {_lines(outside)}"
         )
 
-    _check_unique(frame, _REGISTER_KEY, problems)
+    parsed = {
+        "period_start": start,
+        "period_end": end,
+        "mother_age_low": age_low,
+        "mother_age_high": age_high,
+    }
+    _check_unique(frame, _REGISTER_KEY, parsed, problems)
     _check_one_date_per_release(frame, problems)
     return problems
 
@@ -349,30 +437,25 @@ def check_births_by_mother_age(frame: pd.DataFrame) -> list[str]:
         return problems
 
     _check_allowed(frame, "nation", NATIONS, problems)
-    _check_dates(frame, "published", problems)
-    _numeric(frame, "year", problems, whole=True)
-    low = _numeric(frame, "mother_age_low", problems, whole=True)
-    high = _numeric(frame, "mother_age_high", problems, whole=True)
+    _dates(frame, "published", problems)
+    year = _numeric(frame, "year", problems, whole=True)
+    low, high = _age_bands(frame, problems)
     births = _numeric(frame, "births", problems, whole=True)
 
     unbounded = low.isna() & high.isna()
     if unbounded.any():
         problems.append(f"mother's age: both bounds empty on lines {_lines(unbounded)}")
-    reversed_ages = low.notna() & high.notna() & (high < low)
-    if reversed_ages.any():
-        problems.append(
-            f"mother_age_high below mother_age_low on lines {_lines(reversed_ages)}"
-        )
     if (births < 0).any():
         problems.append(f"births: negative on lines {_lines(births < 0)}")
-    overlapping = _overlapping_bands(frame, low, high)
+    overlapping = _overlapping_bands(frame, low, high, year)
     if overlapping.any():
         problems.append(
             "mother's age: bands overlap within one source, release, nation and "
             f"year on lines {_lines(overlapping)}"
         )
 
-    _check_unique(frame, _BIRTHS_KEY, problems)
+    parsed = {"year": year, "mother_age_low": low, "mother_age_high": high}
+    _check_unique(frame, _BIRTHS_KEY, parsed, problems)
     _check_one_date_per_release(frame, problems)
     return problems
 

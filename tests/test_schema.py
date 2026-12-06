@@ -29,10 +29,14 @@ def _register_row(**overrides: object) -> dict[str, object]:
         "vintage": "first_published",
         "nation": "England",
         "area": "",
-        "year_start": 2023,
-        "year_end": 2023,
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "dated_by": "pregnancy_end",
+        "mother_age_low": None,
+        "mother_age_high": None,
         "outcome": "live_birth",
         "definition": "example-2020",
+        "figure_type": "reported",
         "count": 600,
         "denominator_type": "live_births",
         "denominator": 520_000,
@@ -103,6 +107,44 @@ def test_register_allows_one_count_over_two_denominators():
     assert check_register_observations(_register(_register_row(), over_total)) == []
 
 
+def test_register_keeps_reported_and_estimated_figures():
+    # A financial year of diagnosis, with the count the register recorded and
+    # the source's estimate allowing for unknown outcomes.
+    financial_year = {
+        "period_start": "2007-04-01",
+        "period_end": "2008-03-31",
+        "dated_by": "diagnosis",
+        "denominator_type": None,
+        "denominator": None,
+        "rate_per_10000": None,
+        "ci_low": None,
+        "ci_high": None,
+    }
+    reported = _register_row(**financial_year, count=730)
+    estimated = _register_row(**financial_year, count=743, figure_type="estimated")
+    assert check_register_observations(_register(reported, estimated)) == []
+
+
+def test_register_keeps_maternal_age_bands():
+    bands = [(None, 19), (20, 24), (25, 29), (30, 34), (35, 39), (40, 44), (45, None)]
+    pooled = {
+        "period_start": "2018-01-01",
+        "period_end": "2022-12-31",
+        "outcome": "total",
+        "denominator_type": "total_births",
+        "denominator": None,
+        "rate_per_10000": None,
+        "ci_low": None,
+        "ci_high": None,
+    }
+    rows = [
+        _register_row(**pooled, mother_age_low=low, mother_age_high=high, count=10)
+        for low, high in bands
+    ]
+    rows.append(_register_row(**pooled, count=175))
+    assert check_register_observations(_register(*rows)) == []
+
+
 @pytest.mark.parametrize("rate", ["12", "11.5", "11.54"])
 def test_register_rate_tolerance_follows_published_digits(rate: str):
     # 600 / 520,000 births is 11.538 per 10,000.
@@ -117,7 +159,15 @@ def test_register_rate_tolerance_follows_published_digits(rate: str):
         ({"outcome": "stillbirth"}, "outcome: not one of"),
         ({"vintage": "revised"}, "vintage: not one of"),
         ({"published": "5 Nov 2025"}, "published: not a YYYY-MM-DD date"),
-        ({"year_end": 2022}, "year_end before year_start"),
+        ({"period_end": "2022-12-31"}, "period_end before period_start"),
+        ({"period_start": "2023"}, "period_start: not a YYYY-MM-DD date"),
+        ({"dated_by": "registration"}, "dated_by: not one of"),
+        ({"figure_type": "modelled"}, "figure_type: not one of"),
+        (
+            {"mother_age_low": 40, "mother_age_high": 35},
+            "mother_age_high below mother_age_low",
+        ),
+        ({"mother_age_low": 30.5}, "mother_age_low: not a whole number"),
         ({"count": 600.5}, "count: not a whole number"),
         ({"count": -1, "rate_per_10000": None}, "count: negative"),
         ({"denominator_type": None}, "denominator_type: empty beside a denominator"),
@@ -155,6 +205,14 @@ def test_register_reports_missing_and_unexpected_columns():
 
 def test_register_rejects_repeated_keys():
     frame = _register(_register_row(), _register_row())
+    assert any("repeat the key" in p for p in check_register_observations(frame))
+
+
+def test_register_compares_keys_by_value():
+    frame = _register(
+        _register_row(mother_age_low=30, mother_age_high=34),
+        _register_row(mother_age_low="30.0", mother_age_high="34"),
+    )
     assert any("repeat the key" in p for p in check_register_observations(frame))
 
 
@@ -201,6 +259,17 @@ def test_births_rejects_overlapping_bands():
     assert any("bands overlap" in p and "lines 2, 3, 4, 5" in p for p in problems), (
         problems
     )
+
+
+def test_births_compares_years_by_value():
+    repeated = _births(_births_row(), _births_row(year="2023.0"))
+    assert any("repeat the key" in p for p in check_births_by_mother_age(repeated))
+
+    overlapping = _births(
+        _births_row(mother_age_low=20, mother_age_high=24),
+        _births_row(year="2023.0", mother_age_low=22, mother_age_high=26),
+    )
+    assert any("bands overlap" in p for p in check_births_by_mother_age(overlapping))
 
 
 def _record(sources_dir: Path, name: str) -> None:

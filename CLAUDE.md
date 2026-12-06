@@ -12,7 +12,7 @@ This repository tracks live births of babies with Down syndrome in each UK natio
 Keep these quantities apart:
 
 - **Recorded counts**: what a register or other source published.
-- **Expected births**: births by mother's age multiplied by a maternal-age risk curve. They show what mothers' ages alone would give if no affected pregnancy ended before birth. They are not an estimate of true prevalence.
+- **Expected births**: births by mother's age multiplied by a maternal-age risk curve. With the Morris curve, they are the live births that mothers' ages alone would give without prenatal screening and selective termination. The curve counts live births, so it already leaves out affected pregnancies that would end in miscarriage or stillbirth. They are not an estimate of true prevalence.
 - **Modelled estimates**: posterior quantities from a model. They depend on its assumptions and on external information.
 
 A register's count is not the true number of births with Down syndrome. Registers differ in coverage, definitions and completeness, and they revise earlier years as diagnoses arrive.
@@ -83,6 +83,9 @@ Read `data/readme.md` and `docs/data-preparation.md` before adding a source or c
 - Give each source a record in `data/sources/`, using the template in `data/sources/README.md`.
 - Build the tidy tables in `data/` from the raw files with code. Do not type figures into CSV files by hand. Where a figure exists only in a PDF's text, the parser must say where it was read.
 - Keep every published version of a figure. A restated figure is a new row with its own `release` and `vintage`, not a replacement.
+- Keep each source's period and the event that dates its cases, such as the calendar year of delivery or the financial year of diagnosis. Convert between them only under a stated assumption.
+- Keep a source's own estimates, such as one that allows for unknown outcomes, apart from its recorded counts, with `figure_type`.
+- Compute expected births from single years of mother's age where a source gives them. For wider bands, state the assumption about how births spread within each band.
 - Give each case definition an identifier in the `definition` column, and describe in the source record what it includes, such as partial trisomies. A change of definition gets a new identifier.
 - Do not use the DHSC abortion statistics under ground E as a count of terminations for Down syndrome. The Department of Health's own matching against NDSCR found them under-reported. Use the registers' counts by outcome.
 - Commit raw files only when their licence allows redistribution. Record the licence in the source record.

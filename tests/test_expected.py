@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from dspopulations_uk_births.expected import expected_births, representative_age
+from dspopulations_uk_births.expected import band_chance, expected_births
 
 
 def _linear_risk(ages: np.ndarray) -> np.ndarray:
@@ -17,16 +17,93 @@ def _linear_risk(ages: np.ndarray) -> np.ndarray:
     return ages / 10_000
 
 
-def test_representative_age_handles_open_and_closed_bands():
-    low = pd.Series([None, 30, 40, 45])
-    high = pd.Series([19, 30, 44, None])
-    ages = representative_age(low, high)
-    assert ages.tolist() == [19.0, 30.0, 42.0, 45.0]
+def _steep_risk(ages: np.ndarray) -> np.ndarray:
+    """A toy risk curve that, like the Morris curve, rises faster with age."""
+    return 0.001 * 1.3 ** (ages - 30)
 
 
-def test_representative_age_needs_a_bound():
+def _births(**columns: list[object]) -> pd.DataFrame:
+    rows = len(columns["births"])
+    base: dict[str, list[object]] = {
+        "source": ["ons"] * rows,
+        "release": ["ons-2024"] * rows,
+        "nation": ["England"] * rows,
+        "year": [2024] * rows,
+    }
+    return pd.DataFrame(base | columns)
+
+
+def test_band_chance_reads_single_years():
+    chance = band_chance(pd.Series([30, 40]), pd.Series([30, 40]), _linear_risk)
+    assert chance.tolist() == pytest.approx([0.003, 0.004])
+
+
+@pytest.mark.parametrize(("low", "high"), [(35, 39), (None, 19), (45, None)])
+def test_band_chance_rejects_wider_bands_by_default(low: object, high: object):
+    with pytest.raises(ValueError, match="single years of age"):
+        band_chance(pd.Series([low]), pd.Series([high]), _linear_risk)
+
+
+def test_band_chance_averages_over_a_band_when_asked():
+    chance = band_chance(
+        pd.Series([None, 35, 45]),
+        pd.Series([19, 39, None]),
+        _steep_risk,
+        within_band="uniform",
+        youngest=15,
+        oldest=49,
+    )
+    expected = [
+        np.mean(_steep_risk(np.arange(15, 20.0))),
+        np.mean(_steep_risk(np.arange(35, 40.0))),
+        np.mean(_steep_risk(np.arange(45, 50.0))),
+    ]
+    assert chance.tolist() == pytest.approx(expected)
+
+
+def test_band_chance_needs_limits_for_open_bands():
+    with pytest.raises(ValueError, match="needs youngest"):
+        band_chance(
+            pd.Series([None]), pd.Series([19]), _linear_risk, within_band="uniform"
+        )
+    with pytest.raises(ValueError, match="needs oldest"):
+        band_chance(
+            pd.Series([45]), pd.Series([None]), _linear_risk, within_band="uniform"
+        )
+    with pytest.raises(ValueError, match="check youngest and oldest"):
+        band_chance(
+            pd.Series([None]),
+            pd.Series([14]),
+            _linear_risk,
+            within_band="uniform",
+            youngest=15,
+        )
+
+
+def test_band_chance_needs_a_bound():
     with pytest.raises(ValueError, match="at least one bound"):
-        representative_age(pd.Series([None]), pd.Series([None]))
+        band_chance(pd.Series([None]), pd.Series([None]), _linear_risk)
+
+
+def test_grouped_bands_depend_on_the_spread_within_them():
+    # 900 births at 35 and 100 at 39 give fewer expected births than the
+    # same 1,000 births spread evenly from 35 to 39, because the chance rises
+    # with age. A single band of 35 to 39 cannot tell the two apart.
+    skewed = _births(
+        mother_age_low=[35, 39], mother_age_high=[35, 39], births=[900, 100]
+    )
+    even = _births(
+        mother_age_low=list(range(35, 40)),
+        mother_age_high=list(range(35, 40)),
+        births=[200] * 5,
+    )
+    banded = _births(mother_age_low=[35], mother_age_high=[39], births=[1_000])
+
+    by_year = expected_births(skewed, _steep_risk)["expected"].iloc[0]
+    by_even_year = expected_births(even, _steep_risk)["expected"].iloc[0]
+    by_band = expected_births(banded, _steep_risk, within_band="uniform")
+    assert by_year < by_even_year
+    assert by_band["expected"].iloc[0] == pytest.approx(by_even_year)
 
 
 def test_expected_births_sums_over_age_bands():
@@ -82,4 +159,19 @@ def test_expected_births_rejects_rows_without_a_group():
         }
     )
     with pytest.raises(ValueError, match="missing in release"):
+        expected_births(births, _linear_risk)
+
+
+@pytest.mark.parametrize(
+    "counts", [[None, None], [100, None]], ids=["all missing", "one missing"]
+)
+def test_expected_births_rejects_missing_counts(counts: list[object]):
+    births = _births(mother_age_low=[30, 31], mother_age_high=[30, 31], births=counts)
+    with pytest.raises(ValueError, match="Births are missing"):
+        expected_births(births, _linear_risk)
+
+
+def test_expected_births_rejects_negative_counts():
+    births = _births(mother_age_low=[30], mother_age_high=[30], births=[-1])
+    with pytest.raises(ValueError, match="Births are negative"):
         expected_births(births, _linear_risk)

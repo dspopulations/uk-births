@@ -16,7 +16,7 @@ The registers that count births with Down syndrome have changed several times:
 - Scotland's register, CARDRISS, counts births from 2021.
 - Northern Ireland has no register.
 
-The study puts these sources into one series, keeps every published version of each figure, and checks the sources against each other and against EUROCAT. It then models the trends with PyMC. It separates three drivers: the number of births, mothers' ages, and the share of pregnancies with Down syndrome that end before birth.
+The study puts these sources into one series, keeps every published version of each figure, and checks the sources against each other and against EUROCAT. It then models the trends with PyMC. It separates three drivers: the number of births, mothers' ages, and the reduction in live births that follows prenatal screening and termination.
 
 ## Documentation
 
