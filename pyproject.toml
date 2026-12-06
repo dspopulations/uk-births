@@ -1,0 +1,95 @@
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dspopulations-uk-births"
+dynamic = ["version"]
+description = "Trends in live births of babies with Down syndrome in the UK."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Frank Buckley" }]
+
+# The scientific stack comes from `dse-research-utils`, which declares the
+# shared floors for numpy, scipy, pandas, matplotlib, PyMC, PyTensor, nutpie and
+# ArviZ. Its extras add optional layers:
+#   io        orjson, tabulate
+#   notebook  jupyter, jupytext
+# Add a shared need upstream rather than restating it here.
+dependencies = [
+  "dse-research-utils[io,notebook]",
+]
+
+[dependency-groups]
+# Development and CI tooling. These groups are not written into the package
+# metadata.
+dev = [
+  "pytest>=9.2.0",
+  "ruff>=0.17.3",
+  "ty>=1.0.0",
+]
+
+[tool.uv]
+# The same platforms as the US births and research repositories. Intel macOS is
+# absent because numba publishes no macOS x86-64 wheels.
+environments = [
+  "platform_python_implementation == 'CPython' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "platform_python_implementation == 'CPython' and sys_platform == 'linux' and platform_machine == 'aarch64'",
+  "platform_python_implementation == 'CPython' and sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "platform_python_implementation == 'CPython' and sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+
+[tool.uv.sources]
+# dse-research-utils is not on PyPI. Resolve it from the public git tag.
+dse-research-utils = { git = "https://github.com/dseinternational/research.git", subdirectory = "src/python", tag = "v0.19.4" }
+# To develop against a sibling checkout of research, comment the line above and
+# uncomment this one. This repository lives under dspopulations/, hence ../../.
+# dse-research-utils = { path = "../../dseinternational/research/src/python", editable = true }
+
+[tool.hatch.version]
+path = "src/dspopulations_uk_births/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dspopulations_uk_births"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not slow'"
+markers = [
+  "slow: tests that fit a Bayesian model with enough draws to check posterior quality or parameter recovery (run with `pytest -m slow`)",
+]
+
+[tool.jupytext]
+formats = "ipynb,py:percent"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+  "E501", # long lines are acceptable in modelling code
+  "E741", # mathematical names such as l are meaningful
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dspopulations_uk_births"]
+
+# ty reads this table from the command line and from its language server, so
+# editor diagnostics match CI. Do not set `ty.configuration` in editor settings.
+[tool.ty.environment]
+python-platform = "all"
+extra-paths = ["scripts"]
+
+[tool.ty.src]
+include = ["src", "scripts", "tests"]
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+
+[tool.ty.terminal]
+error-on-warning = true

@@ -1,0 +1,85 @@
+> [!NOTE]
+> AI-assisted draft by Claude Code (Opus 5.5).
+
+# Study aims and plan
+
+> [!WARNING]
+> This plan was written on 5 December 2026, before any data were collected. Revise it as the sources are read.
+
+## Aims
+
+1. Build a reliable yearly series of live births with Down syndrome for each UK nation, as far back as the sources allow. Keep every published version of each figure.
+2. Separate the three drivers of that series: the number of births, mothers' ages, and the share of pregnancies with Down syndrome that end before birth.
+3. Model the trends with PyMC, with stated uncertainty, and project them from official projections of births.
+4. Later, and only if the data review supports it, model the factors behind the trends, such as changes in prenatal screening.
+
+## Approach
+
+Live births with Down syndrome in a year can be written as:
+
+> live births = Σ over mother's age (births × chance of Down syndrome at that age) × (1 − reduction)
+
+The chance of Down syndrome at each maternal age comes from the Morris curve, which was fitted to NDSCR data for England and Wales ([Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2), with the [2005 correction](https://doi.org/10.1258/096914105775220679)). The sum gives expected births: the number that mothers' ages alone would produce if no affected pregnancy ended before birth.
+
+The reduction is the share of those expected births that are not born alive, mostly because of termination after a prenatal diagnosis, net of the miscarriages that would have happened anyway. The ratio of recorded live births to expected births is therefore (1 − reduction), multiplied by the register's completeness.
+
+This splits a trend into fewer births, older mothers, and more screening and termination. [De Graaf, Buckley and Skotko 2021](https://www.nature.com/articles/s41431-020-00748-y) used the same method for Europe. The [US births study](https://github.com/dspopulations/us-birth-certificates) uses it for US birth certificates.
+
+## What the data can establish
+
+- Registers count diagnoses that reach them. A fall in recorded births can reflect fewer births or less complete recording. Comparing sources helps to separate the two, but cannot rule out a bias they share.
+- Registers revise earlier years as late diagnoses arrive. The latest year of any release is the least complete.
+- Definitions change. NCARDRS counted partial trisomies within Down syndrome from its 2020 report, and stopped counting some early fetal losses from its 2018 report.
+- The Morris curve was fitted to NDSCR data for [check which years]. If the chance of Down syndrome at a given maternal age has changed since, expected births will be biased. The study cannot test this without independent data.
+- Northern Ireland has no register. Its figures will rest more on assumptions than those of the other nations.
+
+## Sources
+
+Phase 1 is England and Wales, which have the longest series. See the [data guide](../data/readme.md) for the status of each source.
+
+| Phase | Source                                                                                                                | Coverage                                                                             |
+| ----: | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+|     1 | NCARDRS annual reports and data tables, including the restated tables                                                 | England, 2015 to 2023, with full coverage from April 2017                            |
+|     1 | NDSCR: [Morris and Alberman 2009](https://www.bmj.com/content/339/bmj.b3794) and annual reports [find where archived] | England and Wales, 1989 to [check the last year published]                           |
+|     1 | CARIS annual reviews and data tables                                                                                  | Wales, 1998 to 2024                                                                  |
+|     1 | ONS births by single year of mother's age                                                                             | England and Wales                                                                    |
+|     2 | EUROCAT prevalence tables for UK registries                                                                           | Wales, England through NCARDRS, and former English regional registers such as Wessex |
+|     3 | CARDRISS, and earlier Public Health Scotland releases on a different method                                           | Scotland, 2000 to 2024, with a break at 2021 [check coverage of 2019 and 2020]       |
+|     3 | NRS births by mother's age                                                                                            | Scotland                                                                             |
+|     3 | Public Health Agency core tables, NISRA births, and a data request for later years                                    | Northern Ireland                                                                     |
+|     4 | Published estimates for comparison, such as de Graaf et al. 2021                                                      | Varies                                                                               |
+
+The DHSC abortion statistics under ground E are excluded. The Department of Health's matching against NDSCR found terminations for Down syndrome under-reported ([2012 data](https://assets.publishing.service.gov.uk/media/5a7dd4b640f0b65d8b4e3c3c/data_matching_and_under_reporting_HSA4s_final_230514.pdf), [2013 data](https://www.gov.uk/government/publications/reporting-of-abortions-with-fetal-abnormalities-2013)). The registers count terminations themselves.
+
+## Checks on the data
+
+- Counts divided by denominators reproduce the published rates and intervals.
+- Register denominators agree with ONS, NRS and NISRA births.
+- NCARDRS agrees with EUROCAT for England, and CARIS with EUROCAT for Wales.
+- Every revision between releases is listed.
+- [Check whether NDSCR and NCARDRS overlap in any year.]
+- [Check whether any register gives live births by maternal age.]
+
+## Analysis
+
+1. **Descriptive trends.** Expected births, the ratio of recorded to expected live births, and Poisson trends with births as the offset, allowing breaks at each change of method. No PyMC. The first note will cover England and Wales, 1989 to 2023.
+2. **UKB01.** Live births in each nation and year are negative binomial around expected births times a smooth ratio, a random walk or Gaussian process over years.
+3. **UKB02.** A hierarchical version: one UK trend plus a deviation for each nation, so that nations with small counts borrow strength.
+4. **UKB03.** A measurement model. Where several sources cover the same nation and year, each is a noisy reading of one latent count, with a completeness factor for each source and a step at each change of register.
+5. **UKB04.** Model all affected pregnancies, then the share born alive within them. This separates rising prenatal diagnosis from rising maternal age, and needs counts by outcome.
+6. **Projections.** Posterior predictions from projected births by mother's age.
+7. **Factors.** Only if the data review supports it: screening changes as covariates, such as non-invasive prenatal testing from 30 April 2018 in Wales and 1 June 2021 in England, and regional differences.
+
+## Milestones
+
+1. Scaffold the repository. Done on 5 December 2026.
+2. Write the phase 1 source records and parsers, then a descriptive note for England and Wales.
+3. Add EUROCAT, and a note on the checks across sources.
+4. Add Scotland and Northern Ireland.
+5. Fit UKB01 and UKB02, with recovery checks, and draft a report chapter.
+6. Add projections.
+
+## Open decisions
+
+- Move the Morris curve from the US births study into `dse-research-utils`, so both studies use one copy.
+- Decide whether to request NDSCR data for 2009 to 2014, and Northern Ireland data after 2016, if they are not published.

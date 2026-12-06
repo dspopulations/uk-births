@@ -1,0 +1,20 @@
+/node_modules
+/.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.ipynb
+# Model runs and scratch outputs. Set DSPOP_UK_BIRTHS_OUTPUT_ROOT to move them.
+/output
+/logs
+/tmp
+# Quarto
+.quarto/
+_freeze/
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/settings.json
+/.claude
+.DS_Store
+/notes/__*
