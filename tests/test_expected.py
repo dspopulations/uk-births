@@ -39,45 +39,52 @@ def test_band_chance_reads_single_years():
 
 
 @pytest.mark.parametrize(("low", "high"), [(35, 39), (None, 19), (45, None)])
-def test_band_chance_rejects_wider_bands_by_default(low: object, high: object):
+def test_band_chance_rejects_wider_bands_without_weights(low: object, high: object):
     with pytest.raises(ValueError, match="single years of age"):
         band_chance(pd.Series([low]), pd.Series([high]), _linear_risk)
 
 
-def test_band_chance_averages_over_a_band_when_asked():
+def test_band_chance_weights_ages_within_a_band():
+    # More births at 35 than at 39, as in recent years.
+    weights = pd.Series([4.0, 3.0, 2.0, 1.0, 0.0], index=range(35, 40))
     chance = band_chance(
-        pd.Series([None, 35, 45]),
-        pd.Series([19, 39, None]),
+        pd.Series([35]), pd.Series([39]), _steep_risk, age_weights=weights
+    )
+    ages = np.arange(35, 40.0)
+    expected = np.average(_steep_risk(ages), weights=weights.to_numpy())
+    assert chance.tolist() == pytest.approx([expected])
+    assert chance[0] < np.mean(_steep_risk(ages))
+
+
+def test_band_chance_closes_open_bands_at_the_weights():
+    weights = pd.Series(1.0, index=range(15, 50))
+    chance = band_chance(
+        pd.Series([None, 30, 45]),
+        pd.Series([19, 30, None]),
         _steep_risk,
-        within_band="uniform",
-        youngest=15,
-        oldest=49,
+        age_weights=weights,
     )
     expected = [
         np.mean(_steep_risk(np.arange(15, 20.0))),
-        np.mean(_steep_risk(np.arange(35, 40.0))),
+        _steep_risk(np.array(30.0)),
         np.mean(_steep_risk(np.arange(45, 50.0))),
     ]
     assert chance.tolist() == pytest.approx(expected)
 
 
-def test_band_chance_needs_limits_for_open_bands():
-    with pytest.raises(ValueError, match="needs youngest"):
-        band_chance(
-            pd.Series([None]), pd.Series([19]), _linear_risk, within_band="uniform"
-        )
-    with pytest.raises(ValueError, match="needs oldest"):
-        band_chance(
-            pd.Series([45]), pd.Series([None]), _linear_risk, within_band="uniform"
-        )
-    with pytest.raises(ValueError, match="check youngest and oldest"):
-        band_chance(
-            pd.Series([None]),
-            pd.Series([14]),
-            _linear_risk,
-            within_band="uniform",
-            youngest=15,
-        )
+@pytest.mark.parametrize(
+    ("weights", "message"),
+    [
+        (pd.Series([1.0, -1.0], index=[30, 31]), "non-negative"),
+        (pd.Series([1.0, None], index=[30, 31]), "non-negative"),
+        (pd.Series([1.0, 1.0], index=[30.5, 31]), "whole ages"),
+        (pd.Series([0.0, 0.0], index=[30, 31]), "no births in the bands"),
+        (pd.Series([1.0], index=[40]), "no births in the bands"),
+    ],
+)
+def test_band_chance_checks_the_weights(weights: pd.Series, message: str):
+    with pytest.raises(ValueError, match=message):
+        band_chance(pd.Series([30]), pd.Series([31]), _linear_risk, age_weights=weights)
 
 
 def test_band_chance_needs_a_bound():
@@ -88,7 +95,8 @@ def test_band_chance_needs_a_bound():
 def test_grouped_bands_depend_on_the_spread_within_them():
     # 900 births at 35 and 100 at 39 give fewer expected births than the
     # same 1,000 births spread evenly from 35 to 39, because the chance rises
-    # with age. A single band of 35 to 39 cannot tell the two apart.
+    # with age. A band of 35 to 39 gives the right answer only with weights
+    # that match the spread.
     skewed = _births(
         mother_age_low=[35, 39], mother_age_high=[35, 39], births=[900, 100]
     )
@@ -98,12 +106,19 @@ def test_grouped_bands_depend_on_the_spread_within_them():
         births=[200] * 5,
     )
     banded = _births(mother_age_low=[35], mother_age_high=[39], births=[1_000])
+    skewed_weights = pd.Series([900.0, 0, 0, 0, 100], index=range(35, 40))
+    even_weights = pd.Series(1.0, index=range(35, 40))
 
     by_year = expected_births(skewed, _steep_risk)["expected"].iloc[0]
     by_even_year = expected_births(even, _steep_risk)["expected"].iloc[0]
-    by_band = expected_births(banded, _steep_risk, within_band="uniform")
     assert by_year < by_even_year
-    assert by_band["expected"].iloc[0] == pytest.approx(by_even_year)
+
+    def by_band(weights: pd.Series) -> float:
+        result = expected_births(banded, _steep_risk, age_weights=weights)
+        return result["expected"].iloc[0]
+
+    assert by_band(skewed_weights) == pytest.approx(by_year)
+    assert by_band(even_weights) == pytest.approx(by_even_year)
 
 
 def test_expected_births_sums_over_age_bands():

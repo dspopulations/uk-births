@@ -7,14 +7,17 @@ Expected births are births in each maternal-age band multiplied by the chance
 of a live birth with Down syndrome at that age, summed over the bands. With
 the Morris curve, they are the live births with Down syndrome that mothers'
 ages alone would give without prenatal screening and selective termination.
-The curve estimates live births, so it already leaves out affected
-pregnancies that would end in miscarriage or stillbirth. Expected births are
-not an estimate of true prevalence.
+The curve counts live births, so it already leaves out affected pregnancies
+that would end in miscarriage or stillbirth. Expected births are not an
+estimate of true prevalence.
 
 The chance rises steeply with age, so the result for a band wider than one
-year depends on how births spread across the ages within it. Use births by
-single year of age where a source gives them. For wider bands, the caller
-must choose an assumption about the spread.
+year depends on how births spread across the ages within it. Births fall
+with age above the early thirties, so spreading them evenly across a band
+overstates its chance. Wu and Morris (2013) used 15.2 per 1,000 for mothers
+aged 40 to 44, where an even spread gives 18.3. Use births by single year of
+age where a source gives them. Otherwise, weight each band by births by
+single year of age from a reference population, and say which.
 
 The risk curve is passed in rather than fixed here. The study plans to use the
 Morris maternal-age curve from ``dse-research-utils`` once it moves there from
@@ -24,7 +27,6 @@ the US births study.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -32,15 +34,6 @@ import pandas as pd
 RiskCurve = Callable[[np.ndarray], np.ndarray]
 """Maps mothers' ages in completed years to the chance of a live birth with
 Down syndrome, without prenatal screening and selective termination."""
-
-WithinBand = Literal["single_year", "uniform"]
-"""How births spread across the ages within a band.
-
-- ``single_year``: every band is one year of age. Wider or open bands are an
-  error.
-- ``uniform``: births are spread evenly across the years of age in each band.
-  Open bands are closed at ``youngest`` and ``oldest``.
-"""
 
 
 def _chance(risk: RiskCurve, ages: np.ndarray) -> np.ndarray:
@@ -56,16 +49,24 @@ def _rows(mask: pd.Series) -> str:
     return ", ".join(str(i) for i in mask[mask].index[:5])
 
 
+def _check_weights(age_weights: pd.Series) -> pd.Series:
+    weights = pd.to_numeric(age_weights, errors="raise").astype(float)
+    ages = np.asarray(weights.index, dtype=float)
+    if weights.empty or weights.isna().any() or (weights < 0).any():
+        raise ValueError("age_weights must be non-negative numbers")
+    if np.any(ages % 1 != 0) or len(set(ages)) != len(ages):
+        raise ValueError("age_weights must be indexed by distinct whole ages")
+    return pd.Series(weights.to_numpy(), index=ages.astype(int)).sort_index()
+
+
 def band_chance(
     low: pd.Series,
     high: pd.Series,
     risk: RiskCurve,
     *,
-    within_band: WithinBand = "single_year",
-    youngest: int | None = None,
-    oldest: int | None = None,
+    age_weights: pd.Series | None = None,
 ) -> np.ndarray:
-    """Return the mean chance of a live birth with Down syndrome in each band.
+    """Return the chance of a live birth with Down syndrome in each band.
 
     Parameters
     ----------
@@ -74,50 +75,40 @@ def band_chance(
         An empty bound marks an open band, such as under 20 or 45 and over.
     risk
         The chance at each age.
-    within_band
-        How births spread across the ages within a band. See `WithinBand`.
-    youngest, oldest
-        With ``uniform``, the ages that close open bands. Each is needed only
-        if an open band of its kind is present.
+    age_weights
+        Births by single year of age in a reference population, indexed by
+        age. Without them, every band must be one year of age. With them,
+        the chance in a band is the mean over its ages, weighted by these
+        births. An open band covers every age in ``age_weights`` beyond its
+        bound.
     """
     low = pd.to_numeric(low, errors="raise").astype(float)
     high = pd.to_numeric(high, errors="raise").astype(float)
     if (low.isna() & high.isna()).any():
         raise ValueError("Every band needs at least one bound")
 
-    if within_band == "single_year":
+    if age_weights is None:
         wide = low.isna() | high.isna() | (low != high)
         if wide.any():
             raise ValueError(
-                "Bands must be single years of age unless within_band is "
-                f"'uniform'; rows {_rows(wide)} are wider or open"
+                "Bands must be single years of age unless age_weights are "
+                f"given; rows {_rows(wide)} are wider or open"
             )
         return _chance(risk, low.to_numpy())
-    if within_band != "uniform":
-        raise ValueError(f"Unknown within_band: {within_band!r}")
 
-    if low.isna().any():
-        if youngest is None:
-            raise ValueError("An open band such as under 20 needs youngest")
-        low = low.fillna(float(youngest))
-    if high.isna().any():
-        if oldest is None:
-            raise ValueError("An open band such as 45 and over needs oldest")
-        high = high.fillna(float(oldest))
-    if ((low % 1 != 0) | (high % 1 != 0)).any():
-        raise ValueError("Band bounds must be whole years of age")
-    if (high < low).any():
+    weights = _check_weights(age_weights)
+    ages = weights.index.to_numpy()
+    weighted = weights.to_numpy() * _chance(risk, ages.astype(float))
+    start = low.fillna(-np.inf).to_numpy()
+    stop = high.fillna(np.inf).to_numpy()
+    inside = (ages[None, :] >= start[:, None]) & (ages[None, :] <= stop[:, None])
+    total = inside @ weights.to_numpy()
+    empty = pd.Series(total <= 0, index=low.index)
+    if empty.any():
         raise ValueError(
-            f"Bands end below their start on rows {_rows(high < low)}; "
-            "check youngest and oldest"
+            f"age_weights give no births in the bands on rows {_rows(empty)}"
         )
-
-    first, last = int(low.min()), int(high.max())
-    ages = np.arange(first, last + 1, dtype=float)
-    cumulative = np.concatenate(([0.0], np.cumsum(_chance(risk, ages))))
-    start = low.to_numpy(dtype=int) - first
-    stop = high.to_numpy(dtype=int) - first + 1
-    return (cumulative[stop] - cumulative[start]) / (stop - start)
+    return (inside @ weighted) / total
 
 
 def expected_births(
@@ -125,9 +116,7 @@ def expected_births(
     risk: RiskCurve,
     *,
     by: Sequence[str] = ("source", "release", "nation", "year"),
-    within_band: WithinBand = "single_year",
-    youngest: int | None = None,
-    oldest: int | None = None,
+    age_weights: pd.Series | None = None,
 ) -> pd.DataFrame:
     """Sum births and expected births with Down syndrome over maternal-age bands.
 
@@ -140,8 +129,9 @@ def expected_births(
         The chance of a live birth with Down syndrome at each age.
     by
         Columns that identify one total.
-    within_band, youngest, oldest
-        How births spread across the ages within a band. See `band_chance`.
+    age_weights
+        Births by single year of age in a reference population, needed for
+        bands wider than one year. See `band_chance`.
 
     Returns
     -------
@@ -165,9 +155,7 @@ def expected_births(
         births["mother_age_low"],
         births["mother_age_high"],
         risk,
-        within_band=within_band,
-        youngest=youngest,
-        oldest=oldest,
+        age_weights=age_weights,
     )
     frame = births[list(by)].assign(births=counts, expected=counts * chance)
     return frame.groupby(list(by), as_index=False, sort=True)[

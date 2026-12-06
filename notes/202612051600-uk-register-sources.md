@@ -3,7 +3,7 @@
 
 # UK registers of births with Down syndrome: a first review of sources
 
-Note dated 5 December 2026. It records what an initial search found about each source, before any raw files were collected. Much of it comes from search results and report summaries rather than full reading, so each source record must check it again. It was corrected on 6 December 2026, after a review of the scaffold, for the NDSCR periods, NCARDRS coverage of Down syndrome and the Northern Ireland tables.
+Note dated 5 December 2026. It records what an initial search found about each source, before any raw files were collected. Much of it comes from search results and report summaries rather than full reading, so each source record must check it again. It was corrected on 6 December 2026, after a review of the scaffold, for the NDSCR periods, NCARDRS coverage of Down syndrome and the Northern Ireland tables. It was also checked against the full text of [Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2) and [Wu and Morris 2013](https://doi.org/10.1038/ejhg.2012.288).
 
 ## Summary
 
@@ -18,7 +18,8 @@ The DHSC abortion statistics under ground E are not usable as a count of termina
 - The NCARDRS 2017 and 2018 reports say NDSCR data show live birth prevalence "largely stable since 2005", though not directly comparable with NCARDRS.
 - [Morris and Alberman 2009](https://www.bmj.com/content/339/bmj.b3794) gives live births and prenatal diagnoses for 1989 to 2008. Its Table 1 counts by financial year of diagnosis, April to March, from 1989/90 to 2007/08.
 - For live births, Table 1 gives the reported count and an estimate that includes 6% of unknown outcomes. For 2007/08 these are 730 and 743.
-- [Find where the NDSCR annual reports are archived, and the last birth year they cover.]
+- [Wu and Morris 2013](https://doi.org/10.1038/ejhg.2012.288) give NDSCR live births by calendar year of birth for 1989 to 2010, from the NDSCR 2010 annual report, beside expected births from ONS births in five-year maternal-age bands. For 2010 they give 715 recorded and 1,565 expected, 54% fewer.
+- [Find where the NDSCR annual reports are archived, and whether any cover births after 2010.]
 
 ## England: NCARDRS, from 2015
 

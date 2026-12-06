@@ -85,7 +85,7 @@ Read `data/readme.md` and `docs/data-preparation.md` before adding a source or c
 - Keep every published version of a figure. A restated figure is a new row with its own `release` and `vintage`, not a replacement.
 - Keep each source's period and the event that dates its cases, such as the calendar year of delivery or the financial year of diagnosis. Convert between them only under a stated assumption.
 - Keep a source's own estimates, such as one that allows for unknown outcomes, apart from its recorded counts, with `figure_type`.
-- Compute expected births from single years of mother's age where a source gives them. For wider bands, state the assumption about how births spread within each band.
+- Compute expected births from single years of mother's age where a source gives them. For wider bands, weight each band by births by single year of age from a reference population, and say which. Do not spread births evenly across a band: that overstates expected births in the older bands.
 - Give each case definition an identifier in the `definition` column, and describe in the source record what it includes, such as partial trisomies. A change of definition gets a new identifier.
 - Do not use the DHSC abortion statistics under ground E as a count of terminations for Down syndrome. The Department of Health's own matching against NDSCR found them under-reported. Use the registers' counts by outcome.
 - Commit raw files only when their licence allows redistribution. Record the licence in the source record.
