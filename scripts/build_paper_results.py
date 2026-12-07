@@ -265,6 +265,66 @@ def diagnosis_year_checks(populations, comparisons, linkage, table, components):
     return early, overlap
 
 
+def scottish_scenarios(populations, table, overlap):
+    """Apply each later Scottish comparison to the years without Scottish counts."""
+    scotland = populations.loc[populations.nation.eq("Scotland")].set_index("year")
+    england = populations.loc[populations.nation.eq("England")].set_index("year")
+    years = range(1989, 2000)
+    annual = table.loc[
+        table.start_year.eq(table.end_year) & table.scenario.eq("reference")
+    ].set_index("start_year")
+    uk = (
+        annual.loc[years, ["uk_per_year"]]
+        .rename(columns={"uk_per_year": "UK reference"})
+        .rename_axis("year")
+    )
+    uk_expected = populations.groupby("year").expected.sum()
+    scottish_reference = (
+        uk["UK reference"] * scotland.loc[years, "expected"] / uk_expected.loc[years]
+    )
+    other_nations = uk["UK reference"] - scottish_reference
+    checks = []
+    for end in (2013, 2004):
+        period = range(2000, end + 1)
+        later = overlap.loc[period]
+        expected = scotland.loc[period, "expected"]
+        english_prediction = (
+            later["England birth"] * expected / england.loc[period, "expected"]
+        )
+        adjusted = later["Scotland birth"].sum(skipna=False)
+        diagnosis_factor = adjusted / later["Scotland diagnosis"].sum(skipna=False)
+        birth_factor = adjusted / english_prediction.sum(skipna=False)
+        fixed_ratio = adjusted / expected.sum(skipna=False)
+        if not np.isfinite([diagnosis_factor, birth_factor, fixed_ratio]).all():
+            raise ValueError(f"Incomplete Scottish comparison for 2000 to {end}")
+        # The reference changes from England and Wales diagnosis years to
+        # Doidge's English birth years in 1998. Match that change of source.
+        relative = scottish_reference * np.where(
+            uk.index < LINKED_YEARS.start, diagnosis_factor, birth_factor
+        )
+        uk[f"Relative 2000–{end}"] = other_nations + relative
+        uk[f"Fixed 2000–{end}"] = (
+            other_nations + scotland.loc[years, "expected"] * fixed_ratio
+        )
+        checks.append(
+            {
+                "start_year": 2000,
+                "end_year": end,
+                "recorded": scotland.loc[period, "recorded_live_births"].sum(
+                    skipna=False
+                ),
+                "adjusted": adjusted,
+                "age_expected": expected.sum(),
+                "diagnosis_prediction": later["Scotland diagnosis"].sum(),
+                "english_birth_prediction": english_prediction.sum(),
+                "diagnosis_factor": diagnosis_factor,
+                "birth_factor": birth_factor,
+                "fixed_ratio": fixed_ratio,
+            }
+        )
+    return uk, pd.DataFrame(checks)
+
+
 def northern_ireland_scenarios(populations, table, observations):
     """Replace only the Northern Irish contribution, using the pooled neonatal count."""
     cases = observations.loc[
@@ -569,6 +629,18 @@ def main():
     early, overlap = diagnosis_year_checks(
         populations, comparisons, linkage, table, components
     )
+    scottish_uk, scottish_checks = scottish_scenarios(populations, table, overlap)
+    scottish_table = markdown_table(
+        ["Year", *scottish_uk.columns],
+        [
+            [str(year), *(f"{value:,.0f}" for value in row)]
+            for year, row in scottish_uk.iterrows()
+        ],
+        1,
+    )
+    write_text_atomically(PAPER / "_table-scotland.qmd", scottish_table + "\n")
+    save_table(scottish_uk.reset_index(), root / "scottish-scenarios.csv")
+    save_table(scottish_checks, root / "scottish-comparisons.csv")
     ni = northern_ireland_scenarios(populations, table, observations)
     np.testing.assert_allclose(
         ni.loc[early.index, "NI reference"], early["Northern Ireland"]

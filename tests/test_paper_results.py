@@ -235,3 +235,30 @@ def test_northern_ireland_sensitivity_preserves_reference_and_uses_unrounded_cou
     for year, (relative, fixed) in enumerate(expected, start=1989):
         key = (year, year)
         assert alternatives[key] == [reference[key][2], f"{relative:,}", f"{fixed:,}"]
+
+
+def test_scottish_checks_match_both_periods_across_the_change_of_source():
+    reference = dict(table_entries("_table-births.qmd"))
+    alternatives = dict(table_entries("_table-scotland.qmd"))
+    # Independent estimates using the English/Welsh diagnosis series through
+    # 1997, Doidge in 1998 and 1999, and adjusted Scottish cohorts from 2000.
+    expected = [
+        (993, 966, 993, 967),
+        (976, 953, 977, 954),
+        (976, 952, 976, 953),
+        (876, 860, 876, 861),
+        (821, 809, 821, 810),
+        (841, 829, 842, 830),
+        (764, 758, 765, 759),
+        (800, 792, 800, 793),
+        (880, 867, 880, 868),
+        (828, 820, 824, 821),
+        (824, 817, 821, 818),
+    ]
+    assert list(alternatives) == [(year, year) for year in range(1989, 2000)]
+    for year, totals in enumerate(expected, start=1989):
+        key = (year, year)
+        assert alternatives[key] == [
+            reference[key][2],
+            *(f"{value:,}" for value in totals),
+        ]
