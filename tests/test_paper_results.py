@@ -36,7 +36,7 @@ def test_input_checksums_identify_the_selected_run(tmp_path, monkeypatch):
         assert sha256((checkout / name).read_bytes()).hexdigest() == digest
 
 
-def table_entries(filename):
+def table_entries(filename, *, sensitivity=False):
     table = (REPO_ROOT / "docs/paper" / filename).read_text(encoding="utf-8")
     rows = [
         line.strip("|").split("|")
@@ -45,7 +45,9 @@ def table_entries(filename):
     ]
     for row in rows[2:]:
         label, *cells = (cell.strip() for cell in row)
-        years = label.removesuffix(" (pooled)").split("–")
+        if label.endswith(" (sensitivity)") != sensitivity:
+            continue
+        years = label.split(" (")[0].split("–")
         yield (int(years[0]), int(years[-1])), cells
 
 
@@ -78,6 +80,12 @@ def test_tables_against_national_totals_and_selected_registers(monkeypatch):
         [selected, linkage.rename(columns={"ndscr_recorded": "recorded_live_births"})],
         ignore_index=True,
     )
+    english_2014 = counts.loc[
+        counts.release.eq("ncardrs-2015")
+        & counts.dated_by.eq("diagnosis")
+        & counts.period_start.eq("2014-01-01")
+    ].assign(year=2014)
+    selected = pd.concat([selected, english_2014], ignore_index=True)
     covered = births.merge(
         selected[["year", "nation"]], on=["year", "nation"], validate="many_to_one"
     )
@@ -97,13 +105,25 @@ def test_tables_against_national_totals_and_selected_registers(monkeypatch):
             selected.year.between(start, end)
         ].recorded_live_births.sum()
         population = births.loc[births.year.between(start, end)]
-        assert cells[0] == f"{recorded:,.0f}"
+        if start == end == 2014:
+            assert cells[0] == "671 E / 56 S"
+        else:
+            assert cells[0] == f"{recorded:,.0f}"
         assert cells[1] == f"{population.expected_live_births.sum():,.0f}"
         assert cells[4] == f"{population.live_births.sum():,}"
-    # In 2014 only the Scottish count can be dated to a birth cohort.
-    recorded, _, estimated, missing, _, per_year, rate = entries[2014, 2014]
-    assert recorded == "56"
-    assert [estimated, missing, per_year, rate] == ["·"] * 4
+    assert entries[2014, 2014] == [
+        "671 E / 56 S",
+        "1,808",
+        "909",
+        "62",
+        "776,161",
+        "909",
+        "11.71",
+    ]
+    alternate = dict(table_entries("_table-births.qmd", sensitivity=True))
+    assert alternate == {
+        (2014, 2014): ["671 E / 56 S", "1,808", "886", "60", "776,161", "886", "11.41"]
+    }
     assert entries[2015, 2020][2:] == ["5,669", "173", "4,431,592", "945", "12.79"]
     assert entries[2021, 2023][2:] == ["2,609", "172", "2,024,556", "870", "12.89"]
 
@@ -114,7 +134,11 @@ def test_tables_against_national_totals_and_selected_registers(monkeypatch):
     # Reconstruct the transfer from the published English estimates. The table
     # rounds the Scottish contribution and each missing nation's estimate.
     detailed = dict(table_entries("_table-nations.qmd"))
-    assert set(detailed) == {(y, y) for y in range(1998, 2014)}
+    assert set(detailed) == {(y, y) for y in range(1998, 2015)}
+    assert detailed[2014, 2014] == ["784", "56", "63", "34", "28", "909"]
+    assert dict(table_entries("_table-nations.qmd", sensitivity=True)) == {
+        (2014, 2014): ["763", "56", "63", "33", "27", "886"]
+    }
     for r in linkage.itertuples():
         year = r.year
         expected = (

@@ -3,6 +3,8 @@
 
 # What the English diagnosis counts and Scottish birth totals change
 
+**Update, 7 December 2026.** The [working paper](../docs/paper/index.qmd#estimating-births-in-2014) now uses the overlap with Doidge birth-year estimates to adjust the English diagnosis-year count. This note describes the earlier decision to leave 2014 blank.
+
 ## England in 2014
 
 Public Health England recorded 671 live birth outcomes among Down syndrome cases diagnosed in England in 2014. Table 5.1 counts 97 after prenatal diagnosis and 574 after postnatal diagnosis. A further 171 prenatal diagnoses had an unknown outcome. The report does not give the birth year for each baby. Across a calendar-year boundary, a prenatal diagnosis can precede the year of birth and a postnatal diagnosis can follow it. Treating 671 as the recorded count for the birth year would assume these movements balance. The tables give no way to check that assumption for 2014. [2015 report, tables 5.1 and 5.2](https://assets.publishing.service.gov.uk/media/5b22883240f0b634c0c59152/Congenital_anomaly_statistics_2015_v2.pdf#page=38).

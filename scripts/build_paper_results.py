@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Down Syndrome Education International and contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Build the two manuscript tables and Figure 1 from the UK analysis outputs."""
+"""Build the manuscript tables and Figure 1 from the UK analysis outputs."""
 
 import json
 from itertools import groupby
@@ -13,6 +13,7 @@ from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import (
     LINKED_YEARS,
+    LONG_OVERLAP,
     PATHS,
     POOLED,
     SOURCES,
@@ -25,13 +26,17 @@ from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR
 
 PAPER = REPO_ROOT / "docs/paper"
 YEARS = range(1989, 2024)
-GAP = (2014, 2014)
 SUMMARIES = [(2015, 2020), (2021, 2023)]
 SERIES = [*POOLED, *((y, y) for y in range(LINKED_YEARS.start, 2024))]
 PERIODS = [*SERIES, *SUMMARIES]
 KEY = ["start_year", "end_year"]
 # The text under Table 1 describes the definition and date rule for each label.
 RELEASES = {
+    (
+        "ncardrs-2015",
+        "ncardrs-cytogenetic-diagnosis",
+        "diagnosis",
+    ): "PHE diagnosis year",
     ("ndscr-2013", "ndscr-2013", "diagnosis"): "NDSCR 2013",
     ("ncardrs-2017", "ncardrs-full-2015-17", "pregnancy_end"): "NCARDRS 2017",
     ("ncardrs-2023", "ncardrs-including-partial", "pregnancy_end"): "NCARDRS 2023",
@@ -47,6 +52,8 @@ VINTAGES = {
 
 
 def years_label(start, end):
+    if start == end == 2014:
+        return "2014 (adjusted)"
     return str(start) if start == end else f"{start}–{end}"
 
 
@@ -94,37 +101,33 @@ def coverage_rows(populations, comparisons):
 
 
 def linked_nation_rows(populations, components, table):
-    """Show the four contributions to each annual UK estimate from the linkage study."""
-    annual = populations.loc[populations.year.isin(LINKED_YEARS)]
-    ref = components.loc[
-        components.path.eq("reference") & components.start_year.isin(LINKED_YEARS)
-    ]
-    cells = annual.merge(
-        ref[["start_year", "source", "covered_actual"]].rename(
-            columns={"start_year": "year"}
-        ),
-        on=["year", "source"],
-        how="left",
-        validate="many_to_one",
-    )
-    by_year = table.loc[table.start_year.isin(LINKED_YEARS)].set_index("start_year")
+    """Show each national contribution for the linkage years and both 2014 adjustments."""
+    annual = table.loc[table.start_year.between(LINKED_YEARS.start, 2014)]
     rows = []
-    for year, group in cells.groupby("year"):
-        g = group.set_index("nation")
+    for r in annual.itertuples():
+        year = r.start_year
+        part = components.loc[components.start_year.eq(year)]
+        path = np.where(part.source.eq("ncardrs"), r.scenario, "reference")
+        covered = part.loc[part.path.eq(path), ["source", "covered_actual"]]
+        g = (
+            populations.loc[populations.year.eq(year)]
+            .merge(covered, on="source", how="left", validate="many_to_one")
+            .set_index("nation")
+        )
         known = g.covered_actual.notna()
         required = {"England", "Scotland"} if year >= 2000 else {"England"}
         if set(g.index[known]) != required:
             raise ValueError(f"Unexpected nations with birth-year evidence in {year}")
         ratio = g.covered_actual.sum() / g.loc[known, "expected"].sum()
         estimates = g.covered_actual.fillna(g.expected * ratio)
-        np.testing.assert_allclose(
-            estimates.sum(), by_year.at[year, "uk_estimated_actual"]
-        )
-        np.testing.assert_allclose(estimates[~known].sum(), by_year.at[year, "missing"])
+        np.testing.assert_allclose(estimates.sum(), r.uk_estimated_actual)
+        np.testing.assert_allclose(estimates[~known].sum(), r.missing)
         recorded = g.at["Scotland", "recorded_live_births"]
         rows.append(
             [
-                str(year),
+                "2014 (sensitivity)"
+                if r.scenario == LONG_OVERLAP
+                else years_label(year, year),
                 f"{estimates['England']:,.0f}",
                 "·" if pd.isna(recorded) else f"{recorded:,.0f}",
                 f"{estimates['Scotland']:,.0f}",
@@ -139,10 +142,10 @@ def linked_nation_rows(populations, components, table):
 def results_by_period(populations, scenarios, births):
     reference = scenarios.loc[scenarios.scenario.eq("reference")].set_index(KEY)
     index = pd.MultiIndex.from_tuples(PERIODS, names=KEY)
-    if not reference.index.is_unique or set(reference.index) != set(PERIODS) - {GAP}:
+    if not reference.index.is_unique or set(reference.index) != set(PERIODS):
         raise ValueError("Unexpected UK reference periods")
     table = reference.reindex(index).copy()
-    # Recover the birth denominator even in 2014 and check it against each published estimate.
+    # Check the birth denominators against the national population series.
     totals = with_prevalence(
         table[["uk_estimated_actual"]].reset_index(), births
     ).set_index(KEY)
@@ -154,8 +157,14 @@ def results_by_period(populations, scenarios, births):
     )
     table["uk_live_births"] = totals.uk_live_births
     table["missing"] = table.uk_estimated_actual - table.covered_actual
-    annual = populations.groupby("year")[["expected", "recorded_live_births"]].sum(
-        min_count=1
+    # Keep England's 2014 diagnosis-year count apart from the Scottish birth-year count.
+    english_2014 = populations.year.eq(2014) & populations.nation.eq("England")
+    annual = (
+        populations.assign(
+            recorded_live_births=populations.recorded_live_births.mask(english_2014)
+        )
+        .groupby("year")[["expected", "recorded_live_births"]]
+        .sum(min_count=1)
     )
     for start, end in PERIODS:
         sums = annual.loc[start:end].sum(min_count=1)
@@ -174,7 +183,23 @@ def results_by_period(populations, scenarios, births):
         raise ValueError("Expected all 32 recording scenarios in each estimated period")
     table[["low", "low_rate"]] = distribution.min()
     table[["high", "high_rate"]] = distribution.max()
-    return table.reset_index()
+    table = table.reset_index()
+    alt = scenarios.loc[scenarios.scenario.eq(LONG_OVERLAP)].copy()
+    if list(zip(alt.start_year, alt.end_year, strict=True)) != [(2014, 2014)]:
+        raise ValueError("Expected one long-overlap sensitivity estimate for 2014")
+    ref = table.loc[table.start_year.eq(2014)].iloc[0]
+    alt["missing"] = alt.uk_estimated_actual - alt.covered_actual
+    alt["expected"], alt["recorded"] = ref.expected, ref.recorded
+    after_main = table.index[table.start_year.eq(2014)].item() + 1
+    table = pd.concat(
+        [table.iloc[:after_main], alt, table.iloc[after_main:]], ignore_index=True
+    )
+    table["recorded_label"] = table.recorded.map(lambda x: f"{x:,.0f}")
+    diagnosis_count = populations.loc[english_2014, "recorded_live_births"].item()
+    table.loc[table.start_year.eq(2014), "recorded_label"] = (
+        f"{diagnosis_count:.0f} E / {ref.recorded:.0f} S"
+    )
+    return table
 
 
 def results_rows(table):
@@ -183,8 +208,9 @@ def results_rows(table):
         label = years_label(r.start_year, r.end_year)
         if (r.start_year, r.end_year) in SUMMARIES:
             label += " (pooled)"
+        if r.scenario == LONG_OVERLAP:
+            label = "2014 (sensitivity)"
         counts = (
-            r.recorded,
             r.expected,
             r.uk_estimated_actual,
             r.missing,
@@ -197,7 +223,7 @@ def results_rows(table):
             if pd.isna(r.uk_prevalence_per_10000)
             else f"{r.uk_prevalence_per_10000:.2f}"
         )
-        rows.append([label, *cells, rate])
+        rows.append([label, r.recorded_label, *cells, rate])
     return rows
 
 
@@ -226,8 +252,11 @@ def markdown_table(header, rows, numeric_from):
 
 def figure(table, destination):
     early = table.loc[table.end_year.lt(LINKED_YEARS.start)]
-    annual = table.loc[table.start_year.eq(table.end_year)]
-    fig, axes = plt.subplots(2, 1, figsize=(9, 6.7), sharex=True, layout="constrained")
+    annual = table.loc[
+        table.start_year.eq(table.end_year) & table.scenario.eq("reference")
+    ].copy()
+    adjusted = table.loc[table.start_year.eq(2014)].set_index("scenario")
+    fig, axes = plt.subplots(2, 1, figsize=(9, 7.2), sharex=True, layout="constrained")
     for ax, (value, lo, hi, title) in zip(
         axes,
         [
@@ -249,14 +278,34 @@ def figure(table, destination):
             ax.hlines(r[value], *span, color=ESTIMATED_COLOUR, linewidth=2.3)
         band = ax.fill_between(
             annual.start_year,
-            annual[lo],
-            annual[hi],
+            annual[lo].where(annual.start_year.ne(2014)),
+            annual[hi].where(annual.start_year.ne(2014)),
             color=ESTIMATED_COLOUR,
             alpha=0.19,
             linewidth=0,
         )
         (line,) = ax.plot(
-            annual.start_year, annual[value], "o-", lw=2, ms=4, color=ESTIMATED_COLOUR
+            annual.start_year,
+            annual[value].where(annual.start_year.ne(2014)),
+            "o-",
+            lw=2,
+            ms=4,
+            color=ESTIMATED_COLOUR,
+        )
+        main = ax.scatter(
+            2014,
+            adjusted.at["reference", value],
+            facecolors="white",
+            edgecolors=ESTIMATED_COLOUR,
+            marker="D",
+            zorder=4,
+        )
+        alt = ax.scatter(
+            2014,
+            adjusted.at[LONG_OVERLAP, value],
+            color=ESTIMATED_COLOUR,
+            marker="x",
+            zorder=4,
         )
         ax.set_title(title, loc="left", fontsize=13, fontweight="bold", pad=9)
         ax.grid(axis="y", alpha=0.22)
@@ -264,10 +313,15 @@ def figure(table, destination):
         ax.spines[["top", "right"]].set_visible(False)
         if ax is axes[0]:
             ax.legend(
-                [line, band],
-                ["Reference estimate", "Range across 32 recording scenarios"],
+                [line, band, main, alt],
+                [
+                    "Reference estimate",
+                    "Range across 32 recording scenarios",
+                    "2014: 2011–13 adjustment",
+                    "2014: 2005–13 sensitivity",
+                ],
                 loc="lower left",
-                bbox_to_anchor=(0, 1.20),
+                bbox_to_anchor=(0, 1.13),
                 frameon=False,
                 ncol=2,
                 borderaxespad=0,

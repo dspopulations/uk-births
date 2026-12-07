@@ -188,7 +188,7 @@ def plot(result, destination):
     fig.text(
         0.11,
         0.045,
-        "Pooled diagnosis years before 1998. Annual estimates for 1998–2013 and 2015–2023.",
+        "Pooled diagnosis years before 1998. Annual estimates from 1998; 2014 uses an adjusted English diagnosis-year count.",
         fontsize=10,
     )
     write_atomically(

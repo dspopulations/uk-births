@@ -111,3 +111,37 @@ def test_annual_transfer_uses_english_linkage_once_and_adjusts_scotland(monkeypa
     assert parts.at["ndscr", "covered_actual"] == 702
     assert parts.at["sliccd", "covered_actual"] == pytest.approx(45 / 0.9 * 120 / 100)
     assert parts.uk_contribution.sum() == pytest.approx((702 + 60) * (1120 + 90) / 1120)
+
+
+def test_english_diagnosis_year_adjustment_uses_pooled_totals(monkeypatch):
+    import pandas as pd
+
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import (
+        LONG_OVERLAP,
+        english_diagnosis_adjustments,
+        english_evidence,
+    )
+
+    comparisons = pd.read_csv(REPO_ROOT / "data/recorded-to-expected.csv")
+    evidence = english_evidence()
+    english, adjustments = english_diagnosis_adjustments(comparisons, evidence)
+    assert english.dated_by == "diagnosis" and english.recorded_live_births == 671
+    factors = adjustments.set_index("path")
+    for path, numerator, denominator in [
+        ("reference", 2519, 2155),
+        (LONG_OVERLAP, 7298, 6419),
+    ]:
+        assert factors.at[path, "diagnosis_year_count"] == denominator
+        assert factors.at[path, "birth_year_estimate"] == numerator
+        assert factors.at[path, "england_2014"] == pytest.approx(
+            671 * numerator / denominator
+        )
+    missing = comparisons.loc[
+        ~(
+            comparisons.release.eq("ncardrs-2015")
+            & comparisons.period_start.eq("2010-01-01")
+        )
+    ]
+    with pytest.raises(ValueError, match="diagnosis-year count"):
+        english_diagnosis_adjustments(missing, evidence)

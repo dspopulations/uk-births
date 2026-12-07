@@ -33,7 +33,8 @@ SUPPLEMENT = RAW_DIR / "doidge/2020-supplement.pdf"
 NCARDRS = RAW_DIR / "ncardrs/2017-tables.ods"
 POOLED = [(1989, 1994), (1995, 1997)]
 LINKED_YEARS = range(1998, 2014)
-ANNUAL_YEARS = [*LINKED_YEARS, *range(2015, 2024)]
+ANNUAL_YEARS = range(1998, 2024)
+LONG_OVERLAP = "diagnosis-2005-2013"
 BIRTH_PERIODS = [*POOLED, *((year, year) for year in ANNUAL_YEARS)]
 
 
@@ -113,6 +114,60 @@ def linked_population_inputs(base, births, evidence):
     return result
 
 
+def english_diagnosis_adjustments(comparisons, evidence):
+    """Calibrate the PHE table 5.2 diagnosis-year series against Doidge birth years."""
+    series = comparisons.loc[
+        comparisons.nation.eq("England")
+        & comparisons.release.eq("ncardrs-2015")
+        & comparisons.definition.eq("ncardrs-cytogenetic-diagnosis")
+        & comparisons.period_type.eq("annual")
+        & comparisons.dated_by.eq("diagnosis")
+    ].copy()
+    series["year"] = series.period_start.str[:4].astype(int)
+    series = series.set_index("year").sort_index()
+    if (
+        series.index.tolist() != list(range(2005, 2015))
+        or not series.recorded_live_births.gt(0).all()
+    ):
+        raise ValueError(
+            "Expected one positive English diagnosis-year count per year, 2005 to 2014"
+        )
+    rows = []
+    for start, path in [(2011, "reference"), (2005, LONG_OVERLAP)]:
+        years = range(start, 2014)
+        diagnosed = series.loc[years, "recorded_live_births"].sum()
+        birth_estimate = evidence.loc[years, "estimated_total"]
+        if not birth_estimate.gt(0).all():
+            raise ValueError(
+                "Missing English birth-year estimate in calibration period"
+            )
+        factor = birth_estimate.sum() / diagnosed
+        rows.append(
+            (
+                path,
+                start,
+                2013,
+                diagnosed,
+                birth_estimate.sum(),
+                factor,
+                factor * series.at[2014, "recorded_live_births"],
+            )
+        )
+    adjustments = pd.DataFrame(
+        rows,
+        columns=[
+            "path",
+            "start_year",
+            "end_year",
+            "diagnosis_year_count",
+            "birth_year_estimate",
+            "factor",
+            "england_2014",
+        ],
+    )
+    return series.loc[2014], adjustments
+
+
 def unknown_live_births():
     """Allocate national unknowns by timing using known outcomes in seven established regions."""
     with CalamineWorkbook.from_path(NCARDRS) as book:
@@ -177,18 +232,43 @@ def recording(source, year, path, historical, late_sensitivity):
     return 0.90 + direction * np.interp(year, [start, end], [-0.05, 0.05]), 1.0
 
 
-def make_paths(covered, historical, outcomes):
+def make_paths(covered, historical, outcomes, adjustments=None):
     extras = outcomes.groupby("year").imputed_live.sum()
     rows = []
     for r in covered.itertuples():
-        for path in (
+        paths = (
             "reference",
             *PATHS,
             "fixed90",
             "no-outcome-imputation",
             "scottish-65",
             "scottish-84",
-        ):
+        )
+        calibrated = r.definition == "ncardrs-cytogenetic-diagnosis" and r.year == 2014
+        if calibrated:
+            if adjustments is None:
+                raise ValueError("Missing English 2014 diagnosis-year adjustments")
+            estimates = adjustments.set_index("path").england_2014
+            for path in (*paths, LONG_OVERLAP):
+                # This is one empirical adjustment, not a measured capture fraction.
+                corrected = estimates.at[
+                    LONG_OVERLAP if path == LONG_OVERLAP else "reference"
+                ]
+                rows.append(
+                    (
+                        r.source,
+                        r.definition,
+                        r.year,
+                        path,
+                        r.recorded_live_births,
+                        0.0,
+                        np.nan,
+                        np.nan,
+                        corrected,
+                    )
+                )
+            continue
+        for path in paths:
             main = path if path in PATHS else "reference"
             late = {"scottish-65": 0.65, "scottish-84": 0.84}.get(path, 70 / 93)
             sensitivity, confirmed = recording(r.source, r.year, main, historical, late)
@@ -269,11 +349,18 @@ def summaries(contributions):
     for combo in itertools.product(PATHS, repeat=len(SOURCES)):
         label = "/".join(combo) if len(set(combo)) > 1 else combo[0]
         scenarios[label] = dict(zip(SOURCES, combo, strict=True))
+    scenarios[LONG_OVERLAP] = {**scenarios["reference"], "ncardrs": LONG_OVERLAP}
     tables = []
     for label, choices in scenarios.items():
         selected = contributions.loc[
             contributions.path.eq(contributions.source.map(choices))
         ]
+        recent_periods = ((2015, 2020), (2021, 2023))
+        if label == LONG_OVERLAP:
+            selected = selected.loc[
+                selected.start_year.eq(2014) & selected.end_year.eq(2014)
+            ]
+            recent_periods = ()
         counts = (
             selected.groupby(["start_year", "end_year"])[
                 ["covered_actual", "uk_contribution"]
@@ -282,7 +369,7 @@ def summaries(contributions):
             .reset_index()
         )
         recent = []
-        for start, end in ((2015, 2020), (2021, 2023)):
+        for start, end in recent_periods:
             annual = counts.loc[
                 counts.start_year.eq(counts.end_year)
                 & counts.start_year.between(start, end)
@@ -447,9 +534,31 @@ def main():
     births_file = DATA_DIR / "expected-live-births.csv"
     births = pd.read_csv(births_file)
     base = linked_population_inputs(base, births, historical)
+    comparison_file = DATA_DIR / "recorded-to-expected.csv"
+    english, adjustments = english_diagnosis_adjustments(
+        pd.read_csv(comparison_file), historical
+    )
+    target = base.nation.eq("England") & base.year.eq(2014)
+    scottish = base.loc[base.nation.eq("Scotland") & base.year.eq(2014)]
+    if (
+        target.sum() != 1
+        or base.loc[target, "source"].notna().any()
+        or len(scottish) != 1
+        or not scottish.recorded_live_births.gt(0).all()
+    ):
+        raise ValueError("Unexpected register coverage for the 2014 adjustment")
+    for column in [
+        "source",
+        "release",
+        "definition",
+        "dated_by",
+        "recorded_live_births",
+    ]:
+        base.loc[target, column] = english[column]
+    base.loc[target, "register_expected"] = base.loc[target, "expected"]
     outcomes = unknown_live_births()
     paths = make_paths(
-        base.dropna(subset=["recorded_live_births"]), historical, outcomes
+        base.dropna(subset=["recorded_live_births"]), historical, outcomes, adjustments
     )
     periods = pd.DataFrame(BIRTH_PERIODS, columns=["start_year", "end_year"])
     components = period_contributions(base, periods, paths)
@@ -471,6 +580,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for name, frame in [
         ("population-inputs", base),
+        ("english-2014-adjustments", adjustments),
         ("english-linkage", historical.reset_index()),
         ("english-unknown-outcomes", outcomes),
         ("recording-paths", paths),
@@ -481,6 +591,7 @@ def main():
     inputs = [
         SUPPLEMENT,
         NCARDRS,
+        comparison_file,
         base_file,
         births_file,
         previous_file,

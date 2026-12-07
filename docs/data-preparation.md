@@ -70,6 +70,8 @@ The field `comparison_basis` identifies how the sources match:
 - `registration_year_proxy` pairs Scottish births with the expectation for the same registration year. Delays in registration and differences in residence rules can affect this ratio.
 - `diagnosis_period_only` gives the count by diagnosis period alongside expected births for the corresponding calendar years. The ratio is blank. For example, the English count of 671 in 2014 refers to cases diagnosed that year. Table 5.2 does not identify the year of each birth. [NCARDRS source record](../data/sources/ncardrs.md#coverage-and-case-definitions).
 
+The [working paper](paper/index.qmd#estimating-births-in-2014) estimates 2014 separately in the analysis. It multiplies the English diagnosis-year count by the sum of the Doidge English birth-year estimates divided by the sum of the English diagnosis-year counts in 2011 to 2013. The sensitivity calculation uses 2005 to 2013. The comparison file retains the published dating rule.
+
 In the [comparison file](../data/recorded-to-expected.csv), `register_all_live_births` gives the live birth denominator if the selected register observation supplies one. `population_live_births` gives the total births used to calculate the expectation. The separate field `denominator_check` records whether the totals are equal (`matched`), unequal (`different`) or the register total is missing (`unavailable`). Scotland keeps its registration-year flag even when the published totals differ. The ratio itself always uses expected live births with Down syndrome as its denominator.
 
 ## Checks across sources
