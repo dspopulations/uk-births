@@ -357,19 +357,17 @@ def northern_ireland_scenarios(populations, table, observations):
     if result.isna().any().any() or not result.gt(0).all().all() or not cases > 0:
         raise ValueError("Incomplete inputs for Northern Ireland sensitivity checks")
     period = result.loc[1997:2001]
-    result["NI relative"] = result["NI reference"] * (
-        cases / period["NI reference"].sum()
-    )
-    result["NI fixed ratio"] = result["NI age-expected"] * (
-        cases / period["NI age-expected"].sum()
-    )
+    relative_multiplier = cases / period["NI reference"].sum()
+    fixed_ratio = cases / period["NI age-expected"].sum()
+    result["NI relative"] = result["NI reference"] * relative_multiplier
+    result["NI fixed ratio"] = result["NI age-expected"] * fixed_ratio
     other_nations = result["UK reference"] - result["NI reference"]
     result["UK relative"] = other_nations + result["NI relative"]
     result["UK fixed ratio"] = other_nations + result["NI fixed ratio"]
     np.testing.assert_allclose(
         result.loc[1997:2001, ["NI relative", "NI fixed ratio"]].sum(), cases
     )
-    return result.rename_axis("year")
+    return result.rename_axis("year"), relative_multiplier, fixed_ratio
 
 
 def joint_nation_scenarios(scottish_uk, ni):
@@ -413,6 +411,88 @@ def joint_nation_table(joint):
             )
         rows.append(row)
     return markdown_table(["Diagnosis year", "UK reference", *scenarios], rows, 1)
+
+
+def pooled_joint_comparison(
+    populations, table, scottish_checks, ni_multiplier, ni_ratio
+):
+    """Apply the missing-nation assumptions to whole diagnosis periods before comparison."""
+    baseline = table.loc[table.scenario.eq("reference")].set_index(KEY)
+    rows = []
+    for start, end in POOLED:
+        ref = baseline.loc[(start, end)]
+        expected = (
+            populations.loc[populations.year.between(start, end)]
+            .groupby("nation")
+            .expected.sum()
+        )
+        covered = ref.covered_actual
+        pooled_ratio = covered / expected["England and Wales"]
+        sc_ref = pooled_ratio * expected["Scotland"]
+        ni_ref = pooled_ratio * expected["Northern Ireland"]
+        np.testing.assert_allclose(covered + sc_ref + ni_ref, ref.uk_estimated_actual)
+        totals = {("Reference", "Reference", "n/a"): ref.uk_estimated_actual}
+        for check in scottish_checks.itertuples():
+            period = f"{check.start_year}–{check.end_year}"
+            scotland = {
+                "Relative": sc_ref * check.diagnosis_factor,
+                "Fixed": expected["Scotland"] * check.fixed_ratio,
+            }
+            northern_ireland = {
+                "Relative": ni_ref * ni_multiplier,
+                "Fixed": expected["Northern Ireland"] * ni_ratio,
+            }
+            for sc_method, scottish in scotland.items():
+                for ni_method, northern_irish in northern_ireland.items():
+                    totals[sc_method, ni_method, period] = (
+                        covered + scottish + northern_irish
+                    )
+        for (sc_method, ni_method, period), total in totals.items():
+            rows.append(
+                {
+                    "Scotland": sc_method,
+                    "NI": ni_method,
+                    "Scottish period": period,
+                    "start_year": start,
+                    "end_year": end,
+                    "estimated_births": total,
+                    "all_live_births": ref.uk_live_births,
+                    "births_per_year": total / (end - start + 1),
+                    "per_10000": 10000 * total / ref.uk_live_births,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def pooled_joint_table(pooled):
+    keys = ["Scotland", "NI", "Scottish period"]
+    first = pooled.loc[pooled.start_year.eq(1989)].set_index(keys)
+    last = pooled.loc[pooled.start_year.eq(1995)].set_index(keys).loc[first.index]
+    change = (
+        last[["births_per_year", "per_10000"]] - first[["births_per_year", "per_10000"]]
+    )
+    rows = []
+    for key in first.index:
+        row = list(key)
+        for measure, digits in [("births_per_year", 1), ("per_10000", 2)]:
+            row.extend(
+                f"{frame.at[key, measure]:.{digits}f}"
+                for frame in (first, last, change)
+            )
+        rows.append(row)
+    return markdown_table(
+        [
+            *keys,
+            "Births/year 1989–94",
+            "Births/year 1995–97",
+            "Change/year",
+            "Per 10,000 1989–94",
+            "Per 10,000 1995–97",
+            "Change/10,000",
+        ],
+        rows,
+        3,
+    )
 
 
 def diagnosis_year_tables(early, overlap):
@@ -684,7 +764,9 @@ def main():
     write_text_atomically(PAPER / "_table-scotland.qmd", scottish_table + "\n")
     save_table(scottish_uk.reset_index(), root / "scottish-scenarios.csv")
     save_table(scottish_checks, root / "scottish-comparisons.csv")
-    ni = northern_ireland_scenarios(populations, table, observations)
+    ni, ni_multiplier, ni_ratio = northern_ireland_scenarios(
+        populations, table, observations
+    )
     np.testing.assert_allclose(
         ni.loc[early.index, "NI reference"], early["Northern Ireland"]
     )
@@ -709,6 +791,13 @@ def main():
         PAPER / "_table-joint-nations.qmd", joint_nation_table(joint) + "\n"
     )
     save_table(joint.reset_index(), root / "joint-nation-scenarios.csv")
+    pooled_joint = pooled_joint_comparison(
+        populations, table, scottish_checks, ni_multiplier, ni_ratio
+    )
+    write_text_atomically(
+        PAPER / "_table-pooled-joint.qmd", pooled_joint_table(pooled_joint) + "\n"
+    )
+    save_table(pooled_joint, root / "pooled-joint-comparison.csv")
     sensitivity, comparison = diagnosis_year_tables(early, overlap)
     write_text_atomically(
         PAPER / "_table-historical-sensitivity.qmd", sensitivity + "\n"
@@ -716,6 +805,32 @@ def main():
     write_text_atomically(PAPER / "_table-birth-year-check.qmd", comparison + "\n")
     save_table(early.reset_index(), root / "historical-nation-sensitivity.csv")
     save_table(overlap.reset_index(), root / "historical-birth-year-check.csv")
+    main_periods = (
+        table.loc[table.scenario.eq("reference")]
+        .set_index(KEY)
+        .loc[[*POOLED, *SUMMARIES]]
+    )
+    main_summary = markdown_table(
+        [
+            "Period",
+            "Estimated UK births",
+            "All UK live births",
+            "Births per year",
+            "Per 10,000",
+        ],
+        [
+            [
+                f"{start}–{end}",
+                f"{r.uk_estimated_actual:,.0f}",
+                f"{r.uk_live_births:,.0f}",
+                f"{r.uk_per_year:.1f}",
+                f"{r.uk_prevalence_per_10000:.2f}",
+            ]
+            for (start, end), r in main_periods.iterrows()
+        ],
+        1,
+    )
+    write_text_atomically(PAPER / "_table-main-periods.qmd", main_summary + "\n")
     coverage = markdown_table(
         ["Years", "England", "Wales", "Scotland", "UK expectation covered"],
         coverage_rows(populations, comparisons),

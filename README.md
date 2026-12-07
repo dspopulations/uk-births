@@ -27,7 +27,7 @@ The [corrected trend estimates](notes/202612061725-corrected-denominators-and-tr
 
 ## Documentation
 
-The [working paper](docs/paper/index.qmd) brings together the UK estimates for 1989 to 2023. Run `quarto render docs/paper` to build HTML, Word and PDF copies in `output/paper/`. See the [paper guide](docs/paper/README.md) to preview the manuscript or rebuild its tables and figures.
+The [working paper](docs/paper/index.qmd) brings together the UK estimates for 1989 to 2023. The [supplementary materials](docs/paper/supplement.qmd) give the register sources, annual estimates and sensitivity checks. Run `quarto render docs/paper` to build both documents in HTML, Word and PDF in `output/paper/`. See the [paper guide](docs/paper/README.md) to preview the manuscript or rebuild its tables and figures.
 
 | Start here                                   | Purpose                                                  |
 | -------------------------------------------- | -------------------------------------------------------- |

@@ -3,7 +3,7 @@
 
 # What the English diagnosis counts and Scottish birth totals change
 
-**Update, 7 December 2026.** The [working paper](../docs/paper/index.qmd#estimating-births-in-2014) now uses the overlap with Doidge birth-year estimates to adjust the English diagnosis-year count. This note describes the earlier decision to leave 2014 blank.
+**Update, 7 December 2026.** The [supplement to the working paper](../docs/paper/supplement.qmd#estimating-births-in-2014) now uses the overlap with Doidge birth-year estimates to adjust the English diagnosis-year count. This note describes the earlier decision to leave 2014 blank.
 
 ## England in 2014
 

@@ -282,3 +282,36 @@ def test_joint_checks_replace_both_nations_before_rounding():
         for pair in scenarios:
             longer, shorter = (int(x.replace(",", "")) for x in pair.split(" / "))
             assert abs(shorter - longer) <= 1
+
+
+def test_pooled_joint_changes_use_whole_periods_and_the_same_scenario():
+    lines = (
+        (REPO_ROOT / "docs/paper/_table-pooled-joint.qmd").read_text().splitlines()[2:]
+    )
+    rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
+    assert rows[0] == [
+        "Reference",
+        "Reference",
+        "n/a",
+        "920.2",
+        "820.4",
+        "-99.8",
+        "11.85",
+        "11.24",
+        "-0.61",
+    ]
+    # Match all eight paired changes to a separate calculation on pooled counts.
+    expected = {
+        ("Relative", "Relative"): [(-101.1, -0.63), (-101.2, -0.63)],
+        ("Relative", "Fixed"): [(-93.5, -0.53), (-93.5, -0.53)],
+        ("Fixed", "Relative"): [(-90.8, -0.50), (-90.7, -0.50)],
+        ("Fixed", "Fixed"): [(-83.1, -0.40), (-83.1, -0.40)],
+    }
+    scenarios = {
+        (s, n, p): (float(change), float(rate))
+        for s, n, p, _, _, change, _, _, rate in rows[1:]
+    }
+    assert len(rows) == 9 and len(scenarios) == 8
+    for (scotland, ni), changes in expected.items():
+        for period, change in zip(("2000–2013", "2000–2004"), changes, strict=True):
+            assert scenarios[scotland, ni, period] == change
