@@ -18,3 +18,31 @@ _freeze/
 /.claude
 .DS_Store
 /notes/__*
+
+# No redistribution licence identified in the NDSCR annual report.
+/data/raw/ndscr/annrep2013_FINAL.pdf
+
+# NCARDRS publications with third-party illustrations or logos.
+/data/raw/ncardrs/2015.pdf
+/data/raw/ncardrs/2016-tables.pdf
+/data/raw/ncardrs/2021.xlsx
+/data/raw/ncardrs/2020.html
+
+# Earlier CARIS publications held locally for extraction.
+/data/raw/caris/*.pdf
+/data/raw/caris/tables-2006.xls
+/data/raw/caris/tables-2020-cy.xlsx
+/data/raw/caris/tables-2021*.xlsx
+/data/raw/caris/annual-meeting-2018.pptx
+
+# PHA source files kept locally for the check of birth outcomes.
+/data/raw/pha-ni/
+
+# Journal articles held locally for extraction.
+/data/raw/ni-studies/*.pdf
+
+# Journal correction held locally for extraction of maternal-age risk limits.
+/data/raw/morris/*.pdf
+
+# Welsh Government workbook with embedded images, held locally for the age check.
+/data/raw/ncchd/*.ods

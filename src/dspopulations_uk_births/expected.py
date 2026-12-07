@@ -19,9 +19,8 @@ aged 40 to 44, where an even spread gives 18.3. Use births by single year of
 age where a source gives them. Otherwise, weight each band by births by
 single year of age from a reference population, and say which.
 
-The risk curve is passed in rather than fixed here. The study plans to use the
-Morris maternal-age curve from ``dse-research-utils`` once it moves there from
-the US births study.
+The annual series uses the corrected Morris curve. The calculation also
+accepts other curves for sensitivity analyses.
 """
 
 from __future__ import annotations
@@ -34,6 +33,21 @@ import pandas as pd
 RiskCurve = Callable[[np.ndarray], np.ndarray]
 """Maps mothers' ages in completed years to the chance of a live birth with
 Down syndrome, without prenatal screening and selective termination."""
+
+
+MORRIS_MIDPOINT = 37.23
+MORRIS_RATE = 0.2815
+
+
+def morris_probability(ages: np.ndarray) -> np.ndarray:
+    """Live birth probability at maternal age in completed years (Morris et al., 2005).
+
+    https://doi.org/10.1258/096914105775220679
+    """
+    return 1 / (
+        1
+        + np.exp(7.330 - 4.211 / (1 + np.exp(-MORRIS_RATE * (ages - MORRIS_MIDPOINT))))
+    )
 
 
 def _chance(risk: RiskCurve, ages: np.ndarray) -> np.ndarray:

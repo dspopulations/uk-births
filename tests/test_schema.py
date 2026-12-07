@@ -156,7 +156,7 @@ def test_register_rate_tolerance_follows_published_digits(rate: str):
     ("overrides", "expected"),
     [
         ({"nation": "Cornwall"}, "nation: not one of"),
-        ({"outcome": "stillbirth"}, "outcome: not one of"),
+        ({"outcome": "antenatal_diagnosis"}, "outcome: not one of"),
         ({"vintage": "revised"}, "vintage: not one of"),
         ({"published": "5 Nov 2025"}, "published: not a YYYY-MM-DD date"),
         ({"period_end": "2022-12-31"}, "period_end before period_start"),
@@ -316,3 +316,34 @@ def test_validate_data_dir_counts_blank_lines(tmp_path: Path):
 def test_every_column_is_described():
     for column in (*REGISTER_COLUMNS, *BIRTHS_COLUMNS):
         assert column.description.strip(), column.name
+
+
+def test_invalid_months_in_case_period_and_publication():
+    frame = pd.DataFrame([_register_row(published="2014-12")])
+    assert not check_register_observations(frame)
+    frame.loc[0, "period_start"] = "2013-00"
+    frame.loc[0, "published"] = "2014-13"
+    problems = check_register_observations(frame)
+    assert any(p.startswith("period_start:") for p in problems)
+    assert any(p.startswith("published:") for p in problems)
+
+
+def test_publication_year_does_not_shorten_case_periods():
+    frame = pd.DataFrame([_register_row(published="2006", vintage="unconfirmed")])
+    assert not check_register_observations(frame)
+    frame.loc[0, "period_end"] = "2005"
+    assert any(p.startswith("period_end:") for p in check_register_observations(frame))
+
+
+def test_month_only_period_preserves_precision_and_order():
+    rows = _register(
+        _register_row(period_start="1987-11", period_end="1989-11"),
+        _register_row(period_start="1987-11-01", period_end="1989-11"),
+    )
+    assert not check_register_observations(rows)
+    rows.loc[1, "period_start"] = "1989-11-30"
+    assert not check_register_observations(rows)
+    rows.loc[1, "period_start"] = "1989-12"
+    assert any(
+        "period_end before period_start" in p for p in check_register_observations(rows)
+    )
