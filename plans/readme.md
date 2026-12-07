@@ -3,6 +3,8 @@
 
 # Study aims and plan
 
+The [paper plan](uk-live-births-paper.md) sets out the UK birth and prevalence estimates, the contribution of maternal age, and the evidence needed to assess changes in screening and termination policy.
+
 ## Aims
 
 1. Build a yearly series of live births with Down syndrome for each UK nation from 1989, where sources give annual counts. Keep every published version of each figure.
@@ -24,9 +26,9 @@ Live births with Down syndrome in a year can be written as:
 
 The chance of Down syndrome at each maternal age comes from the Morris curve, which was fitted to NDSCR diagnoses in England and Wales from 1989 to 1998, against births from 1990 to 1998 ([Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2), with the [2005 correction](https://doi.org/10.1258/096914105775220679)). The sum gives expected births: the live births with Down syndrome that mothers' ages alone would produce without prenatal screening and selective termination. The curve counts live births, so it already leaves out affected pregnancies that would end in miscarriage or stillbirth. Its authors counted each terminated pregnancy at the chance it would have ended in a live birth: 57% for terminations before 14 weeks, and 77% for later ones.
 
-The reduction is the share of those expected births that are not born alive, mostly because of termination after a prenatal diagnosis, net of the miscarriages that would have happened anyway. The ratio of recorded live births to expected births is therefore (1 − reduction), multiplied by the register's completeness.
+The estimated reduction is the difference between expected and estimated actual live births, divided by expected births. If the case definition and population match, and recorded cases are correctly classified, the recorded-to-expected ratio equals the actual-to-expected ratio multiplied by the share of eligible births recorded.
 
-This splits a trend into fewer births, older mothers, and more screening and termination. [Wu and Morris 2013](https://doi.org/10.1038/ejhg.2012.288) used the same method for England and Wales from 1938 to 2010. [De Graaf, Buckley and Skotko 2021](https://www.nature.com/articles/s41431-020-00748-y) used it for Europe. The [US births study](https://github.com/dspopulations/us-birth-certificates) uses it for US birth certificates.
+This calculation can quantify the contribution of total births and mothers' ages. Attributing the remaining change to screening and termination policy requires evidence on prenatal diagnoses, pregnancy outcomes and what would have happened under the previous policy. Earlier studies used age-based expectations for England and Wales and for Europe. [Wu and Morris (2013)](https://doi.org/10.1038/ejhg.2012.288), [de Graaf, Buckley and Skotko (2021)](https://www.nature.com/articles/s41431-020-00748-y) and the [related US births study](https://github.com/dspopulations/us-birth-certificates).
 
 ## What the data can establish
 
