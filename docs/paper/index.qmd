@@ -52,7 +52,7 @@ From 2015 to 2020, registers in England, Wales and Scotland recorded 4,811 live 
 
 Over the same two periods, all UK live births fell from an average of 738,599 to 674,852 per year. Estimated prevalence was 12.89 per 10,000 in 2021 to 2023, a rise of 0.10 per 10,000 under the reference assumptions. Across 32 scenarios for changes in register completeness, the annual count fell by 21 to 128 births. The change in prevalence ranged from a fall of 0.66 to a rise of 0.87 per 10,000. Each comparison used the same recording assumptions in both periods. The reference calculation assumed that the English register recorded 90% of eligible live births throughout these years. The English data cannot distinguish improving from declining recording. [Paired period comparisons](https://github.com/dspopulations/uk-births/blob/main/notes/202612071515-period-contrasts.md#contributions-to-the-two-changes) and [evidence on recording in England](https://github.com/dspopulations/uk-births/blob/main/data/sources/ncardrs.md).
 
-The annual UK estimates based on diagnosis year ranged from **770 in 1995** to **999 in 1989** (@tbl-births). The pooled estimates were **920 per year in 1989 to 1994** and **820 per year in 1995 to 1997**. In 1989 the estimate includes 75 births in Scotland and 37 in Northern Ireland. Varying the Scottish ratio alone gave 981 to 1,018 UK births. Varying the Northern Irish ratio alone gave 990 to 1,009. Varying both gave 971 to 1,028 (@tbl-historical-sensitivity).
+The annual UK estimates based on diagnosis year ranged from **770 in 1995** to **999 in 1989** (@tbl-births). The pooled estimates were **920 per year in 1989 to 1994** and **820 per year in 1995 to 1997**. In 1989 the estimate includes 75 births in Scotland and 37 in Northern Ireland. Varying the Scottish ratio alone gave 981 to 1,018 UK births. Varying the Northern Irish ratio alone gave 990 to 1,009. Varying both gave 971 to 1,028 (@tbl-historical-sensitivity). Using Northern Irish neonatal diagnoses to set the Northern Irish contribution gave 1,014 or 999 UK births in 1989, depending on which ratio we assumed held over time (@tbl-ni-scenarios).
 
 In 1998 the English register recorded 598 live births and Doidge and colleagues estimated 707. England accounted for 84.8% of UK age-based expected births. Applying its ratio to Scotland, Wales and Northern Ireland added an estimated 127 births, giving a UK total of 834. In 2013 the English linkage estimate was 819. Scotland recorded 52 births, which gave an estimated 59 after adjustment. The allowance for Wales and Northern Ireland together was 64 births, giving an estimated 942 UK births, or 12.10 per 10,000. We calculated totals before rounding. Across the 16 years, the lowest rounded UK estimate was 826 in 2000 and 2002. The highest was 1,013 in 2012. @tbl-nations gives each nation's contribution.
 
@@ -127,7 +127,7 @@ England contributes the published Doidge estimate from 1998 to 2013. The two 201
 
 The first two estimates are the contributions from Scotland and Northern Ireland at the England and Wales ratio. The last three columns give UK totals with the named nation's ratio 25% lower or higher, or both ratios changed in the same direction. We held the England and Wales estimate fixed. The ranges describe the chosen assumptions. We rounded each total after summing the national estimates.
 
-A Northern Ireland study offers a check across several years. Devlin and Morrison identified 192 cases in the neonatal period from 1997 to 2001. The paper's reference estimates assign about 139 births to Northern Ireland across those five years, including 30 in 1997. The study dated cases by receipt of the sample and did not give annual totals. The difference suggests that the transferred ratio may understate the Northern Irish contribution. It also shows why the 25% sensitivity should not be read as a bound. [Devlin and Morrison (2004)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2475449/).
+The Northern Irish study in @tbl-ni-scenarios gives a separate check on the size of the Northern Irish contribution.
 
 ## Comparison with later birth-year evidence
 
@@ -138,6 +138,20 @@ We repeated the early method for 1998 to 2013 using only the combined England an
 : Estimates from the historical method compared with birth-year estimates, in births {#tbl-birth-year-check tbl-colwidths="[10,19,21,16,17,17]"}
 
 Each difference is the diagnosis-year estimate minus the birth-year estimate, calculated before rounding. A dot marks a year without a Scottish birth count. The two UK estimates were close in 1998, the year that supplied the recording adjustment. In the other 15 years the diagnosis-year method averaged 8 births higher, but the average size of the annual difference was 44 births. It gave 92 fewer UK births in 2001 and 71 more in 2008. Across 2000 to 2013 the transferred Scottish estimate averaged 6 births higher than the estimate based on Scottish records. These comparisons support using the pooled estimates for changes over time. They give no measure of the error in any single year before 1998.
+
+## Using the Northern Irish neonatal count
+
+Devlin and Morrison identified 192 cases of Down syndrome in the neonatal period in Northern Ireland from 1997 to 2001. They dated cases by receipt of the sample and reported a five-year total. Babies first diagnosed after the neonatal period fall outside that count. The authors reported 114,307 live births over the five years. The annual Northern Irish birth series used here sums to 114,186. We used the 192 as a target for the five years together. Neither the study nor that matching assumption establishes how many affected babies were born in any one year. [Devlin and Morrison (2004), pp. 5 and 10](https://pmc.ncbi.nlm.nih.gov/articles/PMC2475449/) and [Northern Ireland birth denominators](https://github.com/dspopulations/uk-births/blob/main/data/sources/nisra.md).
+
+The **relative increase** assumes the Northern Irish contribution exceeded the paper's reference estimate by the same proportion in earlier years as in 1997 to 2001. The reference estimates for Northern Ireland total 138.5 births over those five years. We multiplied each year's Northern Irish estimate by 1.386 (192 divided by the unrounded sum). This preserves the annual pattern in the reference estimates.
+
+The **fixed Northern Irish ratio** assumes the relationship between identified cases and births expected from maternal age in Northern Ireland held in each earlier year. The maternal-age calculation gave 209.8 expected births for 1997 to 2001. We divided 192 by that unrounded expectation and multiplied each year's Northern Irish age-based expectation by the resulting ratio of 0.915.
+
+{{< include _table-northern-ireland.qmd >}}
+
+: Annual UK estimates using the Northern Irish neonatal count to set two alternative assumptions {#tbl-ni-scenarios tbl-colwidths="[19,21,30,30]"}
+
+Both calculations reproduce 192 Northern Irish cases across 1997 to 2001 by construction. Each UK total replaces only the Northern Irish contribution and uses unrounded values until the final sum. In 1989 the reference assigns 37.5 births to Northern Ireland. The relative increase gives 51.9 and the fixed ratio gives 36.9. By 1997 the corresponding estimates are 29.9, 41.4 and 38.7. Only 1997 overlaps the study period, and its individual count is unknown. The study gives no basis for choosing between these annual patterns.
 
 # References
 

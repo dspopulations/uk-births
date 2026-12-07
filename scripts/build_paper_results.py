@@ -265,6 +265,53 @@ def diagnosis_year_checks(populations, comparisons, linkage, table, components):
     return early, overlap
 
 
+def northern_ireland_scenarios(populations, table, observations):
+    """Replace only the Northern Irish contribution, using the pooled neonatal count."""
+    cases = observations.loc[
+        observations.release.eq("devlin-2004-05")
+        & observations.definition.eq("devlin-neonatal")
+        & observations.outcome.eq("live_birth")
+        & observations.figure_type.eq("reported")
+        & observations.period_start.eq("1997-01-01")
+        & observations.period_end.eq("2001-12-31"),
+        "count",
+    ].item()
+    years = range(1989, 2002)
+    expected = populations.pivot(index="year", columns="nation", values="expected").loc[
+        years
+    ]
+    annual = table.loc[
+        table.scenario.eq("reference") & table.start_year.eq(table.end_year)
+    ].set_index("start_year")
+    result = pd.DataFrame(
+        {
+            "UK reference": annual.loc[years, "uk_per_year"],
+            "NI age-expected": expected["Northern Ireland"],
+        }
+    )
+    # NI takes the covered nations' ratio in each reference year, including
+    # the change in English data in 1998 and the addition of Scotland in 2000.
+    result["NI reference"] = (
+        result["UK reference"] * result["NI age-expected"] / expected.sum(axis=1)
+    )
+    if result.isna().any().any() or not result.gt(0).all().all() or not cases > 0:
+        raise ValueError("Incomplete inputs for Northern Ireland sensitivity checks")
+    period = result.loc[1997:2001]
+    result["NI relative"] = result["NI reference"] * (
+        cases / period["NI reference"].sum()
+    )
+    result["NI fixed ratio"] = result["NI age-expected"] * (
+        cases / period["NI age-expected"].sum()
+    )
+    other_nations = result["UK reference"] - result["NI reference"]
+    result["UK relative"] = other_nations + result["NI relative"]
+    result["UK fixed ratio"] = other_nations + result["NI fixed ratio"]
+    np.testing.assert_allclose(
+        result.loc[1997:2001, ["NI relative", "NI fixed ratio"]].sum(), cases
+    )
+    return result.rename_axis("year")
+
+
 def diagnosis_year_tables(early, overlap):
     def limits(total, change):
         return f"{total - change:,.0f}–{total + change:,.0f}"
@@ -497,8 +544,9 @@ def main():
         DATA_DIR / "expected-live-births.csv",
         root / "register-completeness/period-contributions.csv",
         root / "register-completeness/english-linkage.csv",
+        DATA_DIR / "register-observations.csv",
     ]
-    populations, scenarios, comparisons, births, components, linkage = [
+    populations, scenarios, comparisons, births, components, linkage, observations = [
         pd.read_csv(path) for path in files
     ]
     populations = populations.loc[populations.year.isin(YEARS)]
@@ -521,6 +569,26 @@ def main():
     early, overlap = diagnosis_year_checks(
         populations, comparisons, linkage, table, components
     )
+    ni = northern_ireland_scenarios(populations, table, observations)
+    np.testing.assert_allclose(
+        ni.loc[early.index, "NI reference"], early["Northern Ireland"]
+    )
+    uk = ni.loc[early.index, ["UK reference", "UK relative", "UK fixed ratio"]]
+    ni_table = markdown_table(
+        [
+            "Diagnosis year",
+            "UK reference",
+            "UK with relative increase",
+            "UK with fixed NI ratio",
+        ],
+        [
+            [str(year), *(f"{value:,.0f}" for value in row)]
+            for year, row in uk.iterrows()
+        ],
+        1,
+    )
+    write_text_atomically(PAPER / "_table-northern-ireland.qmd", ni_table + "\n")
+    save_table(ni.reset_index(), root / "northern-ireland-scenarios.csv")
     sensitivity, comparison = diagnosis_year_tables(early, overlap)
     write_text_atomically(
         PAPER / "_table-historical-sensitivity.qmd", sensitivity + "\n"

@@ -213,3 +213,25 @@ def test_historical_assumptions_and_birth_year_comparison():
             change = contribution * 0.25
             assert column == f"{uk - change:,.0f}–{uk + change:,.0f}"
     assert comparison[2001, 2001][2:] == ["-92", "-92", "+7"]
+
+
+def test_northern_ireland_sensitivity_preserves_reference_and_uses_unrounded_counts():
+    reference = dict(table_entries("_table-births.qmd"))
+    alternatives = dict(table_entries("_table-northern-ireland.qmd"))
+    # Pin the UK totals from the independent calculation using the full
+    # five-year NI reference (138.5253) and maternal-age expectation (209.7829).
+    expected = [
+        (1014, 999),
+        (997, 985),
+        (996, 985),
+        (894, 888),
+        (838, 835),
+        (858, 855),
+        (780, 780),
+        (816, 816),
+        (897, 895),
+    ]
+    assert list(alternatives) == [(year, year) for year in range(1989, 1998)]
+    for year, (relative, fixed) in enumerate(expected, start=1989):
+        key = (year, year)
+        assert alternatives[key] == [reference[key][2], f"{relative:,}", f"{fixed:,}"]
