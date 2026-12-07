@@ -23,6 +23,7 @@ from fit_recording_thresholds import (
 )
 from scipy.optimize import brentq
 from scipy.special import softmax
+from summarise_ratio_revisions import batch_mean_se
 
 from dspopulations_uk_births.file_io import write_text_atomically
 
@@ -79,10 +80,9 @@ def check(run, row, reference):
             width *= 2
         root = brentq(lambda c: probability(c)[0] - cut, low, high)
         prob, w = probability(root)
-        # Forty batches preserve chain boundaries and serial correlation.
+        # Keep consecutive draws together and split each chain separately.
         influence = w * w.size * (positive - prob)
-        batch = influence.reshape(40, -1).mean(axis=1)
-        se_prob = batch.std(ddof=1) / np.sqrt(len(batch))
+        se_prob = batch_mean_se(influence)
         gradient = (probability(root + 0.025)[0] - probability(root - 0.025)[0]) / 0.05
         return (
             name,
@@ -134,6 +134,7 @@ def main():
     )
     inputs = [
         Path(__file__),
+        Path(__file__).with_name("summarise_ratio_revisions.py"),
         run / "threshold-comparison.csv",
         run / "manifest.json",
         *run.glob("reference-checks/*/manifest.json"),

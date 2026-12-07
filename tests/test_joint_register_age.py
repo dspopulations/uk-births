@@ -7,7 +7,7 @@ import numpy as np
 from scipy.stats import nbinom, norm
 
 from dspopulations_uk_births.joint_register_age import translated_log_weights
-from dspopulations_uk_births.models.ukb02 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
+from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 
 
 def test_joint_weights_match_direct_densities_with_two_eras_and_revised_counts():

@@ -6,6 +6,7 @@
 import numpy as np
 import pandas as pd
 
+from dspopulations_uk_births.schema import check_publication_order
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
 COMPARISON_COLUMNS = (
@@ -77,13 +78,14 @@ def _selected_counts(register: pd.DataFrame) -> pd.DataFrame:
         )
     )
     selected = national.loc[(deliveries & (england | wales | scotland)) | diagnosis]
+    keys = ["nation", "period_start", "period_end", "definition"]
+    for _, cohort in selected.groupby(keys):
+        check_publication_order(cohort.published)
     # CARIS distributed updated workbooks on the same release date.
     return (
         selected.assign(restated=selected.vintage.eq("restated"))
         .sort_values(["published", "restated", "release"])
-        .drop_duplicates(
-            ["nation", "period_start", "period_end", "definition"], keep="last"
-        )
+        .drop_duplicates(keys, keep="last")
     )
 
 

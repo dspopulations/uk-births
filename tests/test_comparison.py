@@ -151,3 +151,20 @@ def test_rescaling_uses_the_two_register_totals_and_preserves_risk_per_birth():
         rows.loc[0, "register_all_live_births"] = value
         with pytest.raises(ValueError, match="both positive birth totals"):
             rescale_register_totals(rows)
+
+
+def test_latest_count_refuses_overlapping_publication_dates():
+    register = read_table(DATA_DIR / REGISTER_FILE)
+    pair = (
+        register.loc[
+            register.source.eq("sliccd") & register.period_start.eq("2018-01-01")
+        ]
+        .iloc[:2]
+        .copy()
+    )
+    expected = pd.read_csv(DATA_DIR / "expected-live-births.csv")
+    pair["published"] = ["2027-02-10", "2027"]
+    with pytest.raises(ValueError, match="Ambiguous publication order"):
+        compare_births(pair, expected)
+    pair["published"] = ["2027-02-10", "2027-03"]
+    assert compare_births(pair, expected).release.item() == pair.release.iloc[1]

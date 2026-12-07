@@ -14,11 +14,11 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pandas as pd
-from PIL import Image, ImageOps
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.schema import REGISTER_COLUMNS
+from dspopulations_uk_births.sources import excel_column_name
 
 # The release identifier follows the publication year, including for the early
 # reviews whose title and original filename do not give the same year.
@@ -171,8 +171,7 @@ def _workbook_figure(
         raise ValueError(
             f"Expected a whole live birth count in {name}, found {value!r}"
         )
-    # The selected columns are all within the first 26 of these sheets.
-    cell = f"{chr(ord('A') + col)}{row_number + 1}"
+    cell = f"{excel_column_name(col + 1)}{row_number + 1}"
     return {
         "count": value.split(".")[0],
         "location": f"{sheet_name}!{cell}, {subgroup}, {heading}",
@@ -218,6 +217,8 @@ def _meeting_2018(raw: Path) -> list[dict[str, str]]:
 
 def _screening_2022(raw: Path) -> list[dict[str, str]]:
     """Read the year and live birth rows of the image on slide 14."""
+    from PIL import Image, ImageOps
+
     path = raw / "screening-2022.pdf"
     _check_file(path)
     table = Image.open(BytesIO(PdfReader(path).pages[13].images["/Image158"].data))

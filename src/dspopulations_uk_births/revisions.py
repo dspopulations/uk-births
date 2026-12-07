@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from dspopulations_uk_births.comparison import denominator_check
+from dspopulations_uk_births.schema import check_publication_order
 
 
 def original_counts(
@@ -47,6 +48,7 @@ def original_counts(
         change = None
         if not first.empty and first.iloc[0].release != row.release:
             entry = first.iloc[0]
+            check_publication_order([entry.published, selected.iloc[0].published])
             if (
                 row.vintage != "restated"
                 or entry.published > selected.iloc[0].published

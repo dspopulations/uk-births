@@ -25,6 +25,7 @@ from fit_shared_ratio_trend import fit
 from dspopulations_uk_births import revisions
 from dspopulations_uk_births.file_io import write_text_atomically
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
+from dspopulations_uk_births.models.ukb02 import SHARED_SLOPE_SD
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 
@@ -145,7 +146,7 @@ def probabilities(
     shift, relative = translated_recording(rate, source_rate, signs, time, sign)
     with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
         shared = p.shared.values.ravel()
-        prior = -shift * (shared + shift / 2) / 0.10**2
+        prior = -shift * (shared + shift / 2) / SHARED_SLOPE_SD**2
         if target == "Shared":
             positive = shared + shift > 0
         else:

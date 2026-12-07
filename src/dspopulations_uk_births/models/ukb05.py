@@ -8,6 +8,8 @@ import pandas as pd
 import pymc as pm
 
 NATIONS = ("England", "Wales", "Scotland")
+LOG_LEVEL_MEAN = np.log(0.5)
+LOG_LEVEL_SD = 0.4
 PARAMETERS = ["log_level", "log_trend", "log_extra_cv"]
 
 
@@ -63,7 +65,7 @@ def build_model(
         "observation": (nations + " " + rows.year.astype(str)).tolist(),
     }
     with pm.Model(coords=coords) as model:
-        log_level = pm.Normal("log_level", np.log(0.5), 0.4, dims="era")
+        log_level = pm.Normal("log_level", LOG_LEVEL_MEAN, LOG_LEVEL_SD, dims="era")
         log_trend = pm.Normal("log_trend", 0, slope_sd, dims="trend_group")
         log_extra_cv = pm.Normal("log_extra_cv", np.log(0.06), 0.8, dims="nation")
         ratio = pm.Deterministic(

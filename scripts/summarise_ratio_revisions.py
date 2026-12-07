@@ -47,17 +47,33 @@ def changes(p: xr.Dataset) -> dict[str, np.ndarray]:
     return {"Shared": 100 * np.expm1(p.shared.values), **rates, **differences}
 
 
+def batch_mean_se(influence: np.ndarray) -> float:
+    """Estimate simulation error from consecutive batches within each chain."""
+    blocks = [
+        part.mean()
+        for chain in influence
+        for part in np.array_split(chain, min(10, len(chain)))
+    ]
+    return float(np.std(blocks, ddof=1) / np.sqrt(len(blocks)))
+
+
+def revision_weights(log_weights: np.ndarray, label: str) -> tuple[np.ndarray, float]:
+    """Normalise the weights to mean one and require support from at least 10% of draws."""
+    weights = np.exp(log_weights - logsumexp(log_weights)) * log_weights.size
+    ess = float(weights.sum() ** 2 / np.square(weights).sum())
+    if not np.isfinite(ess) or ess < 0.10 * log_weights.size:
+        raise ValueError(
+            f"Insufficient weight overlap for {label}: ESS {ess} of {log_weights.size}"
+        )
+    return weights, ess
+
+
 def paired_mean(draws: np.ndarray, weights: np.ndarray) -> tuple[float, float, float]:
     """Target mean and source-minus-target shift, with simulation error from consecutive batches."""
     source = draws.mean()
     target = (weights * draws).mean()  # weights have mean one
     influence = draws - source - weights * (draws - target)
-    # Keep runs of adjacent draws together; never form a batch across chains.
-    block_means = np.array(
-        [batch.mean() for chain in influence for batch in np.array_split(chain, 10)]
-    )
-    se = block_means.std(ddof=1) / np.sqrt(len(block_means))
-    return float(target), float(source - target), float(se)
+    return float(target), float(source - target), batch_mean_se(influence)
 
 
 def summarise(run: Path, prefix: str) -> None:
@@ -85,8 +101,7 @@ def summarise(run: Path, prefix: str) -> None:
                 else latest.nation.eq(source.split()[0]).to_numpy()
             )
             lw = log_weights[:, :, mask].sum(axis=2)
-            weights = np.exp(lw - logsumexp(lw)) * lw.size
-            ess = float(weights.sum() ** 2 / np.square(weights).sum())
+            weights, ess = revision_weights(lw, prefix + source)
             diagnostics.append(
                 {
                     "comparison": source,

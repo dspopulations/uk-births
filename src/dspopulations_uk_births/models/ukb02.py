@@ -7,10 +7,9 @@ import numpy as np
 import pandas as pd
 import pymc as pm
 
-from dspopulations_uk_births.models.ukb05 import NATIONS
+from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD, NATIONS
 
-LOG_LEVEL_MEAN = np.log(0.5)
-LOG_LEVEL_SD = 0.4
+SHARED_SLOPE_SD = 0.10
 
 PARAMETERS = ["shared", "spread", "deviation_z", "slope", "log_level", "log_extra_cv"]
 
@@ -35,7 +34,7 @@ def build_model(
         "observation": (rows.nation + " " + rows.year.astype(str)).tolist(),
     }
     with pm.Model(coords=coords) as model:
-        shared = pm.Normal("shared", 0, 0.10)
+        shared = pm.Normal("shared", 0, SHARED_SLOPE_SD)
         spread = pm.HalfNormal("spread", spread_scale)
         deviation = pm.ZeroSumNormal("deviation_z", sigma=1, dims="nation")
         slope = pm.Deterministic("slope", shared + spread * deviation, dims="nation")

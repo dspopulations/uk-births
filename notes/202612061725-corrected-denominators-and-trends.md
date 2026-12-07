@@ -3,6 +3,8 @@
 
 # Which national trends can we compare after checking the birth totals?
 
+**Correction, 7 December 2026.** The [period weights and repeated sensitivity analyses](202612071138-recording-changes-within-register-periods.md) supersede the adjustment by elapsed years when the assumed change in recording differs between periods within a nation.
+
 On 6 December 2026 we rebuilt the data and refitted the trends in recorded live births of babies with Down syndrome relative to the number expected from mothers' ages. The full series supports a three-nation estimate if we accept the differences between the registers' populations and the populations used to calculate expected births. Excluding every known difference leaves England alone. There is then no shared trend or difference between nations to estimate. [Rebuilt comparisons](../data/recorded-to-expected.csv).
 
 ## Which years remain?

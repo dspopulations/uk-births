@@ -37,8 +37,14 @@ SCOTTISH = RAW_DIR / "cardriss/2026-10-27.xlsx"
 def published_bounds():
     """Lower and upper counts older, allowing every possible age for unstated births."""
     records = []
+    if (
+        sha256_file(WELSH)
+        != "b8eaf12ec6fc48c78d2f33cced65b34c2111d92a92fc140b87b19cfd7087c036"
+    ):
+        raise ValueError(f"Welsh maternity workbook checksum mismatch: {WELSH}")
     w = pd.read_excel(WELSH, "Annex_Table_27", header=None, engine="calamine")
-    assert w.iloc[10:14, 0].tolist() == ["35-39", "40-44", "45 or over", "All ages (a)"]
+    if w.iloc[10:14, 0].tolist() != ["35-39", "40-44", "45 or over", "All ages (a)"]:
+        raise ValueError(f"{WELSH}: unexpected age labels in Annex_Table_27!A11:A14")
     for col in range(5, 11):
         year = int(w.iloc[2, col])
         live = int(w.iloc[13, col])
@@ -57,7 +63,10 @@ def published_bounds():
         total = int(early.loc[year, "All"])
         live = int(r["Number of live births"])
         still = int(r["Number of stillbirths"])
-        assert total == live + still
+        if total != live + still:
+            raise ValueError(
+                f"{EARLY_AGES.name}: births in {year} disagree with {EARLY_TOTALS.name}"
+            )
         known = early.loc[year, "<20":"40+"]
         older = int(known["35-39"] + known["40+"])
         unknown = int(total - known.sum())
@@ -75,7 +84,10 @@ def published_bounds():
         totals_year = by_year.get_group(year)[
             ["Total births", "Live births"]
         ].drop_duplicates()
-        assert len(totals_year) == 1
+        if len(totals_year) != 1:
+            raise ValueError(
+                f"{SCOTTISH.name}: expected one pair of birth totals in {year}"
+            )
         total, live = totals_year.iloc[0].astype(int)
         known = g.set_index(g.columns[1])["Total births"].astype(int)
         older = known[["35-39 years", "40 years plus"]].sum()

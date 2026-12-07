@@ -21,13 +21,62 @@ from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 
 
-def register_periods(rows: pd.DataFrame) -> pd.DataFrame:
-    periods = (
-        rows.groupby(["nation", "source", "definition"])
-        .year.agg(["min", "max", "count"])
-        .reset_index()
+def register_periods(rows: pd.DataFrame, stable_fit: Path) -> pd.DataFrame:
+    """Average the within-period likelihood information over the stable fit's draws."""
+    records = []
+    with xr.open_dataset(
+        stable_fit / "fit.nc", group="posterior", engine="h5netcdf"
+    ) as p:
+        for _, group in rows.groupby(["nation", "source", "definition"]):
+            nation, source, definition = group[["nation", "source", "definition"]].iloc[
+                0
+            ]
+            years = group.year.to_numpy()
+            labels = (group.nation + " " + group.year.astype(str)).tolist()
+            ratio = (
+                p.ratio.sel(observation=labels)
+                .transpose("chain", "draw", "observation")
+                .values
+            )
+            mu = ratio * group.expected_live_births.to_numpy()
+            alpha = np.exp(
+                -2 * p.log_extra_cv.sel(nation=nation).transpose("chain", "draw").values
+            )
+            # Negative-binomial information for log(mu). Fit out each period's
+            # own intercept before measuring what these years tell us about slope.
+            weight = mu / (1 + mu / alpha[..., None])
+            centre = (weight * years).sum(axis=-1) / weight.sum(axis=-1)
+            information = (
+                (weight * (years - centre[..., None]) ** 2).sum(axis=-1).mean()
+            )
+            records.append(
+                (
+                    nation,
+                    source,
+                    definition,
+                    years.min(),
+                    years.max(),
+                    len(years),
+                    information,
+                )
+            )
+    periods = pd.DataFrame(
+        records,
+        columns=[
+            "nation",
+            "source",
+            "definition",
+            "min",
+            "max",
+            "count",
+            "slope_information",
+        ],
     )
     periods["within_period_years"] = periods["max"] - periods["min"]
+    total = periods.groupby("nation").slope_information.transform("sum")
+    if not np.isfinite(periods.slope_information).all() or not total.gt(0).all():
+        raise ValueError("Each nation needs positive within-period slope information")
+    periods["national_information_share"] = periods.slope_information / total
     return periods
 
 
@@ -36,8 +85,8 @@ def adjusted_changes(
 ) -> dict[str, np.ndarray]:
     """Divide each recorded growth factor by the change in the share recorded.
 
-    Within a nation, average adjusted log changes over elapsed years within each
-    definition. Years that cross a definition break contribute no comparison.
+    Within a nation, weight log recording changes by the baseline likelihood's
+    information for its slope. This local approximation holds pooling fixed.
     Slopes have dimensions (chain, draw, nation), ordered as in NATIONS.
     """
     national = []
@@ -46,7 +95,7 @@ def adjusted_changes(
         national.append(
             np.average(
                 np.log1p(rates[mask] / 100),
-                weights=periods.loc[mask, "within_period_years"],
+                weights=periods.loc[mask, "slope_information"],
             )
         )
     adjusted = slopes - np.asarray(national)
@@ -64,7 +113,7 @@ def adjusted_changes(
 
 
 def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
-    periods = register_periods(rows)
+    periods = register_periods(rows, run / "stable")
     save_table(periods, run / "register-periods.csv")
     with xr.open_dataset(
         run / "stable/fit.nc", group="posterior", engine="h5netcdf"
@@ -121,6 +170,10 @@ def direct_checks(rows: pd.DataFrame, run: Path) -> None:
     factors = {
         "england-up-scotland-down": np.log1p(opposed / 100) * t,
         "scottish-linked-records-down": np.log1p(linked_only / 100) * t,
+        "cardriss-recording-up": np.log1p(
+            rows.source.eq("cardriss").to_numpy(dtype=float) / 100
+        )
+        * t,
         "recent-cohort-shortfall": np.log(np.where(latest, 0.95, 1.0)),
     }
     # Sebire et al. (2026), table S11: 70 of 93 singleton live births in

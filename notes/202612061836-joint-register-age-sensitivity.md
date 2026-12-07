@@ -3,6 +3,8 @@
 
 # How do register age gaps and changes in recording affect the trend together?
 
+**Correction, 7 December 2026.** The [period weights and repeated sensitivity analyses](202612071138-recording-changes-within-register-periods.md) supersede the adjustment by elapsed years when the assumed change in recording differs between periods within a nation.
+
 A [later check of the age and recording thresholds](202612061903-trend-thresholds.md) uses published age tables to assess which of these scenarios fit the Welsh and Scottish birth populations.
 
 With no maternal-age gap, the median shared change stayed below zero throughout the main joint analysis, from -2.37% to -0.15% per year. Allowing the Welsh and Scottish gaps to change widened the range to **-3.51% to +0.69% per year**. At the positive extreme the 95% credible interval was -0.96% to +2.32%. Thus the median can change sign, but none of the main scenarios placed the whole shared interval above zero.

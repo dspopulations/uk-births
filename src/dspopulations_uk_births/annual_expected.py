@@ -12,6 +12,7 @@ import pandas as pd
 from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.expected import expected_births, morris_probability
+from dspopulations_uk_births.schema import check_publication_order
 from dspopulations_uk_births.sources.ons import COMBINED
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
@@ -140,6 +141,7 @@ def _ons_combined(rows: pd.DataFrame, year: int) -> pd.DataFrame:
         return rows[rows.release.str.startswith("ons-ages-")]
     series = "ons-parents-" if year <= 2022 else "ons-registrations-"
     editions = rows[rows.release.str.startswith(series)]
+    check_publication_order(editions.published.unique())
     return editions[editions.published == editions.published.max()]
 
 
@@ -185,6 +187,7 @@ def annual_age_profiles(
                 elif year <= 2023:
                     release = "ons-districts-2022-2023"
                 else:
+                    check_publication_order(rows.published.unique())
                     release = rows.sort_values("published").release.iloc[-1]
                 selected = _country_counts(
                     summary, rows[rows.release == release], year, nation

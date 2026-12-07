@@ -3,6 +3,8 @@
 
 # Joint sensitivity of the shared trend and the differences between nations
 
+**Correction, 7 December 2026.** The [period weights and repeated sensitivity analyses](202612071138-recording-changes-within-register-periods.md) supersede the adjustment by elapsed years when the assumed change in recording differs between periods within a nation.
+
 **Correction, 6 December 2026.** The [rebuild and revised trend estimates](202612061725-corrected-denominators-and-trends.md) supersede the numerical results and denominator checks in this note.
 
 The estimated shared trend remained a decline when the share of eligible live births recorded in each register period could rise or fall by up to 1% per year. Across the 10,206 combinations tested, the median decline ranged from 0.13% to 2.35% per year. The baseline decline was 1.27% (95% credible interval from a 3.07% decline to a 0.17% rise). A sustained fall in completeness of about 1.13% to 1.37% per year across all periods would explain the median decline, depending on the maternal-age assumptions and the version of the counts. The registers do not establish that recording fell at that rate. [Baseline model](202612061614-shared-ratio-trend.md) and [evidence on completeness](202612061643-register-completeness.md).

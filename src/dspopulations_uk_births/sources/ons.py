@@ -11,6 +11,7 @@ import pandas as pd
 from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.schema import BIRTHS_COLUMNS
+from dspopulations_uk_births.sources import excel_column_name
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
 COMBINED = "England and Wales"
@@ -116,7 +117,7 @@ def _parents(path: Path, year: int, sheet: str) -> Iterator[Observation]:
                 year,
                 age,
                 _count(row[col]),
-                f"{sheet}!{chr(65 + col)}{line}",
+                f"{sheet}!{excel_column_name(col + 1)}{line}",
             )
     if seen != ages:
         raise ValueError(f"Incomplete or repeated maternal ages in {path.name}")
@@ -150,7 +151,7 @@ def _districts(path: Path, years: range, shared_sheet: bool) -> Iterator[Observa
                     )
                 for col, age in enumerate(ages, 3):
                     count = sum(_count(row[col]) for row in areas.values())
-                    location = f"{sheet}!{chr(65 + col)}; {year}, sum of {len(areas)} {prefix} codes"
+                    location = f"{sheet}!{excel_column_name(col + 1)}; {year}, sum of {len(areas)} {prefix} codes"
                     yield nation, year, age, count, location
 
 

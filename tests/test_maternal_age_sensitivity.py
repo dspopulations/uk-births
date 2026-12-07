@@ -15,7 +15,7 @@ from dspopulations_uk_births.maternal_age_sensitivity import (
     exposure_weights,
     risk_profiles,
 )
-from dspopulations_uk_births.models.ukb02 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
+from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 
 

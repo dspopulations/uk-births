@@ -271,7 +271,7 @@ def main() -> None:
         atol=1e-8,
         rtol=0,
     )
-    periods = register_periods(latest)
+    periods = register_periods(latest, source / "stable")
     save_table(periods, run / "register-periods.csv")
     grid = []
     extra = []

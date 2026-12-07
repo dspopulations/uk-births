@@ -15,7 +15,7 @@ from dspopulations_uk_births.expected import (
     MORRIS_RATE,
     morris_probability,
 )
-from dspopulations_uk_births.models.ukb02 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
+from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 
 
 def risk_profiles(ages: np.ndarray, limits: pd.DataFrame) -> dict[str, np.ndarray]:

@@ -11,6 +11,7 @@ import pandas as pd
 from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.schema import REGISTER_COLUMNS
+from dspopulations_uk_births.sources import excel_column_name
 
 # Publication date, first and last calendar years of pregnancy end, sheet name.
 # The first two editions have one sheet per calendar year.
@@ -40,7 +41,7 @@ _LABELS = {
 
 
 def _sheet_counts(
-    workbook: CalamineWorkbook, sheet: str
+    workbook: CalamineWorkbook, sheet: str, path: Path
 ) -> Iterator[tuple[int, str, str, str | None]]:
     rows = workbook.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
     denominators = {}
@@ -78,7 +79,13 @@ def _sheet_counts(
                 raise ValueError(f"{tab}!B{i}: invalid or repeated denominator year")
             denominators[int(y)] = (r[2], f"{tab}!C{i}")
     else:
-        header = next(row for row in rows if row[0] == "Year pregnancy ended")
+        header = next(
+            (row for row in rows if row and row[0] == "Year pregnancy ended"), None
+        )
+        if header is None:
+            raise ValueError(
+                f"{path.name}, sheet {sheet}: missing Year pregnancy ended header"
+            )
         label_col, count_col = 3, 4
         count_header = header[count_col]
         if sheet == "Table 1c Prevalence":
@@ -99,7 +106,7 @@ def _sheet_counts(
         if not isinstance(value, (float, int)) or int(value) != value:
             raise ValueError(f"{sheet} row {line}: invalid year of pregnancy end")
         year = int(value)
-        column = chr(ord("A") + count_col)
+        column = excel_column_name(count_col + 1)
         location = f"{sheet}!{column}{line}"
         total, cell = (
             denominators[year]
@@ -107,7 +114,10 @@ def _sheet_counts(
             else (None, "")
         )
         if denom_col is not None:
-            total, cell = row[denom_col], f"{sheet}!{chr(ord('A') + denom_col)}{line}"
+            total, cell = (
+                row[denom_col],
+                f"{sheet}!{excel_column_name(denom_col + 1)}{line}",
+            )
         if total is not None:
             if (
                 not isinstance(total, (float, int))
@@ -133,10 +143,15 @@ def register_observations(data_dir: Path) -> pd.DataFrame:
         for published, first, last, sheet in releases:
             path = data_dir / "raw" / source / f"{published}.xlsx"
             with CalamineWorkbook.from_path(str(path)) as workbook:
+                sheets = (
+                    [sheet]
+                    if sheet
+                    else [name for name in workbook.sheet_names if name.isdecimal()]
+                )
                 counts = sorted(
                     entry
-                    for name in ([sheet] if sheet else workbook.sheet_names)
-                    for entry in _sheet_counts(workbook, name)
+                    for name in sheets
+                    for entry in _sheet_counts(workbook, name, path)
                 )
             if [entry[0] for entry in counts] != list(range(first, last + 1)):
                 raise ValueError(f"{path.name}: expected one observation per year")

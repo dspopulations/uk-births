@@ -3,6 +3,8 @@
 
 # How changing register completeness affects the trends
 
+**Correction, 7 December 2026.** The [period weights and repeated sensitivity analyses](202612071138-recording-changes-within-register-periods.md) supersede the adjustment by elapsed years when the assumed change in recording differs between periods within a nation.
+
 **Correction, 6 December 2026.** The [rebuild and revised trend estimates](202612061725-corrected-denominators-and-trends.md) supersede the numerical results and denominator checks in this note.
 
 If the registers recorded a 1.27% smaller share of eligible live births with Down syndrome each year, that change alone would explain the median shared decline. If recording improved, the underlying decline would have been steeper than the recorded decline. The counts tell us how the recorded ratio changed. They cannot tell us which share of that change came from recording. [Baseline analysis](202612061614-shared-ratio-trend.md).

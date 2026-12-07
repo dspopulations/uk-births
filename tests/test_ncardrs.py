@@ -141,3 +141,25 @@ def test_restatement_keeps_every_cohort_and_original(observations):
     assert current.loc[
         "live_birth", ["denominator", "rate_per_10000", "ci_low", "ci_high"]
     ].tolist() == ["563227", "11.5", "10.7", "12.4"]
+
+
+@pytest.mark.parametrize("year", [2020, 2022])
+def test_total_births_fallback_only_accepts_labelled_2020_cell(year, monkeypatch):
+    from dspopulations_uk_births.sources import ncardrs
+
+    sheet = ncardrs._sheet
+
+    def altered(book, name):
+        rows = sheet(book, name)
+        if name == "Data table 2a":
+            rows[13][1] = "Wessex"
+        elif "Total births" in rows[2]:
+            rows[2][rows[2].index("Total births")] = "Other births"
+        return rows
+
+    monkeypatch.setattr(ncardrs, "_sheet", altered)
+    message = (
+        "national denominator labels" if year == 2020 else "missing Total births column"
+    )
+    with pytest.raises(ValueError, match=message):
+        parse_release(year, RAW_DIR / "ncardrs")

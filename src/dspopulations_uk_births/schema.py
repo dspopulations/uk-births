@@ -21,8 +21,9 @@ reports everything wrong with a table.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -260,6 +261,18 @@ def _check_allowed(
         problems.append(
             f"{column}: not one of {', '.join(allowed)} on lines {_lines(bad)}"
         )
+
+
+def check_publication_order(dates: Iterable[str]) -> None:
+    """Reject an unresolved chronological tie between dates of different precision.
+
+    For validated ISO dates, text order gives calendar order whenever the
+    periods are disjoint. A year or month that contains another date cannot
+    tell us which release came first.
+    """
+    for earlier, later in pairwise(sorted(set(dates))):
+        if later.startswith(earlier + "-"):
+            raise ValueError(f"Ambiguous publication order: {earlier} overlaps {later}")
 
 
 def _dates(frame: pd.DataFrame, column: str, problems: list[str]) -> pd.Series:

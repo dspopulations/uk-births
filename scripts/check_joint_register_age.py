@@ -188,7 +188,7 @@ def evaluate(
 
 
 def process_recording(
-    recording, run, age_run, completeness, latest, scaled, versions, table
+    recording, run, age_run, completeness, latest, scaled, versions, table, periods
 ):
     out = run / recording
     out.mkdir()
@@ -196,7 +196,6 @@ def process_recording(
     relative = rows.get(
         "relative_recording", pd.Series(1.0, index=rows.index)
     ).to_numpy()
-    periods = register_periods(latest)
     keys = ["nation", "shape", "start", "end", "allocation", "curve"]
     lookup = {
         key: g.set_index("year")
@@ -368,7 +367,8 @@ def main():
         RAW_DIR,
     )
     save_table(table, run / "annual-expectations.csv")
-    save_table(register_periods(latest), run / "register-periods.csv")
+    periods = register_periods(latest, completeness / "stable")
+    save_table(periods, run / "register-periods.csv")
     files = {}
     with ProcessPoolExecutor(max_workers=3) as pool:
         tasks = [
@@ -382,6 +382,7 @@ def main():
                 scaled,
                 versions,
                 table,
+                periods,
             )
             for rec in CHECKS
         ]

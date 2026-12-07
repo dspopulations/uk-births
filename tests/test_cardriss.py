@@ -6,6 +6,8 @@
 import hashlib
 
 import pandas as pd
+import pytest
+from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.paths import DATA_DIR
 from dspopulations_uk_births.schema import REGISTER_FILE, read_table
@@ -83,3 +85,12 @@ def test_raw_workbooks_match_published_checksums():
             assert any(
                 name in line and checksum in line for line in record.splitlines()
             )
+
+
+def test_missing_header_names_the_scottish_workbook_and_sheet():
+    path = DATA_DIR / "raw" / "cardriss" / "2026-10-27.xlsx"
+    with CalamineWorkbook.from_path(str(path)) as book:
+        sheet = book.sheet_names[0]
+        with pytest.raises(ValueError, match="missing Year pregnancy ended") as exc:
+            list(cardriss._sheet_counts(book, sheet, path))
+    assert path.name in str(exc.value) and sheet in str(exc.value)

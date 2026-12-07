@@ -33,3 +33,4 @@ For current practice, use the [study plan](../plans/readme.md), the [data guide]
 | [202612070958](202612070958-register-adjusted-prevalence.md)              | UK live birth prevalence of Down syndrome under the same register-specific recording assumptions     | Sensitivity analysis |
 | [202612071003](202612071003-births-at-2015-ages.md)                       | UK live births and prevalence if each nation's maternal ages stayed at their 2015 distribution       | Sensitivity analysis |
 | [202612071033](202612071033-diagnosis-years-and-scottish-birth-totals.md) | English diagnosis years, Scottish birth totals and checks on the repeated analyses                   | Source and analysis  |
+| [202612071138](202612071138-recording-changes-within-register-periods.md) | Period weights for changing completeness and a direct test in the Scottish register                  | Sensitivity analysis |

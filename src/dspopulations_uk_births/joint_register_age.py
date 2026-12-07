@@ -11,7 +11,7 @@ import pandas as pd
 
 from dspopulations_uk_births.annual_expected import Allocation, annual_age_profiles
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
-from dspopulations_uk_births.models.ukb02 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
+from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 from dspopulations_uk_births.register_age import PATHS, SHAPES, age_shares
 
 

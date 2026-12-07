@@ -11,6 +11,7 @@ from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.schema import REGISTER_COLUMNS, read_table
+from dspopulations_uk_births.sources import excel_column_name
 
 FILES = {
     2015: ("2015.pdf", "2017-07-20"),
@@ -174,7 +175,7 @@ def _trisomies_2017(book):
             (6, 2017, 2017),
             (8, 2015, 2017),
         ):
-            letter = chr(65 + col)
+            letter = excel_column_name(col + 1)
             for outcome, indices in (
                 ("total", [6]),
                 ("live_birth", [11, 17]),
@@ -201,7 +202,7 @@ def _trisomies_2017(book):
                         denominator_type="total_births" if i == 6 else "live_births",
                         **_interval(rates[i - 1][j]),
                     )
-                    row["location"] += f"; Table_17!{chr(65 + j)}{i}"
+                    row["location"] += f"; Table_17!{excel_column_name(j + 1)}{i}"
                 rows.append(row)
     return rows
 
@@ -241,7 +242,7 @@ def _trisomies_2018_2019(year, book, b_index, births):
         rows.append(row)
         if outcome in ("total", "live_birth"):
             j = 1 if outcome == "total" else 2
-            location = f"Table_13!{chr(65 + j)}{rate_index + 1}; Table_1!{'F' if j == 1 else 'B'}{b_index}"
+            location = f"Table_13!{excel_column_name(j + 1)}{rate_index + 1}; Table_1!{'F' if j == 1 else 'B'}{b_index}"
             if known:
                 row = _observation(year, year, outcome, "ncardrs-full", location)
                 rows.append(row)
@@ -312,7 +313,18 @@ def _nhs_workbook(release, book):
                     if denom in columns:
                         row["denominator"] = int(cells[columns[denom]])
                     elif outcome == "total":
-                        row["denominator"] = int(_sheet(book, "Data table 2a")[13][3])
+                        if release != 2020:
+                            raise ValueError(
+                                f"{release} {sheet}: missing Total births column"
+                            )
+                        national = _sheet(book, "Data table 2a")
+                        if national[2][3] != "Total births (denominator)" or national[
+                            13
+                        ][:2] != ["All anomalies", "National"]:
+                            raise ValueError(
+                                "2020 Data table 2a: unexpected national denominator labels for D14"
+                            )
+                        row["denominator"] = int(national[13][3])
                         row["location"] += "; Data table 2a!D14"
                 rows.append(row)
     return rows

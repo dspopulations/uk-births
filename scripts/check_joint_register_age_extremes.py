@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from check_joint_register_age import expected_array
-from check_register_completeness import adjusted_changes, register_periods
+from check_register_completeness import adjusted_changes
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from fit_ratio_trends import save_table, summaries
@@ -36,7 +36,7 @@ def main():
     original, _ = original_counts(
         latest, pd.read_csv(DATA_DIR / "register-observations.csv")
     )
-    periods = register_periods(latest)
+    periods = pd.read_csv(run / "register-periods.csv")
     lookup = {
         key: g.set_index("year")
         .loc[
@@ -100,6 +100,7 @@ def main():
     inputs = [
         Path(__file__),
         run / "annual-expectations.csv",
+        run / "register-periods.csv",
         run / "stable/results.csv",
         *(run.glob("check-*/manifest.json")),
     ]
