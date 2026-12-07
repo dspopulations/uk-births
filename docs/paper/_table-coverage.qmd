@@ -1,11 +1,23 @@
 | Years     | England                 | Wales                   | Scotland                     | UK expectation covered |
 | --------- | ----------------------- | ----------------------- | ---------------------------- | ---------------------: |
 | 1989–1994 | NDSCR 2013 (restated)   | With England            | None                         |                  88.7% |
-| 1995–1999 | NDSCR 2013 (restated)   | With England            | None                         |                  88.9% |
-| 2000–2004 | NDSCR 2013 (restated)   | With England            | SLiCCD Feb 2025 (restated)   |                  96.9% |
-| 2005–2009 | NDSCR 2013 (restated)   | With England            | SLiCCD Feb 2025 (restated)   |                  96.9% |
-| 2010–2012 | NDSCR 2013 (restated)   | With England            | SLiCCD Feb 2025 (restated)   |                  96.9% |
-| 2013      | NDSCR 2013 (first)      | With England            | SLiCCD Feb 2025 (restated)   |                  97.0% |
+| 1995–1997 | NDSCR 2013 (restated)   | With England            | None                         |                  88.8% |
+| 1998      | Doidge 2020 (S3)        | None                    | None                         |                  84.8% |
+| 1999      | Doidge 2020 (S3)        | None                    | None                         |                  84.9% |
+| 2000      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  92.7% |
+| 2001      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  92.6% |
+| 2002      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  92.8% |
+| 2003      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.0% |
+| 2004      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  92.9% |
+| 2005      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.0% |
+| 2006      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.0% |
+| 2007      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.0% |
+| 2008      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  92.9% |
+| 2009      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.1% |
+| 2010      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.0% |
+| 2011      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.1% |
+| 2012      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.2% |
+| 2013      | Doidge 2020 (S3)        | None                    | SLiCCD Feb 2025 (restated)   |                  93.2% |
 | 2014      | None                    | None                    | SLiCCD Feb 2025 (restated)   |                   7.2% |
 | 2015      | NCARDRS 2017 (first)    | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  96.9% |
 | 2016      | NCARDRS 2017 (first)    | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  97.0% |

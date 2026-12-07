@@ -11,8 +11,13 @@ import numpy as np
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from estimate_register_adjusted_births import PATHS, SOURCES, with_prevalence
-from estimate_uk_reductions import HISTORICAL
+from estimate_register_adjusted_births import (
+    LINKED_YEARS,
+    PATHS,
+    POOLED,
+    SOURCES,
+    with_prevalence,
+)
 
 from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
@@ -22,7 +27,7 @@ PAPER = REPO_ROOT / "docs/paper"
 YEARS = range(1989, 2024)
 GAP = (2014, 2014)
 SUMMARIES = [(2015, 2020), (2021, 2023)]
-SERIES = [*HISTORICAL, GAP, *((y, y) for y in range(2015, 2024))]
+SERIES = [*POOLED, *((y, y) for y in range(LINKED_YEARS.start, 2024))]
 PERIODS = [*SERIES, *SUMMARIES]
 KEY = ["start_year", "end_year"]
 # The text under Table 1 describes the definition and date rule for each label.
@@ -62,7 +67,9 @@ def coverage_rows(populations, comparisons):
         annual[[*keys, "vintage"]], on=keys, how="left", validate="one_to_one"
     )
     covered["label"] = [
-        f"{RELEASES[r.release, r.definition, r.dated_by]} ({VINTAGES[r.vintage]})"
+        "Doidge 2020 (S3)"
+        if r.release == "doidge-2020"
+        else f"{RELEASES[r.release, r.definition, r.dated_by]} ({VINTAGES[r.vintage]})"
         for r in covered.itertuples()
     ]
     by_year = covered.pivot(index="year", columns="nation", values="label").loc[
@@ -83,6 +90,49 @@ def coverage_rows(populations, comparisons):
             years = [row.Index for row in group]
             share = 100 * covered_expected.loc[years].sum() / expected.loc[years].sum()
             rows.append([years_label(years[0], years[-1]), *registers, f"{share:.1f}%"])
+    return rows
+
+
+def linked_nation_rows(populations, components, table):
+    """Show the four contributions to each annual UK estimate from the linkage study."""
+    annual = populations.loc[populations.year.isin(LINKED_YEARS)]
+    ref = components.loc[
+        components.path.eq("reference") & components.start_year.isin(LINKED_YEARS)
+    ]
+    cells = annual.merge(
+        ref[["start_year", "source", "covered_actual"]].rename(
+            columns={"start_year": "year"}
+        ),
+        on=["year", "source"],
+        how="left",
+        validate="many_to_one",
+    )
+    by_year = table.loc[table.start_year.isin(LINKED_YEARS)].set_index("start_year")
+    rows = []
+    for year, group in cells.groupby("year"):
+        g = group.set_index("nation")
+        known = g.covered_actual.notna()
+        required = {"England", "Scotland"} if year >= 2000 else {"England"}
+        if set(g.index[known]) != required:
+            raise ValueError(f"Unexpected nations with birth-year evidence in {year}")
+        ratio = g.covered_actual.sum() / g.loc[known, "expected"].sum()
+        estimates = g.covered_actual.fillna(g.expected * ratio)
+        np.testing.assert_allclose(
+            estimates.sum(), by_year.at[year, "uk_estimated_actual"]
+        )
+        np.testing.assert_allclose(estimates[~known].sum(), by_year.at[year, "missing"])
+        recorded = g.at["Scotland", "recorded_live_births"]
+        rows.append(
+            [
+                str(year),
+                f"{estimates['England']:,.0f}",
+                "·" if pd.isna(recorded) else f"{recorded:,.0f}",
+                f"{estimates['Scotland']:,.0f}",
+                f"{estimates['Wales']:,.0f}",
+                f"{estimates['Northern Ireland']:,.0f}",
+                f"{estimates.sum():,.0f}",
+            ]
+        )
     return rows
 
 
@@ -175,8 +225,8 @@ def markdown_table(header, rows, numeric_from):
 
 
 def figure(table, destination):
-    early = table.loc[table.end_year.le(2013)]
-    annual = table.loc[table.start_year.eq(table.end_year) & table.start_year.gt(2014)]
+    early = table.loc[table.end_year.lt(LINKED_YEARS.start)]
+    annual = table.loc[table.start_year.eq(table.end_year)]
     fig, axes = plt.subplots(2, 1, figsize=(9, 6.7), sharex=True, layout="constrained")
     for ax, (value, lo, hi, title) in zip(
         axes,
@@ -251,15 +301,16 @@ def main():
     init_script()
     root = resolve_output_root() / "uk-reductions"
     files = [
-        root / "population-inputs.csv",
+        root / "register-completeness/population-inputs.csv",
         root / "register-completeness/uk-births.csv",
         DATA_DIR / "recorded-to-expected.csv",
         DATA_DIR / "expected-live-births.csv",
+        root / "register-completeness/period-contributions.csv",
     ]
-    populations, scenarios, comparisons, births = [pd.read_csv(path) for path in files]
-    populations = populations.loc[
-        populations.curve.eq("central") & populations.year.isin(YEARS)
+    populations, scenarios, comparisons, births, components = [
+        pd.read_csv(path) for path in files
     ]
+    populations = populations.loc[populations.year.isin(YEARS)]
     if (
         populations.duplicated(["nation", "year"]).any()
         or populations.expected.isna().any()
@@ -267,7 +318,9 @@ def main():
         raise ValueError("Duplicate populations or missing expected births")
     nations_by_year = populations.groupby("year").nation.agg(set).to_dict()
     for year in YEARS:
-        england_wales = {"England and Wales"} if year <= 2013 else {"England", "Wales"}
+        england_wales = (
+            {"England and Wales"} if year < LINKED_YEARS.start else {"England", "Wales"}
+        )
         if nations_by_year.get(year) != england_wales | {
             "Scotland",
             "Northern Ireland",
@@ -293,6 +346,20 @@ def main():
         results_rows(table),
         1,
     )
+    nations = markdown_table(
+        [
+            "Year",
+            "England estimate",
+            "Scotland recorded",
+            "Scotland estimate",
+            "Wales estimate",
+            "Northern Ireland estimate",
+            "UK estimate",
+        ],
+        linked_nation_rows(populations, components, table),
+        1,
+    )
+    write_text_atomically(PAPER / "_table-nations.qmd", nations + "\n")
     write_text_atomically(PAPER / "_table-coverage.qmd", coverage + "\n")
     write_text_atomically(PAPER / "_table-births.qmd", results + "\n")
     figure(table, PAPER / "figure-1.png")

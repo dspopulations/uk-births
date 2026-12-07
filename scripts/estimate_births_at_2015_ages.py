@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from estimate_register_adjusted_births import summaries
+from estimate_register_adjusted_births import LINKED_YEARS, summaries
 from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.annual_expected import annual_age_profiles
@@ -61,7 +61,8 @@ def national_expectations(births):
 def fixed_components(national, populations, contributions, older_relative):
     groups = national.copy()
     groups.loc[
-        groups.year.le(2013) & groups.nation.isin(["England", "Wales"]), "nation"
+        groups.year.lt(LINKED_YEARS.start) & groups.nation.isin(["England", "Wales"]),
+        "nation",
     ] = EW
     groups = groups.groupby(["year", "nation"], as_index=False).sum(numeric_only=True)
     groups = groups.merge(
@@ -181,12 +182,13 @@ def plot(result, destination):
             str(s) if s == e else f"{s}–\n{e}"
             for s, e in zip(reference.start_year, reference.end_year, strict=True)
         ],
-        fontsize=9,
+        fontsize=8,
+        rotation=45,
     )
     fig.text(
         0.11,
         0.045,
-        "Early periods pool diagnosis years. From 2015, each pair shows a single year.",
+        "Pooled diagnosis years before 1998. Annual estimates for 1998–2013 and 2015–2023.",
         fontsize=10,
     )
     write_atomically(
@@ -206,7 +208,7 @@ def main():
     annual = national.groupby("year", as_index=False)[
         ["live_births", "expected", "fixed_expected"]
     ].sum()
-    pop_file = directory / "population-inputs.csv"
+    pop_file = previous / "population-inputs.csv"
     contributions_file = previous / "period-contributions.csv"
     original_file = previous / "uk-births.csv"
     populations = pd.read_csv(pop_file).query("curve == 'central'")
@@ -253,7 +255,7 @@ def main():
     save_table(national, out / "national-expectations.csv")
     save_table(annual, out / "uk-annual-expectations.csv")
     save_table(result, out / "uk-births.csv")
-    plot(result, REPO_ROOT / "notes/figures/202612071003-births-at-2015-ages.png")
+    plot(result, out / "births-at-2015-ages.png")
     inputs = [
         births_file,
         pop_file,

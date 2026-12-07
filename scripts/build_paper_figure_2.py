@@ -71,8 +71,11 @@ def figure_data(ages, contrasts):
 
 
 def plot_age_series(ax, periods, actual, fixed):
-    early = periods.loc[periods.end_year.le(2013)]
-    recent = periods.loc[periods.start_year.eq(periods.end_year)]
+    early = periods.loc[periods.start_year.ne(periods.end_year)]
+    recent = periods.loc[periods.start_year.eq(periods.end_year)].set_index(
+        "start_year"
+    )
+    recent = recent.reindex(range(recent.index.min(), recent.index.max() + 1))
     for column, label, colour, style, marker in [
         (actual, "Actual maternal ages", ESTIMATED_COLOUR, "-", "o"),
         (fixed, "Maternal ages fixed at 2015", REFERENCE_COLOUR, "--", "s"),
@@ -86,7 +89,7 @@ def plot_age_series(ax, periods, actual, fixed):
             linewidth=2,
         )
         ax.plot(
-            recent.start_year,
+            recent.index,
             recent[column],
             color=colour,
             linestyle=style,

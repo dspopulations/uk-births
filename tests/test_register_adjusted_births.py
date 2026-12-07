@@ -68,3 +68,46 @@ def test_prevalence_uses_one_england_wales_total_and_pools_births(monkeypatch):
             estimates,
             births.loc[~((births.nation == "Scotland") & (births.year == 1992))],
         )
+
+
+def test_annual_transfer_uses_english_linkage_once_and_adjusts_scotland(monkeypatch):
+    import pandas as pd
+
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import (
+        english_evidence,
+        make_paths,
+        period_contributions,
+    )
+
+    # Use unequal national and register expectations for Scotland. England
+    # contributes its published total directly and the missing nations share
+    # the covered populations' joint ratio, weighted by their expectations.
+    cells = pd.DataFrame(
+        [
+            ("England", "ndscr", "doidge-ndscr", 579, 702, 1000, 1000),
+            ("Scotland", "sliccd", "sliccd-q90", 45, None, 120, 100),
+            ("Wales", None, None, None, None, 60, None),
+            ("Northern Ireland", None, None, None, None, 30, None),
+        ],
+        columns=[
+            "nation",
+            "source",
+            "definition",
+            "recorded_live_births",
+            "published_estimate",
+            "expected",
+            "register_expected",
+        ],
+    ).assign(year=2000)
+    known = cells.dropna(subset=["source"])
+    paths = make_paths(
+        known, english_evidence(), pd.DataFrame(columns=["year", "imputed_live"])
+    )
+    ref = paths.loc[paths.path.eq("reference")]
+    parts = period_contributions(
+        cells, pd.DataFrame({"start_year": [2000], "end_year": [2000]}), ref
+    ).set_index("source")
+    assert parts.at["ndscr", "covered_actual"] == 702
+    assert parts.at["sliccd", "covered_actual"] == pytest.approx(45 / 0.9 * 120 / 100)
+    assert parts.uk_contribution.sum() == pytest.approx((702 + 60) * (1120 + 90) / 1120)

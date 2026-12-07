@@ -49,21 +49,35 @@ def table_entries(filename):
         yield (int(years[0]), int(years[-1])), cells
 
 
-def test_tables_against_national_totals_and_selected_registers():
+def test_tables_against_national_totals_and_selected_registers(monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import english_evidence
+
+    linkage = english_evidence().reset_index().assign(nation="England")
     births = pd.read_csv(DATA_DIR / "expected-live-births.csv")
     # Use the combined series only until separate resident birth totals are available.
     births = births.loc[
         ~(births.nation.eq("England and Wales") & births.year.ge(1993))
     ].copy()
     # The NDSCR supplied one count for England and Wales together.
-    historical = births.year.le(2013) & births.nation.isin(["England", "Wales"])
+    historical = births.year.lt(1998) & births.nation.isin(["England", "Wales"])
     births.loc[historical, "nation"] = "England and Wales"
     counts = pd.read_csv(DATA_DIR / "recorded-to-expected.csv")
     ndscr = counts.loc[
         counts.release.eq("ndscr-2013") & counts.period_type.eq("annual")
     ]
-    selected = pd.concat([ndscr, annual_counts(counts)], ignore_index=True)
+    selected = pd.concat(
+        [
+            ndscr.loc[ndscr.period_start.str[:4].astype(int).lt(1998)],
+            annual_counts(counts),
+        ],
+        ignore_index=True,
+    )
     selected["year"] = selected.period_start.str[:4].astype(int)
+    selected = pd.concat(
+        [selected, linkage.rename(columns={"ndscr_recorded": "recorded_live_births"})],
+        ignore_index=True,
+    )
     covered = births.merge(
         selected[["year", "nation"]], on=["year", "nation"], validate="many_to_one"
     )
@@ -92,3 +106,44 @@ def test_tables_against_national_totals_and_selected_registers():
     assert [estimated, missing, per_year, rate] == ["·"] * 4
     assert entries[2015, 2020][2:] == ["5,669", "173", "4,431,592", "945", "12.79"]
     assert entries[2021, 2023][2:] == ["2,609", "172", "2,024,556", "870", "12.89"]
+
+    assert set(entries) == {(1989, 1994), (1995, 1997), (2015, 2020), (2021, 2023)} | {
+        (y, y) for y in range(1998, 2024)
+    }
+
+    # Reconstruct the transfer from the published English estimates. The table
+    # rounds the Scottish contribution and each missing nation's estimate.
+    detailed = dict(table_entries("_table-nations.qmd"))
+    assert set(detailed) == {(y, y) for y in range(1998, 2014)}
+    for r in linkage.itertuples():
+        year = r.year
+        expected = (
+            births.loc[births.year.eq(year)].set_index("nation").expected_live_births
+        )
+        cells = detailed[year, year]
+        assert cells[0] == str(r.estimated_total)
+        known = ["England"]
+        total = r.estimated_total
+        rounding = 0.0
+        estimates = {
+            "Scotland": cells[2],
+            "Wales": cells[3],
+            "Northern Ireland": cells[4],
+        }
+        if year >= 2000:
+            scot = selected.loc[
+                selected.nation.eq("Scotland") & selected.year.eq(year)
+            ].iloc[0]
+            assert cells[1] == f"{scot.recorded_live_births:,.0f}"
+            known.append("Scotland")
+            total += int(estimates.pop("Scotland"))
+            rounding = 0.5
+        else:
+            assert cells[1] == "·"
+        for nation, value in estimates.items():
+            weight = expected[nation] / expected[known].sum()
+            assert abs(int(value) - total * weight) <= 0.5 + rounding * weight
+        weight = expected.sum() / expected[known].sum()
+        uk = int(cells[-1].replace(",", ""))
+        assert abs(uk - total * weight) <= 0.5 + rounding * weight
+        assert cells[-1] == entries[year, year][2]
