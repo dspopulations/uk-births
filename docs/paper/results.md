@@ -101,7 +101,9 @@ Panels A and B show reference estimates. Horizontal spans give the pooled estima
 
 ## Reproducing the exhibits
 
-The manuscript uses the register releases in Table 1 and the UK analyses of 7 December 2026. From the repository root, run the following commands. The two manuscript scripts rebuild Tables 1 and 2 and Figures 1 and 2. They record input checksums in `paper-results-inputs.json` and `paper-figure-2-inputs.json` under `output/uk-reductions/`.
+The manuscript uses the register releases in Table 1 and the UK analyses of 7 December 2026. On a fresh checkout, create `data/raw/ncchd/` and save the Welsh Government's 2020 maternity workbook there as `maternity-and-birth-statistics-2020.ods`. The first script verifies the workbook's SHA-256 checksum before it reads the maternal-age table. [Download the workbook](https://www.gov.wales/sites/default/files/statistics-and-research/2021-05/maternity-and-birth-statistics-2020.ods) and [check the expected SHA-256 in the source record](../../data/sources/ncchd.md#release).
+
+Run the commands below from the repository root. The last two scripts rebuild Tables 1 and 2 and Figures 1 and 2. They write their input checksums under `uk-reductions/` in the selected output directory (`output/` by default, or the directory set by `DSPOP_UK_BIRTHS_OUTPUT_ROOT`). In `paper-results-inputs.json`, paths inside the checkout are relative to the repository root and paths outside it are absolute. In `paper-figure-2-inputs.json`, paths are relative to the directory containing the manifest.
 
 ```sh
 uv run python scripts/estimate_uk_reductions.py

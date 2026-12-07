@@ -240,6 +240,20 @@ def figure(table, destination):
     plt.close(fig)
 
 
+def input_checksums(files):
+    """Use repository-relative paths for local inputs and absolute paths elsewhere."""
+    hashes = {}
+    for path in files:
+        resolved = path.resolve()
+        name = (
+            resolved.relative_to(REPO_ROOT)
+            if resolved.is_relative_to(REPO_ROOT)
+            else resolved
+        )
+        hashes[name.as_posix()] = sha256_file(path)
+    return hashes
+
+
 def main():
     init_script()
     root = resolve_output_root() / "uk-reductions"
@@ -290,16 +304,9 @@ def main():
     content = replace_table(manuscript.read_text(encoding="utf-8"), 1, coverage)
     write_text_atomically(manuscript, replace_table(content, 2, results))
     figure(table, PAPER / "figure-1.png")
-    hashes = {
-        (
-            f"output/uk-reductions/{p.relative_to(root).as_posix()}"
-            if p in files[:2]
-            else p.relative_to(REPO_ROOT).as_posix()
-        ): sha256_file(p)
-        for p in files
-    }
     write_text_atomically(
-        root / "paper-results-inputs.json", json.dumps(hashes, indent=2) + "\n"
+        root / "paper-results-inputs.json",
+        json.dumps(input_checksums(files), indent=2) + "\n",
     )
 
 
