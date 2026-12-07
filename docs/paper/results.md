@@ -81,12 +81,33 @@ Counts are totals for the period unless labelled per year. The last two rows poo
 
 Each early line spans the years contributing to one estimate. The count is the annual average and prevalence uses the pooled birth denominator. From 2015 each point represents one year. Shading shows the lowest and highest estimates across 32 scenarios in which recording can improve or decline separately in each register. These ranges have no probability weights. The narrow bands in some early periods reflect shared assumptions about English recording and its transfer to Wales. They omit uncertainty in those assumptions. [Recording scenarios](../../notes/202612070948-register-adjusted-births.md#how-we-used-the-evidence).
 
+### Maternal age and the change between periods
+
+In 1989 to 1994 we estimated 920 UK live births of babies with Down syndrome per year using mothers' actual ages. Keeping the total number of births in each population and applying the 2015 distribution of mothers' ages raised the estimate to 1,487 per year. The two estimates correspond to 11.85 and 19.15 per 10,000 live births in the same period. By 2023 the comparison went in the other direction. We estimated 823 births at actual ages and 721 at 2015 ages, or 12.52 and 10.98 per 10,000 respectively (Figure 2A and B). [Fixed-age estimates](../../notes/202612071003-births-at-2015-ages.md#estimates-over-time).
+
+At fixed 2015 ages, estimated annual births fell from 1,487 in 1989 to 1994 to 906 in 2015 to 2020 and 773 in 2021 to 2023. Prevalence fell from 19.15 to 12.27 and then to 11.45 per 10,000. At actual ages, prevalence rose slightly between the two recent periods under the reference recording assumptions (12.79 to 12.89). At fixed ages, it fell under all 32 recording scenarios, by 0.10 to 1.51 per 10,000. These comparisons keep each nation's birth total in each year. They assume the same ratio of estimated actual to age-expected births at every maternal age within each population and period. When we allowed this ratio to be 25% higher or lower for mothers aged 35 or over, the 2023 estimate at fixed ages ranged from 714 to 731 births under reference recording. [Age and recording assumptions](../../notes/202612071003-births-at-2015-ages.md#age-based-expectation-and-estimated-births).
+
+We then asked how much of the change at actual ages came from maternal age, total births and the remaining change in the ratio of estimated actual to age-expected births. The number of additional births associated with older mothers depends in part on how many births there are. We therefore changed the three factors in all six possible orders and averaged each factor's contribution. This shares their joint effects and gives contributions that add to the change between the two periods before rounding. The fixed-age comparison asks what each period would look like at 2015 ages. The breakdown measures the contribution of the age shift between the two periods. [Period contrast calculation](../../notes/202612071515-period-contrasts.md#how-we-calculated-the-contributions).
+
+From **1989–94 to 2015–20**, older maternal ages contributed **506.7 more births per year**. Fewer total births contributed 47.9 fewer, and the remaining change in the ratio accounted for 434.3 fewer. Together these gave a net increase of 24.6 births per year (Figure 2C). For prevalence, the contributions were +6.676 per 10,000 from maternal age, +0.011 from total births and −5.744 from the remaining change. The net increase was 0.942 per 10,000 (Figure 2E). [Long-term contrast](../../notes/202612071515-period-contrasts.md#contributions-to-the-two-changes).
+
+From **2015–20 to 2021–23**, older maternal ages contributed **68.6 more births per year**. Fewer total births contributed 81.8 fewer, and the remaining change accounted for a further 61.8 fewer. The net fall was 75.1 births per year (Figure 2D). For prevalence, maternal age contributed +0.970 per 10,000, total births +0.0013 and the remaining change −0.875. The net rise was 0.096 per 10,000 under the reference assumptions (Figure 2F). Total births contribute little to prevalence because they enter both the numerator and the denominator. A small contribution persists when nations with different rates change their shares of UK births. The remaining change can reflect prenatal diagnosis and pregnancy outcomes, register recording, coverage and the fit of the maternal-age curve. The available comparisons cannot isolate the effect of a screening or termination policy. [Recent contrast](../../notes/202612071515-period-contrasts.md#contributions-to-the-two-changes) and [screening evidence](../../notes/202612071350-screening-diagnoses-and-outcomes.md#which-policy-changes-can-the-paper-evaluate).
+
+### Figure 2. Estimated UK births at actual and fixed maternal ages, and contributions to change
+
+![Panels A and B compare counts and prevalence at actual maternal ages and at ages fixed at 2015. The fixed-age estimates are higher in the early periods and lower after 2015. Panels C to F show a positive maternal-age contribution and a negative remaining contribution in both comparisons. The recent net change in prevalence spans zero across recording scenarios.](figure-2.png)
+
+Panels A and B show reference estimates. Horizontal spans give the pooled estimates through 2013. Points give annual estimates from 2015, when the two age distributions coincide. The calculation uses the combined 2015 age distribution for England and Wales in 1989 to 1992, when only their combined birth total was available. Panels C to F compare periods at actual ages. Diamonds and signed labels give the reference contributions. Lines show the range across 32 recording scenarios, using the same scenario for both periods. These are ranges across assumptions. Panel scales differ, and each net change uses unrounded contributions.
+
 ## Reproducing the exhibits
 
-The manuscript uses the register releases in Table 1 and the UK analyses of 7 December 2026. From the repository root, run the following commands. The last command rebuilds both tables in this file and Figure 1, and records input checksums in `output/uk-reductions/paper-results-inputs.json`.
+The manuscript uses the register releases in Table 1 and the UK analyses of 7 December 2026. From the repository root, run the following commands. The two manuscript scripts rebuild Tables 1 and 2 and Figures 1 and 2. They record input checksums in `paper-results-inputs.json` and `paper-figure-2-inputs.json` under `output/uk-reductions/`.
 
 ```sh
 uv run python scripts/estimate_uk_reductions.py
 uv run python scripts/estimate_register_adjusted_births.py
+uv run python scripts/estimate_births_at_2015_ages.py
+uv run python scripts/estimate_period_contrasts.py
 uv run python scripts/build_paper_results.py
+uv run python scripts/build_paper_figure_2.py
 ```
