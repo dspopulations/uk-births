@@ -63,20 +63,21 @@ The columns of both source tables, and the checks on them, are defined in [`sche
 
 See the [study plan](../plans/readme.md#sources) for why each source is needed, and the [source review](../notes/202612051600-uk-register-sources.md) for what is known about each.
 
-| Identifier   | Source                                                            | Nation            | Status                                                                    |
-| ------------ | ----------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------- |
-| `ncardrs`    | National Congenital Anomaly and Rare Disease Registration Service | England           | [2015 to 2023 releases parsed](sources/ncardrs.md)                        |
-| `ndscr`      | National Down Syndrome Cytogenetic Register                       | England and Wales | [BMJ 2009 and 2013 annual report parsed](sources/ndscr.md)                |
-| `ncchd`      | National Community Child Health Database                          | Wales             | [Maternal-age check against CARIS totals](sources/ncchd.md)               |
-| `caris`      | Congenital Anomaly Register and Information Service               | Wales             | [CARIS releases through the 2024 birth cohort](sources/caris.md)          |
-| `ons`        | Office for National Statistics births                             | England and Wales | [1989 to 2025, with separate country figures from 1993](sources/ons.md)   |
-| `eurocat`    | EUROCAT prevalence tables                                         | England, Wales    | Planned                                                                   |
-| `sliccd`     | Scottish Linked Congenital Conditions Dataset                     | Scotland          | [2000 to 2021, including revisions](sources/sliccd.md)                    |
-| `cardriss`   | Congenital and Rare Conditions Registry Service for Scotland      | Scotland          | [2021 to 2024, including revisions](sources/cardriss.md)                  |
-| `nrs`        | National Records of Scotland births                               | Scotland          | [1989 to 2025 by age at birth](sources/nrs.md)                            |
-| `ni-studies` | Northern Ireland clinical and register studies                    | Northern Ireland  | [National and district counts for several periods](sources/ni-studies.md) |
-| `pha-ni`     | Public Health Agency core tables                                  | Northern Ireland  | [Core tables checked. No separate live birth count.](sources/pha-ni.md)   |
-| `nisra`      | Northern Ireland Statistics and Research Agency births            | Northern Ireland  | [1989 to 2025 by maternal age](sources/nisra.md)                          |
+| Identifier      | Source                                                            | Nation            | Status                                                                              |
+| --------------- | ----------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------- |
+| `ncardrs`       | National Congenital Anomaly and Rare Disease Registration Service | England           | [2015 to 2023 releases parsed](sources/ncardrs.md)                                  |
+| `ndscr`         | National Down Syndrome Cytogenetic Register                       | England and Wales | [BMJ 2009 and 2013 annual report parsed](sources/ndscr.md)                          |
+| `ncchd`         | National Community Child Health Database                          | Wales             | [Maternal-age check against CARIS totals](sources/ncchd.md)                         |
+| `caris`         | Congenital Anomaly Register and Information Service               | Wales             | [CARIS releases through the 2024 birth cohort](sources/caris.md)                    |
+| `ons`           | Office for National Statistics births                             | England and Wales | [1989 to 2025, with separate country figures from 1993](sources/ons.md)             |
+| `eurocat`       | EUROCAT prevalence tables                                         | England, Wales    | Planned                                                                             |
+| `sliccd`        | Scottish Linked Congenital Conditions Dataset                     | Scotland          | [2000 to 2021, including revisions](sources/sliccd.md)                              |
+| `cardriss`      | Congenital and Rare Conditions Registry Service for Scotland      | Scotland          | [2021 to 2024, including revisions](sources/cardriss.md)                            |
+| `phs-screening` | Public Health Scotland pregnancy screening statistics             | Scotland          | [Revised May 2026 workbooks for the five booking cohorts](sources/phs-screening.md) |
+| `nrs`           | National Records of Scotland births                               | Scotland          | [1989 to 2025 by age at birth](sources/nrs.md)                                      |
+| `ni-studies`    | Northern Ireland clinical and register studies                    | Northern Ireland  | [National and district counts for several periods](sources/ni-studies.md)           |
+| `pha-ni`        | Public Health Agency core tables                                  | Northern Ireland  | [Core tables checked. No separate live birth count.](sources/pha-ni.md)             |
+| `nisra`         | Northern Ireland Statistics and Research Agency births            | Northern Ireland  | [1989 to 2025 by maternal age](sources/nisra.md)                                    |
 
 The DHSC abortion statistics under ground E are not used. See the [assistant instructions](../AGENTS.md#data-rules) for the reason.
 

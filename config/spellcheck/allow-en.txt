@@ -26,6 +26,7 @@ Graaf
 Megraw
 Nevin
 Patau's
+Savva
 Sebire
 Skotko
 Springett
@@ -33,6 +34,7 @@ Springett
 # Statistics and modelling
 ArviZ
 liveborn
+NIPT
 nutpie
 PyMC
 PyTensor
@@ -40,9 +42,16 @@ reweighting
 reweights
 trisomies
 trisomy
+unestimated
 
 # Library terms
 shelfmark
+
+# PHS workbook filenames
+babieswith
+coveragefirstline
+coveragesecondline
+ipds
 
 # Tools and code
 dspopulations
