@@ -1,0 +1,22 @@
+project:
+  type: default
+  render:
+    - index.qmd
+  output-dir: ../../output/paper
+
+lang: en-GB
+bibliography: references.bib
+link-citations: true
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    embed-resources: true
+  docx: default
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry: margin=22mm
+    fig-pos: H
+    colorlinks: true

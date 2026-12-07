@@ -174,13 +174,6 @@ def markdown_table(header, rows, numeric_from):
     return "\n".join(lines)
 
 
-def replace_table(manuscript, number, table):
-    start, end = f"<!-- table {number} -->", f"<!-- end table {number} -->"
-    before, after = manuscript.split(start)
-    _, rest = after.split(end)
-    return f"{before}{start}\n\n{table}\n\n{end}{rest}"
-
-
 def figure(table, destination):
     early = table.loc[table.end_year.le(2013)]
     annual = table.loc[table.start_year.eq(table.end_year) & table.start_year.gt(2014)]
@@ -300,9 +293,8 @@ def main():
         results_rows(table),
         1,
     )
-    manuscript = PAPER / "results.md"
-    content = replace_table(manuscript.read_text(encoding="utf-8"), 1, coverage)
-    write_text_atomically(manuscript, replace_table(content, 2, results))
+    write_text_atomically(PAPER / "_table-coverage.qmd", coverage + "\n")
+    write_text_atomically(PAPER / "_table-births.qmd", results + "\n")
     figure(table, PAPER / "figure-1.png")
     write_text_atomically(
         root / "paper-results-inputs.json",

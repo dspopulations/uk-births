@@ -1,0 +1,18 @@
+| Years     | England                 | Wales                   | Scotland                     | UK expectation covered |
+| --------- | ----------------------- | ----------------------- | ---------------------------- | ---------------------: |
+| 1989–1994 | NDSCR 2013 (restated)   | With England            | None                         |                  88.7% |
+| 1995–1999 | NDSCR 2013 (restated)   | With England            | None                         |                  88.9% |
+| 2000–2004 | NDSCR 2013 (restated)   | With England            | SLiCCD Feb 2025 (restated)   |                  96.9% |
+| 2005–2009 | NDSCR 2013 (restated)   | With England            | SLiCCD Feb 2025 (restated)   |                  96.9% |
+| 2010–2012 | NDSCR 2013 (restated)   | With England            | SLiCCD Feb 2025 (restated)   |                  96.9% |
+| 2013      | NDSCR 2013 (first)      | With England            | SLiCCD Feb 2025 (restated)   |                  97.0% |
+| 2014      | None                    | None                    | SLiCCD Feb 2025 (restated)   |                   7.2% |
+| 2015      | NCARDRS 2017 (first)    | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  96.9% |
+| 2016      | NCARDRS 2017 (first)    | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  97.0% |
+| 2017      | NCARDRS 2017 (first)    | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  97.0% |
+| 2018      | NCARDRS 2023 (restated) | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  96.9% |
+| 2019      | NCARDRS 2023 (restated) | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  96.9% |
+| 2020      | NCARDRS 2023 (restated) | CARIS 2022 (unverified) | SLiCCD Feb 2025 (restated)   |                  97.0% |
+| 2021      | NCARDRS 2023 (restated) | None                    | CARDRISS Oct 2026 (restated) |                  93.4% |
+| 2022      | NCARDRS 2023 (restated) | None                    | CARDRISS Oct 2026 (restated) |                  93.3% |
+| 2023      | NCARDRS 2023 (first)    | None                    | CARDRISS Oct 2026 (restated) |                  93.5% |

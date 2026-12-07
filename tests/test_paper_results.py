@@ -36,13 +36,11 @@ def test_input_checksums_identify_the_selected_run(tmp_path, monkeypatch):
         assert sha256((checkout / name).read_bytes()).hexdigest() == digest
 
 
-def table_entries(manuscript, number):
-    section = manuscript.split(f"<!-- table {number} -->")[1].split(
-        f"<!-- end table {number} -->"
-    )[0]
+def table_entries(filename):
+    table = (REPO_ROOT / "docs/paper" / filename).read_text(encoding="utf-8")
     rows = [
         line.strip("|").split("|")
-        for line in section.splitlines()
+        for line in table.splitlines()
         if line.startswith("|")
     ]
     for row in rows[2:]:
@@ -52,7 +50,6 @@ def table_entries(manuscript, number):
 
 
 def test_tables_against_national_totals_and_selected_registers():
-    manuscript = (REPO_ROOT / "docs/paper/results.md").read_text(encoding="utf-8")
     births = pd.read_csv(DATA_DIR / "expected-live-births.csv")
     # Use the combined series only until separate resident birth totals are available.
     births = births.loc[
@@ -71,7 +68,7 @@ def test_tables_against_national_totals_and_selected_registers():
         selected[["year", "nation"]], on=["year", "nation"], validate="many_to_one"
     )
     coverage_years = []
-    for (start, end), cells in table_entries(manuscript, 1):
+    for (start, end), cells in table_entries("_table-coverage.qmd"):
         coverage_years.extend(range(start, end + 1))
         direct = covered.loc[
             covered.year.between(start, end)
@@ -80,7 +77,7 @@ def test_tables_against_national_totals_and_selected_registers():
         assert cells[-1] == f"{100 * direct / total:.1f}%"
     assert coverage_years == list(range(1989, 2024))
 
-    entries = dict(table_entries(manuscript, 2))
+    entries = dict(table_entries("_table-births.qmd"))
     for (start, end), cells in entries.items():
         recorded = selected.loc[
             selected.year.between(start, end)
