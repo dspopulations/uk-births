@@ -34,15 +34,24 @@ NATIONS: tuple[str, ...] = (
     "Scotland",
     "Northern Ireland",
     "England and Wales",
+    "England and Crown Dependencies",
     "United Kingdom",
 )
 """Areas a row can cover as a whole. A region within one goes in ``area``."""
 
-OUTCOMES: tuple[str, ...] = ("live_birth", "fetal_death", "termination", "total")
+OUTCOMES: tuple[str, ...] = (
+    "live_birth",
+    "fetal_death",
+    "stillbirth",
+    "late_miscarriage",
+    "termination",
+    "total",
+    "unknown",
+)
 """Pregnancy outcomes. ``total`` counts all outcomes together."""
 
-VINTAGES: tuple[str, ...] = ("first_published", "restated")
-"""Whether a release first published a figure or revised an earlier one."""
+VINTAGES: tuple[str, ...] = ("first_published", "restated", "unconfirmed")
+"""Whether a figure was first published, restated, or its earlier status is unknown."""
 
 DATED_BY: tuple[str, ...] = ("pregnancy_end", "diagnosis")
 """What places a case in a period: the date of birth or other end of
@@ -76,18 +85,25 @@ REGISTER_COLUMNS: tuple[Column, ...] = (
     Column(
         "release", "The publication the figure was read from, such as ncardrs-2023."
     ),
-    Column("published", "Publication date of the release, as YYYY-MM-DD."),
     Column(
-        "vintage", "first_published, or restated for a revision of an earlier year."
+        "published",
+        "Publication date as YYYY-MM-DD, YYYY-MM or YYYY, to the precision known.",
+    ),
+    Column(
+        "vintage",
+        "first_published, restated, or unconfirmed when an earlier publication is uncertain.",
     ),
     Column("nation", "The nation covered."),
     Column(
         "area", "A region within the nation, or empty for all of it.", required=False
     ),
-    Column("period_start", "First day of the period covered, as YYYY-MM-DD."),
+    Column(
+        "period_start",
+        "Start of the period, as YYYY-MM-DD or YYYY-MM if the day is unknown.",
+    ),
     Column(
         "period_end",
-        "Last day of the period covered, as YYYY-MM-DD. A calendar year ends on "
+        "End of the period, as YYYY-MM-DD or YYYY-MM if the day is unknown. A calendar year ends on "
         "31 December, and a financial year runs from 1 April to 31 March.",
     ),
     Column(
@@ -107,7 +123,10 @@ REGISTER_COLUMNS: tuple[Column, ...] = (
         "such as 45 and over.",
         required=False,
     ),
-    Column("outcome", "live_birth, fetal_death, termination or total."),
+    Column(
+        "outcome",
+        "live_birth, fetal_death (combined losses), stillbirth, late_miscarriage, termination, unknown or total.",
+    ),
     Column(
         "definition",
         "The case definition, described in the source record, such as ncardrs-2020.",
@@ -130,7 +149,10 @@ REGISTER_COLUMNS: tuple[Column, ...] = (
 BIRTHS_COLUMNS: tuple[Column, ...] = (
     Column("source", "Source identifier with a record in data/sources/, such as ons."),
     Column("release", "The publication the figures were read from."),
-    Column("published", "Publication date of the release, as YYYY-MM-DD."),
+    Column(
+        "published",
+        "Publication date as YYYY-MM-DD, YYYY-MM or YYYY, to the precision known.",
+    ),
     Column("nation", "The nation covered."),
     Column("year", "Calendar year of birth."),
     Column(
@@ -145,6 +167,11 @@ BIRTHS_COLUMNS: tuple[Column, ...] = (
     ),
     Column("births", "Live births."),
     Column("location", "Where the figures appear, such as a table or sheet."),
+    Column(
+        "age_component",
+        "band_remainder for births left after subtracting known single ages from a published subtotal.",
+        required=False,
+    ),
 )
 
 _REGISTER_KEY = (
@@ -236,14 +263,31 @@ def _check_allowed(
 
 
 def _dates(frame: pd.DataFrame, column: str, problems: list[str]) -> pd.Series:
-    """Return ``column`` as dates, noting values that are not YYYY-MM-DD."""
+    """Parse exact dates and recognise publication years and month-only dates."""
     present = ~_missing(frame[column])
     parsed = pd.to_datetime(
         frame[column].where(present), format="%Y-%m-%d", errors="coerce"
     )
     bad = present & parsed.isna()
+    expected = "YYYY-MM-DD date"
+    if column == "published":
+        partial = (
+            frame[column]
+            .astype("string")
+            .str.fullmatch(r"[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2]))?", na=False)
+        )
+        bad &= ~partial
+        expected += " or a valid publication month or year"
+    else:
+        month_only = (
+            frame[column]
+            .astype("string")
+            .str.fullmatch(r"[1-9][0-9]{3}-(?:0[1-9]|1[0-2])", na=False)
+        )
+        bad &= ~month_only
+        expected += " or a valid period month"
     if bad.any():
-        problems.append(f"{column}: not a YYYY-MM-DD date on lines {_lines(bad)}")
+        problems.append(f"{column}: not a {expected} on lines {_lines(bad)}")
     return parsed
 
 
@@ -327,12 +371,19 @@ def _overlapping_bands(
     stop = high.fillna(np.inf).to_numpy()
     tables = _by_value(frame, _BIRTHS_TABLE, {"year": year})
     codes = tables.groupby(list(_BIRTHS_TABLE), sort=False).ngroup().to_numpy()
+    remainder = (
+        frame.age_component.eq("band_remainder").fillna(False).to_numpy(dtype=bool)
+    )
+    exact = (start == stop) & usable
     overlapping = np.zeros(len(frame), dtype=bool)
     for code in np.unique(codes):
         rows = np.flatnonzero((codes == code) & usable)
         shared = (start[rows, None] <= stop[None, rows]) & (
             start[None, rows] <= stop[rows, None]
         )
+        # A remainder and a known single age count disjoint births at potentially overlapping ages.
+        allowed = remainder[rows, None] & exact[None, rows]
+        shared &= ~(allowed | allowed.T)
         np.fill_diagonal(shared, False)
         overlapping[rows[shared.any(axis=1)]] = True
     return pd.Series(overlapping, index=frame.index)
@@ -354,7 +405,14 @@ def check_register_observations(frame: pd.DataFrame) -> list[str]:
 
     start = _dates(frame, "period_start", problems)
     end = _dates(frame, "period_end", problems)
-    reversed_period = start.notna() & end.notna() & (end < start)
+    # For ordering only, compare the earliest possible start with the latest end.
+    # Keep the reported precision in the observation key.
+    first = start.fillna(
+        pd.to_datetime(frame["period_start"], format="%Y-%m", errors="coerce")
+    )
+    last_month = pd.to_datetime(frame["period_end"], format="%Y-%m", errors="coerce")
+    last = end.fillna(last_month + pd.offsets.MonthEnd(0))
+    reversed_period = last < first
     if reversed_period.any():
         problems.append(
             f"period_end before period_start on lines {_lines(reversed_period)}"
@@ -432,6 +490,10 @@ def check_register_observations(frame: pd.DataFrame) -> list[str]:
 
 def check_births_by_mother_age(frame: pd.DataFrame) -> list[str]:
     """Return the problems in a births by mother's age table, or an empty list."""
+    if "age_component" not in frame:
+        frame = frame.assign(
+            age_component=""
+        )  # Older tables contain only complete bands.
     problems = _check_columns(frame, BIRTHS_COLUMNS)
     if any(p.startswith(("missing columns", "unexpected columns")) for p in problems):
         return problems
@@ -447,6 +509,11 @@ def check_births_by_mother_age(frame: pd.DataFrame) -> list[str]:
         problems.append(f"mother's age: both bounds empty on lines {_lines(unbounded)}")
     if (births < 0).any():
         problems.append(f"births: negative on lines {_lines(births < 0)}")
+    _check_allowed(frame, "age_component", ("band_remainder",), problems)
+    if (frame.age_component.eq("band_remainder") & low.eq(high)).any():
+        problems.append(
+            "age_component: a remainder needs an age band wider than one year"
+        )
     overlapping = _overlapping_bands(frame, low, high, year)
     if overlapping.any():
         problems.append(

@@ -11,25 +11,38 @@ DHSC
 EUROCAT
 JRC
 NCARDRS
+NCCHD
 NDSCR
 NIRADCAR
 NISRA
 NRS
 SLiCCD
+Wellcome
 
 # People and conditions named after them
 Alberman
+Doidge
 Graaf
+Megraw
+Nevin
 Patau's
+Sebire
 Skotko
+Springett
 
 # Statistics and modelling
 ArviZ
+liveborn
 nutpie
 PyMC
 PyTensor
+reweighting
+reweights
 trisomies
 trisomy
+
+# Library terms
+shelfmark
 
 # Tools and code
 dspopulations

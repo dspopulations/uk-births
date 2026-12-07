@@ -1,9 +1,11 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
 
 # UK registers of births with Down syndrome: a first review of sources
 
 Note dated 5 December 2026. It records what an initial search found about each source, before any raw files were collected. Much of it comes from search results and report summaries rather than full reading, so each source record must check it again. It was corrected on 6 December 2026, after a review of the scaffold, for the NDSCR periods, NCARDRS coverage of Down syndrome and the Northern Ireland tables. It was also checked against the full text of [Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2) and [Wu and Morris 2013](https://doi.org/10.1038/ejhg.2012.288).
+
+**Correction, 6 December 2026.** The 2017 workbook gives annual national Down syndrome figures for 2015, 2016 and 2017 alongside the pooled period. The main tables for 2018 and 2019 already include partial trisomies. The dedicated trisomy tables in those releases exclude them. The [NCARDRS source record](../data/sources/ncardrs.md) gives the definitions, counts and restatements checked against the workbooks.
 
 ## Summary
 
@@ -67,12 +69,16 @@ Reports read on 5 December 2026:
 
 ## Scotland: CARDRISS, from 2021
 
+**Update, 6 December 2026.** The 135 cases in the October 2026 release refer to pregnancies ending in 2024. Of these, 53 were live births. The [CARDRISS source record](../data/sources/cardriss.md) and the [linked records source record](../data/sources/sliccd.md) give the counts and revisions, including both sources' figures for 2021.
+
 - Public Health Scotland runs CARDRISS. It began registering babies in June 2023, and covers pregnancies that ended from January 2021, under EUROCAT's inclusion rules ([Congenital conditions in Scotland](https://publichealthscotland.scot/publications/congenital-conditions-in-scotland)).
 - The release for 2021 to 2024 reports 135 babies with Down syndrome, 29.3 per 10,000 total births. [Check whether these figures are for one year or the average of 2021 to 2024, and find the split by outcome.]
 - Before CARDRISS, Public Health Scotland built figures from linked routine records. On that basis it reported 90 babies with Down syndrome in 2018, 17.5 per 10,000 total births ([2000 to 2018 release](https://publichealthscotland.scot/publications/congenital-conditions-in-scotland/congenital-anomalies-in-scotland-2000-to-2018/)). Public Health Scotland says the two methods differ substantially, so the series has a break at 2021.
 - Public Health Scotland gives October 2027 for the next release.
 
 ## Northern Ireland: no register
+
+**Update, 6 December 2026.** The [PHA source record](../data/sources/pha-ni.md) lists the editions checked. A [later review of Northern Ireland studies](../data/sources/ni-studies.md) found historical live birth counts, including records from the Northern Ireland EUROCAT register. The annual and maternal-age tables do not give a separate live birth count.
 
 - An [Ulster University report](https://pure.ulster.ac.uk/en/publications/prevalence-and-primary-prevention-of-congenital-anomalies-in-nort-2) says Northern Ireland has no congenital anomaly register, and recommends one.
 - A [Public Health Scotland report from 2021](https://publichealthscotland.scot/media/9504/2021-10-05-congenitalanomaliesinscotland2019-main-report.pdf) says discussions on setting one up were under way.

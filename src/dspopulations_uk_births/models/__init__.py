@@ -3,7 +3,7 @@
 
 """PyMC models of live births with Down syndrome.
 
-Models are registered here as they are built, and described in
-``docs/models/README.md``. None is registered yet; the inventory lists the
-planned models UKB01 to UKB04.
+UKB02 estimates a shared annual trend and differences between nations.
+UKB05 estimates annual relative changes within register periods. See
+``docs/models/README.md`` for the registered and planned models.
 """

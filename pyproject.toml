@@ -19,6 +19,8 @@ authors = [{ name = "Frank Buckley" }]
 # Add a shared need upstream rather than restating it here.
 dependencies = [
   "dse-research-utils[io,notebook]",
+  "pypdf>=6.0",
+  "python-calamine>=0.10.0",
 ]
 
 [dependency-groups]

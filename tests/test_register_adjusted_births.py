@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Down Syndrome Education International and contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""Check published recording factors and imputation of early English outcomes."""
+
+import pytest
+
+from dspopulations_uk_births.paths import REPO_ROOT
+
+
+def test_validation_rates_and_register_changes(monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import english_evidence, recording
+
+    evidence = english_evidence()
+    for path in ("improving", "declining"):
+        assert recording("ndscr", 2001, path, evidence, 70 / 93)[0] == pytest.approx(
+            550 / 741
+        )
+        capture, confirmed = recording("sliccd", 2020, path, evidence, 70 / 93)
+        assert 74 * confirmed / capture == pytest.approx(93)
+    assert recording("cardriss", 2021, "improving", evidence, 70 / 93)[
+        0
+    ] == pytest.approx(0.85)
+    assert recording("ncardrs", 2023, "declining", evidence, 70 / 93)[
+        0
+    ] == pytest.approx(0.85)
+
+
+def test_impute_outcomes_within_diagnosis_stage(monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import unknown_live_births
+
+    outcomes = unknown_live_births()
+    assert outcomes.national_unknown.sum() == 815
+    result = outcomes.loc[outcomes.year.eq(2015)].imputed_live.sum()
+    assert result == pytest.approx(195 * 44 / 503 + 6 * 312 / 352)
+
+
+def test_prevalence_uses_one_england_wales_total_and_pools_births(monkeypatch):
+    import pandas as pd
+
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import with_prevalence
+
+    births = pd.DataFrame(
+        [
+            (1992, "England and Wales", 80),
+            (1992, "Scotland", 15),
+            (1992, "Northern Ireland", 5),
+            (1993, "England and Wales", 280),
+            (1993, "England", 230),
+            (1993, "Wales", 20),
+            (1993, "Scotland", 40),
+            (1993, "Northern Ireland", 10),
+        ],
+        columns=["year", "nation", "live_births"],
+    )
+    estimates = pd.DataFrame(
+        [(1992, 1993, 3), (1993, 1993, 1)],
+        columns=["start_year", "end_year", "uk_estimated_actual"],
+    )
+    result = with_prevalence(estimates, births)
+    assert result.uk_live_births.tolist() == [400, 300]
+    assert result.uk_prevalence_per_10000.tolist() == pytest.approx([75, 10000 / 300])
+    with pytest.raises(ValueError, match="Missing UK live birth denominator"):
+        with_prevalence(
+            estimates,
+            births.loc[~((births.nation == "Scotland") & (births.year == 1992))],
+        )
