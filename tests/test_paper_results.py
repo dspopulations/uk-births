@@ -262,3 +262,23 @@ def test_scottish_checks_match_both_periods_across_the_change_of_source():
             reference[key][2],
             *(f"{value:,}" for value in totals),
         ]
+
+
+def test_joint_checks_replace_both_nations_before_rounding():
+    reference = dict(table_entries("_table-births.qmd"))
+    joint = dict(table_entries("_table-joint-nations.qmd"))
+    assert list(joint) == [(year, year) for year in range(1989, 1998)]
+    # 1989 distinguishes every column, including rounding after summing.
+    assert joint[1989, 1989] == [
+        "999",
+        "1,007 / 1,008",
+        "992 / 993",
+        "981 / 982",
+        "966 / 967",
+    ]
+    for key, (baseline, *scenarios) in joint.items():
+        assert baseline == reference[key][2]
+        assert len(scenarios) == 4
+        for pair in scenarios:
+            longer, shorter = (int(x.replace(",", "")) for x in pair.split(" / "))
+            assert abs(shorter - longer) <= 1

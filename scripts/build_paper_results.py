@@ -372,6 +372,49 @@ def northern_ireland_scenarios(populations, table, observations):
     return result.rename_axis("year")
 
 
+def joint_nation_scenarios(scottish_uk, ni):
+    """Replace the NI contribution in each unrounded Scottish UK scenario."""
+    years = range(1989, 1998)
+    scottish_uk = scottish_uk.loc[years]
+    ni = ni.loc[years]
+    np.testing.assert_allclose(scottish_uk["UK reference"], ni["UK reference"])
+    ni_relative_change = ni["NI relative"] - ni["NI reference"]
+    ni_fixed_change = ni["NI fixed ratio"] - ni["NI reference"]
+    periods = []
+    for end in (2013, 2004):
+        relative = scottish_uk[f"Relative 2000–{end}"]
+        fixed = scottish_uk[f"Fixed 2000–{end}"]
+        periods.append(
+            pd.DataFrame(
+                {
+                    "UK reference": scottish_uk["UK reference"],
+                    "Both relative": relative + ni_relative_change,
+                    "Scotland relative, NI fixed": relative + ni_fixed_change,
+                    "Scotland fixed, NI relative": fixed + ni_relative_change,
+                    "Both fixed": fixed + ni_fixed_change,
+                }
+            )
+        )
+    return pd.concat(
+        periods, keys=["2000–2013", "2000–2004"], names=["Scottish period", "year"]
+    )
+
+
+def joint_nation_table(joint):
+    long_period = joint.loc["2000–2013"]
+    short_period = joint.loc["2000–2004"]
+    scenarios = long_period.columns.drop("UK reference")
+    rows = []
+    for year, estimates in long_period.iterrows():
+        row = [str(year), f"{estimates['UK reference']:,.0f}"]
+        for scenario in scenarios:
+            row.append(
+                f"{estimates[scenario]:,.0f} / {short_period.at[year, scenario]:,.0f}"
+            )
+        rows.append(row)
+    return markdown_table(["Diagnosis year", "UK reference", *scenarios], rows, 1)
+
+
 def diagnosis_year_tables(early, overlap):
     def limits(total, change):
         return f"{total - change:,.0f}–{total + change:,.0f}"
@@ -661,6 +704,11 @@ def main():
     )
     write_text_atomically(PAPER / "_table-northern-ireland.qmd", ni_table + "\n")
     save_table(ni.reset_index(), root / "northern-ireland-scenarios.csv")
+    joint = joint_nation_scenarios(scottish_uk, ni)
+    write_text_atomically(
+        PAPER / "_table-joint-nations.qmd", joint_nation_table(joint) + "\n"
+    )
+    save_table(joint.reset_index(), root / "joint-nation-scenarios.csv")
     sensitivity, comparison = diagnosis_year_tables(early, overlap)
     write_text_atomically(
         PAPER / "_table-historical-sensitivity.qmd", sensitivity + "\n"
