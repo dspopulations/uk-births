@@ -117,6 +117,9 @@ def plot(result, destination):
         & result.older_relative.eq(1)
         & ~(result.start_year.ge(2015) & result.start_year.ne(result.end_year))
     ]
+    reference = reference.assign(
+        annual=reference.start_year.eq(reference.end_year)
+    ).sort_values(["annual", "start_year"])
     fig, axes = plt.subplots(2, 1, sharex=True, figsize=(10.4, 6.4), layout="none")
     fig.subplots_adjust(left=0.11, right=0.98, top=0.79, bottom=0.20, hspace=0.25)
     fig.text(
@@ -188,7 +191,7 @@ def plot(result, destination):
     fig.text(
         0.11,
         0.045,
-        "Pooled diagnosis years before 1998. Annual estimates from 1998; 2014 uses an adjusted English diagnosis-year count.",
+        "1989–97 shows annual and pooled diagnosis years. The 2014 estimate uses English diagnosis-year data.",
         fontsize=10,
     )
     write_atomically(

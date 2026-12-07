@@ -74,6 +74,8 @@ The [working paper](paper/index.qmd#estimating-births-in-2014) estimates 2014 se
 
 In the [comparison file](../data/recorded-to-expected.csv), `register_all_live_births` gives the live birth denominator if the selected register observation supplies one. `population_live_births` gives the total births used to calculate the expectation. The separate field `denominator_check` records whether the totals are equal (`matched`), unequal (`different`) or the register total is missing (`unavailable`). Scotland keeps its registration-year flag even when the published totals differ. The ratio itself always uses expected live births with Down syndrome as its denominator.
 
+For 1989 to 1997 the [paper](paper/index.qmd#estimating-births-from-1989-to-1997) uses NDSCR table 13 reported live births by calendar year of diagnosis. It keeps the two pooled periods and also applies the same correction to each single year. The later comparison holds the 1998 English recording share fixed through 2013, divides the corrected count by the combined register population's age-based expectation, and applies that ratio to each target population. [Paper build instructions](paper/README.md#reproducing-the-exhibits).
+
 ## Checks across sources
 
 These need more than one source, so they live in analysis scripts and notes rather than in the schema checks:

@@ -33,7 +33,7 @@ SUPPLEMENT = RAW_DIR / "doidge/2020-supplement.pdf"
 NCARDRS = RAW_DIR / "ncardrs/2017-tables.ods"
 POOLED = [(1989, 1994), (1995, 1997)]
 LINKED_YEARS = range(1998, 2014)
-ANNUAL_YEARS = range(1998, 2024)
+ANNUAL_YEARS = range(1989, 2024)
 LONG_OVERLAP = "diagnosis-2005-2013"
 BIRTH_PERIODS = [*POOLED, *((year, year) for year in ANNUAL_YEARS)]
 
@@ -507,7 +507,7 @@ def plot_results(result, destination, *, prevalence=False):
     fig.text(
         0.10,
         0.05,
-        "Early counts use pooled diagnosis years. Missing nations take the covered populations' actual-to-expected ratio.",
+        "1989–97 uses diagnosis years, shown annually and pooled. Missing nations take the covered populations' actual-to-expected ratio.",
         fontsize=9,
     )
     write_atomically(

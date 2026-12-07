@@ -12,7 +12,7 @@ from build_paper_results import KEY, PAPER, PERIODS, SERIES
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS
-from estimate_register_adjusted_births import LONG_OVERLAP, PATHS, SOURCES
+from estimate_register_adjusted_births import LINKED_YEARS, LONG_OVERLAP, PATHS, SOURCES
 from matplotlib.ticker import MaxNLocator
 
 from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
@@ -80,8 +80,14 @@ def figure_data(ages, contrasts):
 def plot_age_series(ax, periods, actual, fixed):
     early = periods.loc[periods.start_year.ne(periods.end_year)]
     adjusted = periods.loc[periods.start_year.eq(2014)].set_index("scenario")
+    diagnosis = periods.loc[
+        periods.start_year.eq(periods.end_year)
+        & periods.end_year.lt(LINKED_YEARS.start)
+    ]
     recent = periods.loc[
-        periods.start_year.eq(periods.end_year) & periods.start_year.ne(2014)
+        periods.start_year.eq(periods.end_year)
+        & periods.start_year.ge(LINKED_YEARS.start)
+        & periods.start_year.ne(2014)
     ].set_index("start_year")
     recent = recent.reindex(range(recent.index.min(), recent.index.max() + 1))
     for column, label, colour, style, marker in [
@@ -95,6 +101,16 @@ def plot_age_series(ax, periods, actual, fixed):
             colors=colour,
             linestyles=style,
             linewidth=2,
+        )
+        ax.scatter(
+            diagnosis.start_year,
+            diagnosis[column],
+            marker="^",
+            facecolors="white",
+            edgecolors=colour,
+            s=24,
+            zorder=4,
+            label="1989–97: diagnosis year" if column == actual else "_nolegend_",
         )
         ax.plot(
             recent.index,

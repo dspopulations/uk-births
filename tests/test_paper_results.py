@@ -128,7 +128,7 @@ def test_tables_against_national_totals_and_selected_registers(monkeypatch):
     assert entries[2021, 2023][2:] == ["2,609", "172", "2,024,556", "870", "12.89"]
 
     assert set(entries) == {(1989, 1994), (1995, 1997), (2015, 2020), (2021, 2023)} | {
-        (y, y) for y in range(1998, 2024)
+        (y, y) for y in range(1989, 2024)
     }
 
     # Reconstruct the transfer from the published English estimates. The table
@@ -171,3 +171,45 @@ def test_tables_against_national_totals_and_selected_registers(monkeypatch):
         uk = int(cells[-1].replace(",", ""))
         assert abs(uk - total * weight) <= 0.5 + rounding * weight
         assert cells[-1] == entries[year, year][2]
+
+
+def test_historical_assumptions_and_birth_year_comparison():
+    estimates = dict(table_entries("_table-births.qmd"))
+    sensitivity = dict(table_entries("_table-historical-sensitivity.qmd"))
+    comparison = dict(table_entries("_table-birth-year-check.qmd"))
+    assert set(sensitivity) == {(y, y) for y in range(1989, 1998)}
+    assert set(comparison) == {(y, y) for y in range(1998, 2014)}
+    assert estimates[1989, 1994][5] == "920"
+    assert estimates[1995, 1997][5] == "820"
+
+    births = pd.read_csv(DATA_DIR / "expected-live-births.csv").pivot(
+        index="year", columns="nation", values="expected_live_births"
+    )
+    counts = pd.read_csv(DATA_DIR / "recorded-to-expected.csv")
+    historical = counts.loc[
+        counts.release.eq("ndscr-2013") & counts.period_type.eq("annual")
+    ]
+    for r in historical.itertuples():
+        year = int(r.period_start[:4])
+        countries = births.loc[year].dropna()
+        if year >= 1993:
+            countries = countries.drop("England and Wales")
+        ratio = r.recorded_live_births * 707 / (598 * r.expected_live_births)
+        uk = countries.sum() * ratio
+        if year >= 1998:
+            row = comparison[year, year]
+            assert row[0] == f"{uk:,.0f}"
+            assert row[1] == estimates[year, year][2]
+            assert (row[-1] == "·") == (year < 2000)
+            continue
+        row = sensitivity[year, year]
+        assert row[2] == estimates[year, year][2] == f"{uk:,.0f}"
+        scotland = countries["Scotland"] * ratio
+        ni = countries["Northern Ireland"] * ratio
+        assert row[:2] == [f"{scotland:.0f}", f"{ni:.0f}"]
+        for column, contribution in zip(
+            row[3:], (scotland, ni, scotland + ni), strict=True
+        ):
+            change = contribution * 0.25
+            assert column == f"{uk - change:,.0f}–{uk + change:,.0f}"
+    assert comparison[2001, 2001][2:] == ["-92", "-92", "+7"]

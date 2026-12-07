@@ -12,6 +12,7 @@ import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import (
+    BIRTH_PERIODS,
     LINKED_YEARS,
     LONG_OVERLAP,
     PATHS,
@@ -19,6 +20,7 @@ from estimate_register_adjusted_births import (
     SOURCES,
     with_prevalence,
 )
+from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
@@ -27,7 +29,7 @@ from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR
 PAPER = REPO_ROOT / "docs/paper"
 YEARS = range(1989, 2024)
 SUMMARIES = [(2015, 2020), (2021, 2023)]
-SERIES = [*POOLED, *((y, y) for y in range(LINKED_YEARS.start, 2024))]
+SERIES = BIRTH_PERIODS
 PERIODS = [*SERIES, *SUMMARIES]
 KEY = ["start_year", "end_year"]
 # The text under Table 1 describes the definition and date rule for each label.
@@ -52,6 +54,8 @@ VINTAGES = {
 
 
 def years_label(start, end):
+    if start == end and start < LINKED_YEARS.start:
+        return f"{start} (diagnosis year)"
     if start == end == 2014:
         return "2014 (adjusted)"
     return str(start) if start == end else f"{start}–{end}"
@@ -89,7 +93,7 @@ def coverage_rows(populations, comparisons):
     expected = populations.groupby("year").expected.sum()
     covered_expected = covered.groupby("year").expected.sum()
     rows = []
-    for start, end in SERIES:
+    for start, end in [*POOLED, *((y, y) for y in YEARS if y >= LINKED_YEARS.start)]:
         # Split a period if a register or count version changed within it.
         for registers, group in groupby(
             labels.loc[start:end].itertuples(), key=lambda row: tuple(row[1:])
@@ -202,11 +206,127 @@ def results_by_period(populations, scenarios, births):
     return table
 
 
+def diagnosis_year_checks(populations, comparisons, linkage, table, components):
+    """Apply the same pre-1998 rule through 2013, withholding later birth-year inputs."""
+    diagnosed = comparisons.loc[
+        comparisons.release.eq("ndscr-2013")
+        & comparisons.nation.eq("England and Wales")
+        & comparisons.period_type.eq("annual")
+        & comparisons.dated_by.eq("diagnosis")
+    ].copy()
+    diagnosed["year"] = diagnosed.period_start.str[:4].astype(int)
+    years = range(YEARS.start, LINKED_YEARS.stop)
+    diagnosed = diagnosed.set_index("year").sort_index()
+    if diagnosed.index.tolist() != list(years):
+        raise ValueError("Incomplete combined England and Wales diagnosis series")
+    expected = populations.pivot(index="year", columns="nation", values="expected").loc[
+        years
+    ]
+    linkage = linkage.set_index("year")
+    capture = linkage.at[1998, "completeness"]
+    # The register covers both countries. Use its published comparison population
+    # before transferring the ratio to the resident national populations.
+    ratio = diagnosed.recorded_live_births / (capture * diagnosed.expected_live_births)
+    estimates = expected.mul(ratio, axis=0)
+    annual = table.loc[
+        table.start_year.eq(table.end_year) & table.scenario.eq("reference")
+    ].set_index("start_year")
+    early = estimates.loc[
+        :1997, ["England and Wales", "Scotland", "Northern Ireland"]
+    ].copy()
+    early["UK"] = early.sum(axis=1, skipna=False)
+    np.testing.assert_allclose(early.UK, annual.loc[early.index, "uk_per_year"])
+    for nation in ["Scotland", "Northern Ireland"]:
+        early[f"{nation} change"] = 0.25 * early[nation]
+
+    later = estimates.loc[
+        LINKED_YEARS, ["England", "Wales", "Scotland", "Northern Ireland"]
+    ]
+    overlap = pd.DataFrame(
+        {
+            "UK diagnosis": later.sum(axis=1, skipna=False),
+            "UK birth": annual.loc[later.index, "uk_per_year"],
+            "England diagnosis": later.England,
+            "England birth": linkage.loc[later.index, "estimated_total"],
+            "Scotland diagnosis": later.Scotland,
+        }
+    )
+    scottish = components.loc[
+        components.start_year.eq(components.end_year)
+        & components.source.eq("sliccd")
+        & components.path.eq("reference")
+    ].set_index("start_year")
+    overlap["Scotland birth"] = scottish.covered_actual
+    scottish_years = overlap.index.to_series().ge(2000)
+    if overlap.drop(columns="Scotland birth").isna().any().any() or not overlap[
+        "Scotland birth"
+    ].notna().equals(scottish_years):
+        raise ValueError("Incomplete birth-year check")
+    return early, overlap
+
+
+def diagnosis_year_tables(early, overlap):
+    def limits(total, change):
+        return f"{total - change:,.0f}–{total + change:,.0f}"
+
+    rows = []
+    for year, r in early.iterrows():
+        scotland, ni = r["Scotland change"], r["Northern Ireland change"]
+        rows.append(
+            [
+                str(year),
+                f"{r['Scotland']:.0f}",
+                f"{r['Northern Ireland']:.0f}",
+                f"{r.UK:,.0f}",
+                limits(r.UK, scotland),
+                limits(r.UK, ni),
+                limits(r.UK, scotland + ni),
+            ]
+        )
+    sensitivity = markdown_table(
+        [
+            "Diagnosis year",
+            "Scotland estimate",
+            "NI estimate",
+            "UK reference",
+            "Vary Scotland",
+            "Vary NI",
+            "Vary both",
+        ],
+        rows,
+        1,
+    )
+    rows = []
+    for year, r in overlap.iterrows():
+        row = [str(year), f"{r['UK diagnosis']:,.0f}", f"{r['UK birth']:,.0f}"]
+        for nation in ["UK", "England", "Scotland"]:
+            difference = r[f"{nation} diagnosis"] - r[f"{nation} birth"]
+            if pd.isna(difference):
+                row.append("·")
+            else:
+                rounded = round(difference)
+                row.append(f"{rounded:+d}" if rounded else "0")
+        rows.append(row)
+    comparison = markdown_table(
+        [
+            "Year",
+            "UK diagnosis year",
+            "UK birth-year series",
+            "UK difference",
+            "England difference",
+            "Scotland difference",
+        ],
+        rows,
+        1,
+    )
+    return sensitivity, comparison
+
+
 def results_rows(table):
     rows = []
     for r in table.itertuples():
         label = years_label(r.start_year, r.end_year)
-        if (r.start_year, r.end_year) in SUMMARIES:
+        if r.start_year != r.end_year:
             label += " (pooled)"
         if r.scenario == LONG_OVERLAP:
             label = "2014 (sensitivity)"
@@ -251,9 +371,16 @@ def markdown_table(header, rows, numeric_from):
 
 
 def figure(table, destination):
-    early = table.loc[table.end_year.lt(LINKED_YEARS.start)]
+    early = table.loc[
+        table.end_year.lt(LINKED_YEARS.start) & table.start_year.ne(table.end_year)
+    ]
+    diagnosis = table.loc[
+        table.start_year.eq(table.end_year) & table.end_year.lt(LINKED_YEARS.start)
+    ]
     annual = table.loc[
-        table.start_year.eq(table.end_year) & table.scenario.eq("reference")
+        table.start_year.eq(table.end_year)
+        & table.start_year.ge(LINKED_YEARS.start)
+        & table.scenario.eq("reference")
     ].copy()
     adjusted = table.loc[table.start_year.eq(2014)].set_index("scenario")
     fig, axes = plt.subplots(2, 1, figsize=(9, 7.2), sharex=True, layout="constrained")
@@ -276,6 +403,14 @@ def figure(table, destination):
                 span, r[lo], r[hi], color=ESTIMATED_COLOUR, alpha=0.19, linewidth=0
             )
             ax.hlines(r[value], *span, color=ESTIMATED_COLOUR, linewidth=2.3)
+        historical = ax.scatter(
+            diagnosis.start_year,
+            diagnosis[value],
+            marker="^",
+            facecolors="white",
+            edgecolors=ESTIMATED_COLOUR,
+            zorder=4,
+        )
         band = ax.fill_between(
             annual.start_year,
             annual[lo].where(annual.start_year.ne(2014)),
@@ -313,10 +448,11 @@ def figure(table, destination):
         ax.spines[["top", "right"]].set_visible(False)
         if ax is axes[0]:
             ax.legend(
-                [line, band, main, alt],
+                [line, band, historical, main, alt],
                 [
                     "Reference estimate",
                     "Range across 32 recording scenarios",
+                    "1989–97: diagnosis year",
                     "2014: 2011–13 adjustment",
                     "2014: 2005–13 sensitivity",
                 ],
@@ -360,8 +496,9 @@ def main():
         DATA_DIR / "recorded-to-expected.csv",
         DATA_DIR / "expected-live-births.csv",
         root / "register-completeness/period-contributions.csv",
+        root / "register-completeness/english-linkage.csv",
     ]
-    populations, scenarios, comparisons, births, components = [
+    populations, scenarios, comparisons, births, components, linkage = [
         pd.read_csv(path) for path in files
     ]
     populations = populations.loc[populations.year.isin(YEARS)]
@@ -381,6 +518,16 @@ def main():
         }:
             raise ValueError(f"Incomplete UK population coverage in {year}")
     table = results_by_period(populations, scenarios, births)
+    early, overlap = diagnosis_year_checks(
+        populations, comparisons, linkage, table, components
+    )
+    sensitivity, comparison = diagnosis_year_tables(early, overlap)
+    write_text_atomically(
+        PAPER / "_table-historical-sensitivity.qmd", sensitivity + "\n"
+    )
+    write_text_atomically(PAPER / "_table-birth-year-check.qmd", comparison + "\n")
+    save_table(early.reset_index(), root / "historical-nation-sensitivity.csv")
+    save_table(overlap.reset_index(), root / "historical-birth-year-check.csv")
     coverage = markdown_table(
         ["Years", "England", "Wales", "Scotland", "UK expectation covered"],
         coverage_rows(populations, comparisons),
