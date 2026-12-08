@@ -1,0 +1,5 @@
+| English evidence                                           | English births, 2011–2013 | UK per 10,000 | Gap per 10,000 | Share of remaining gap |
+| ---------------------------------------------------------- | ------------------------: | ------------: | -------------: | ---------------------: |
+| Final linkage estimate                                     |                     2,519 |         11.60 |           1.28 |                   100% |
+| Linked, before allowance for births missed by both sources |                     2,495 |         11.53 |           1.21 |                    95% |
+| Register count                                             |                     2,133 |         10.55 |           0.23 |                    18% |

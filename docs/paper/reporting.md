@@ -13,7 +13,7 @@ The [GATHER checklist](https://www.who.int/publications/m/item/gather-checklist)
 | Estimation, adjustments and alternatives      | Paper methods, supplement, and the technical report chapters on historical estimates and the modern models. The unrounded projection table identifies each separate scenario.                                                |
 | Uncertainty and model assessment              | Supplement section on checks on key comparisons. The technical report gives prior predictions, simulated-data recovery, sampler checks and limits of future projections. Run manifests record the samples and versions used. |
 | Access to code, inputs and estimates          | Reproduction instructions, dated archive, model inputs and unrounded outputs. Provide a reviewer-accessible copy or permanent identifier when sharing externally.                                                            |
-| Comparisons, interpretation and limitations   | Paper Discussion and supplement comparison table. Shared registers and incommensurate EUROCAT outcomes are identified.                                                                                                       |
+| Comparisons, interpretation and limitations   | Paper Discussion and Supplementary Tables 11 to 17. Tables 16 and 17 compare regional EUROCAT rates with Great Britain estimates and test five-year averages against de Graaf and colleagues' UK chart.                      |
 | Funding, affiliations and competing interests | For the authors to settle at submission.                                                                                                                                                                                     |
 
 ## Checks for an independent reader

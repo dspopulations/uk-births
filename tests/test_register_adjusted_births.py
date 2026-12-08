@@ -13,6 +13,12 @@ def test_validation_rates_and_register_changes(monkeypatch):
     from estimate_register_adjusted_births import english_evidence, recording
 
     evidence = english_evidence()
+    # Doidge table S3, penultimate column, before the allowance for unseen cases.
+    assert evidence.loc[2011:2013, "linked_before_undetected"].tolist() == [
+        819,
+        866,
+        810,
+    ]
     for path in ("improving", "declining"):
         assert recording("ndscr", 2001, path, evidence, 70 / 93)[0] == pytest.approx(
             550 / 741
