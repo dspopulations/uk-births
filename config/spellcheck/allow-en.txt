@@ -33,6 +33,7 @@ Springett
 
 # Statistics and modelling
 ArviZ
+BFMI
 liveborn
 NIPT
 nutpie

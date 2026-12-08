@@ -46,3 +46,6 @@ _freeze/
 
 # Welsh Government workbook with embedded images, held locally for the age check.
 /data/raw/ncchd/*.ods
+
+# ONS release 3436 is 192.5 MB. Retain its checked numerical extract in git.
+/data/raw/ons-npp/2024basednpplongformat.csv

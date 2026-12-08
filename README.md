@@ -74,3 +74,7 @@ The default pytest run excludes slow model fits. Run `uv run pytest -m slow` whe
 - Code uses AGPL-3.0-or-later. See [LICENSE](LICENSE).
 - Documentation, reports and papers use [Creative Commons Attribution 4.0 International](docs/LICENSE).
 - Data keep their source terms. Most UK sources publish under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Each [source record](data/sources/README.md) states the terms that apply.
+
+## Technical report and projections
+
+The [technical report](docs/report/index.qmd) covers historical evidence, register completeness and projections from ONS births by maternal age. Build it with `quarto render docs/report`. The [model and projection note](notes/202612081015-modern-models-and-projections.md) identifies the checked runs. The [reviewer instructions](docs/paper/README.md#reviewer-materials) give the commands for the paper and report.

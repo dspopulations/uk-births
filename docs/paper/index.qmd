@@ -2,7 +2,15 @@
 title: "Live births and live birth prevalence of Down syndrome in the UK, 1989 to 2023: maternal age, prenatal screening and pregnancy outcomes"
 subtitle: "Working paper"
 abstract: |
-  We estimated UK live births of babies with Down syndrome from 1989 to 2023 using national register counts and births by mother's age. From 1989–1994 to 1995–1997, estimated births fell from 920 to 820 per year and prevalence fell from 11.85 to 11.24 per 10,000 live births. Both declines held across all eight combinations of Scottish and Northern Irish assumptions when we kept England and Wales recording at its reference level. When we assumed the share of births recorded in England and Wales fell over time, estimated births per year still fell but prevalence rose slightly. From 2015–2020 to 2021–2023, estimated births fell from 945 to 870 per year. Total UK births also fell. The reference prevalence rose from 12.79 to 12.89 per 10,000, but the direction of change depended on assumptions about register recording.
+  **Introduction.** The UK registers that record Down syndrome differ in coverage and in how they date births and diagnoses.
+
+  **Objectives.** We estimated annual UK live births of babies with Down syndrome and their prevalence per 10,000 live births. We examined the contributions of maternal age and total births.
+
+  **Methods.** We combined published register counts, an English linkage study and national births by maternal age. We allowed for unknown outcomes and missed births. Where a nation lacked annual data, we applied the ratio of estimated to age-expected births in the covered populations. We varied recording assumptions across registers.
+
+  **Results.** Under the reference assumptions, estimated births averaged 920 per year in 1989–1994 and 820 in 1995–1997. From 2015–2020 to 2021–2023 they fell from 945 to 870 per year. Older maternal ages contributed 69 additional births per year, fewer births overall contributed a fall of 82, and the remaining change was a fall of 62. Reference prevalence moved from 12.79 to 12.89 per 10,000. Across 32 assumptions about recording, births fell by 21 to 128 per year. Prevalence changes ranged from a fall of 0.66 to a rise of 0.87 per 10,000.
+
+  **Conclusions.** The recent decline in estimated numbers persisted across the recording assumptions examined. The direction of change in prevalence depended on recording. Published pregnancy outcomes describe changes in prenatal diagnosis but cannot establish the effect of a UK screening policy on live births.
 keywords:
   - Down syndrome
   - live births
@@ -16,15 +24,21 @@ AI-assisted draft by Codex (GPT-6).
 
 # Introduction
 
-Morris and Alberman studied live births and prenatal diagnoses of Down syndrome in England and Wales from 1989 to 2008 [@morris2009]. We ask how the number of babies born alive with Down syndrome and the number per 10,000 live births changed across the UK from 1989 to 2023. We examine how much of the change can be attributed to the number of births and to mothers' ages.
+Morris and Alberman studied live births and prenatal diagnoses of Down syndrome in England and Wales from 1989 to 2008 [@morris2009]. We ask how the number of babies born alive with Down syndrome and the number per 10,000 live births changed across the UK from 1989 to 2023. Wu and Morris estimated the contribution of maternal age in England and Wales. De Graaf and colleagues estimated live birth prevalence across Europe, including the UK [@wu2013; @degraaf2021]. We extend the UK comparison through 2023 and show how its interpretation changes when registers miss different shares of births. We also compare published pregnancy outcomes for the cohorts in which prenatal diagnoses were recorded.
 
 # Methods
+
+## Maternal age and source populations
 
 To estimate the live births expected from maternal age alone, we multiplied births at each age by the probability of a live birth with Down syndrome at that age, then summed across ages. The corrected Morris curve gives these probabilities in the absence of prenatal screening and selective termination [@morris2002; @morris2005]. We also repeated the calculation with each population's 2015 distribution of mothers' ages to compare periods at fixed ages.
 
 We estimated births from register counts, allowing for births each register missed. Before 1998, we used England and Wales live birth outcomes by year of diagnosis and assumed that the register recorded 84.6% of affected live births, the share estimated for England in 1998. Diagnoses and births can fall in different years. We therefore report both annual estimates and pooled periods. From 1998 to 2013 we used the English birth-year estimates from the study linking the register to hospital records [@doidge2020]. Scottish birth counts contribute from 2000. [England and Wales register, table 13](https://www.binocar.org/content/annrep2013_FINAL.pdf#page=19).
 
 For 2014 we adjusted the English diagnosis-year count using its relationship to birth-year estimates in 2011 to 2013. From 2015 we used birth-year data from England and Scotland, and from Wales through 2020. For a nation without a comparable count, we multiplied its age-based expectation by the ratio of estimated to age-expected births in the populations with data. We tested this assumption for Scotland and Northern Ireland against later Scottish birth counts and Northern Irish neonatal diagnoses. [English figures for 2014, tables 5.1 and 5.2](https://assets.publishing.service.gov.uk/media/5b22883240f0b634c0c59152/Congenital_anomaly_statistics_2015_v2.pdf#page=38).
+
+## Period comparisons and uncertainty
+
+The reference calculation assumes the modern English, Welsh and Scottish CARDRISS registers each recorded 90% of eligible births after allowance for unknown outcomes where applicable. These values are assumptions. A Scottish study linking routine and genetic records supplied a separate correction for the preceding Scottish register in 2019 and 2020. We tested rising and falling recording in each register and compared the same nations in both recent periods. We calculated separate intervals for variation in counts and uncertainty in the validation data.
 
 We calculated annual averages and prevalence from unrounded period totals. To compare periods, we used the same recording assumptions at both ends. We also separated the contributions of the total number of births, mothers' ages and the remaining change in the ratio of estimated to age-expected births. We averaged each contribution over the six possible orders of changing these factors.
 
@@ -40,7 +54,7 @@ From 1989–1994 to 1995–1997, estimated UK births fell by 99.8 per year and p
 
 Annual estimates based on diagnosis year ranged from 770 to 999 UK births in 1989 to 1997. The birth-year estimates ranged from 826 to 1,013 in 1998 to 2013. For 2014, the three-year English adjustment gave 909 UK births (11.71 per 10,000). Using all nine years of overlap gave 886 (11.41 per 10,000).
 
-From 2015–2020 to 2021–2023, estimated UK births fell by 75.1 per year. Total UK live births also fell. The reference prevalence rose by 0.10 per 10,000. Across 32 scenarios for changes in recording, the count fell by 21 to 128 births per year, while the change in prevalence ranged from a fall of 0.66 to a rise of 0.87 per 10,000. [Period comparisons](https://github.com/dspopulations/uk-births/blob/main/notes/202612071515-period-contrasts.md).
+From 2015–2020 to 2021–2023, estimated UK births fell by 75.1 per year. Total UK live births also fell. The reference prevalence rose by 0.10 per 10,000. England, Wales and Scotland supplied counts for the first period. England and Scotland supplied counts for the second. Restricting both periods to England and Scotland gave 62.7 fewer estimated births per year. Under the same recording scenarios, prevalence in those two nations could fall by 0.57 or rise by 0.99 per 10,000. Across 32 scenarios for changes in recording, the count fell by 21 to 128 births per year, while the change in prevalence ranged from a fall of 0.66 to a rise of 0.87 per 10,000. [Period comparisons](../../notes/202612071515-period-contrasts.md).
 
 ![Estimated UK live births and live birth prevalence](figure-1.png){#fig-trends fig-alt="Two panels show estimated live births per year and prevalence per 10,000. Open triangles show nine annual diagnosis-year estimates through 1997. Two horizontal spans show the pooled averages. Points show annual estimates for 1998 to 2013 and 2015 to 2023, with a separate diamond at 909 births and a cross at 886 births in 2014."}
 
@@ -66,9 +80,35 @@ England reported outcomes for 1,091 prenatal diagnoses made in 2014. Its later s
 
 Scotland linked singleton pregnancies booked from April 2019 to March 2023. In 2022/23 it recorded 33 live births, 72 terminations and 13 losses among 118 pregnancies with confirmed Down syndrome. Confirmation could follow birth or loss. In Wales, a separate study followed women with a higher-chance screening result during the 2018 to 2020 rollout of non-invasive prenatal testing. Northern Ireland's available data lack a comparable annual series linking prenatal diagnosis and outcome for residents. These sources cannot establish how many UK live births would have occurred under the previous screening offers. The supplement gives the comparisons each source supports. [Scottish booking cohorts, table 7](https://publichealthscotland.scot/media/38720/t7_babieswith_ds_es_ps.xlsx) and [Welsh rollout study](https://doi.org/10.1002/pd.6131).
 
+## Scottish register overlap and projections
+
+We also fitted annual ratios of estimated births to births expected from maternal age in England, Wales and Scotland. The reference model used annual counts and a Scottish study that checked individual diagnoses. Some births contributed to both sources. We repeated the fit without the 2019 and 2020 Scottish annual counts. We used both fits with births by maternal age projected by the Office for National Statistics (ONS). We applied the combined ratio of the three nations to Northern Ireland. [Scottish validation study, supplementary table S11 (2026)](https://doi.org/10.1016/j.lanepe.2026.101639) and [ONS projections, 21 May 2026](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/adhocs/34362024basednationalpopulationprojectionslongformatdataset).
+
+{{< include _overlap-results.qmd >}}
+
 # Discussion
 
-[Discuss how register coverage and changes in recording affect the estimates. Assess what the evidence on pregnancy outcomes can tell us about the changes that maternal age and total births do not explain.]
+## What changed
+
+The UK estimates answer two different questions. The number of babies born each year is relevant to planning the support a birth cohort may need. Prevalence is the number of these births relative to all live births in that period. With fewer births overall, the count could fall while prevalence changed little. The age calculation also helps explain the long view. From 1989–1994 to 2015–2020, older maternal ages contributed an estimated 507 additional births per year, yet the net change was only 25 under reference recording. That net change ranged from a fall of 77 to a rise of 120 across recording assumptions.
+
+## Comparison with earlier estimates
+
+For England and Wales in 2007, Wu and Morris's corrected table gives 1,508 births expected from mothers' ages among 690,013 births. Our calculation gives 1,526 using the same birth total and finer age groups. Both use the Morris risk curve [@wu2013; @wucorrection]. Morris and Alberman's financial-year figures allow for unknown pregnancy outcomes. Their estimates of 752 and 743 for 1989/90 and 2007/08 differ in definition and geography from our estimated UK totals [@morris2009].
+
+For the UK in 2011–2015, de Graaf and colleagues estimated live birth prevalence of 10.32 per 10,000, compared with 12.12 in this study. The age-based expectations were closer, at 22.55 and 23.04 per 10,000 respectively. Both studies draw on some of the same registers. We use the English linkage estimates through 2013 and a separate adjustment for 2014. Agreement with the English linkage series reflects our use of that series as an input. The comparisons cannot determine which estimate lies closer to the true number [@degraaf2021; @doidge2020].
+
+## Recording and interpretation
+
+Changes in recording have different consequences across periods. The early series dates cases by diagnosis, and the register began in 1989. Pooling years reduces the effect of diagnoses and births falling in adjacent years, but it cannot recover cases missed when the register began. In 2014, changing the comparison years for the English adjustment moved the UK estimate from 909 to 886. In the recent period, complete follow-up of cases already registered would still leave births that never reached the register. The Scottish change of register in 2021 also coincides with the recent period boundary.
+
+Northern Ireland has no comparable national annual series in these data. Its clinical study found 192 neonatal cases in 1997–2001, compared with about 139 births assigned to Northern Ireland under our assumptions. That difference supports testing alternative assumptions for the missing nation. The pooled clinical count cannot tell us the distribution across individual years or whether the difference persisted.
+
+The increase in prenatal detection in England and Wales helps explain why births might rise more slowly than the maternal-age expectation. English outcomes after prenatal confirmation, Scottish outcomes after confirmation at any time and Welsh outcomes after a higher-chance screening result describe different groups. Some pregnancies would have ended in spontaneous loss if they had continued. The difference between estimated and age-expected live births therefore cannot be counted as terminations. Estimating the effect of changing a screening offer would require comparable eligible cohorts under the old and new offers, with follow-up through diagnosis and pregnancy outcome. The available data also give no basis for inferring individual families' reasons for their decisions.
+
+# Conclusion
+
+In the recent comparison the estimated number of babies born with Down syndrome fell under every recording scenario examined. Whether their share of all live births rose or fell remains sensitive to register coverage. Reporting both measures, alongside the assumptions made for missing births, is necessary to interpret the UK trend.
 
 # Supplementary materials and data
 
@@ -86,7 +126,15 @@ The supplement gives register coverage, annual counts and denominators, national
 [Supplementary materials](supplement.pdf)
 :::
 
-The study repository contains the [data guide](https://github.com/dspopulations/uk-births/blob/main/data/readme.md) and [instructions for reproducing the tables and figures](https://github.com/dspopulations/uk-births/tree/main/docs/paper#reproducing-the-exhibits).
+The data guide and exhibit reproduction instructions accompany the paper in the reviewer archive.
+
+# Data, code and AI assistance
+
+The reviewer archive contains the permitted source files, derived tables, code, model outputs and instructions for obtaining the remaining source files. The study used published aggregate data. Each source retains its own terms of use.
+
+Codex (GPT-6) assisted with analysis code, checks and drafting. Earlier project materials also disclose work by Claude Code (Opus 5.5).
+
+{{< include _analysis-run.qmd >}}
 
 # References
 

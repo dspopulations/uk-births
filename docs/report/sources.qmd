@@ -1,0 +1,21 @@
+# Sources and checks
+
+::: {.callout-note title="AI-assisted"}
+AI-assisted draft by Codex (GPT-6).
+:::
+
+A recorded live birth is a case that met a register's definition and reached the register. Age-expected live births are a calculation: at each age, multiply the number of births by the Morris probability of a live birth with Down syndrome in the absence of prenatal screening and selective termination, then add across ages. The curve already allows for spontaneous fetal loss. Estimated actual live births also depend on what was recorded, the assumed share of missed births and the evidence available for each nation. [Morris correction (2005)](https://doi.org/10.1258/096914105775220679).
+
+| Period | Evidence | Main limitation |
+| --- | --- | --- |
+| 1989–1997 | Combined England and Wales diagnoses and their outcomes | Diagnosis can precede or follow the year of birth. Scotland and Northern Ireland require estimates. |
+| 1998–2013 | English estimates from linked hospital and register records. Scottish counts from 2000 | The UK estimate transfers a ratio to missing nations. Linked English estimates also depend on births missed by both sources. |
+| 2014 | English live birth outcomes by diagnosis year and Scottish live births by pregnancy end | The conversion in England assumes that the earlier relationship between the two series continued. |
+| 2015–2020 | Annual counts for England, Wales and Scotland | The three nations account for 97.0% of age-expected UK births. Unknown English outcomes and missed births require different adjustments. |
+| 2021–2023 | Annual counts for England and Scotland | These nations account for 93.4% of age-expected UK births. Scotland changed register in 2021. |
+
+The maternal-age data come from ONS, National Records of Scotland and the Northern Ireland Statistics and Research Agency. We retain published revisions and use one release per population and year. Single years of maternal age allow for the steep increase in probability at older ages. For wider bands the historical analysis allocates births using the study's age profiles. Each source record identifies its population, dating rule, definition, release, checksums and licence. [Data guide](../../data/readme.md).
+
+The Scottish population denominator dates births by registration and the register dates pregnancies by their outcome. The Welsh register and population birth totals also differ. We compare the register's expected births with those in the national population before transferring a ratio. When analysis is restricted to confirmed matching birth totals, neither full UK period comparison survives. The supplement records the observed counts, the source of each adjustment and the amount assigned to missing nations. [Denominator checks](../../notes/202612071033-diagnosis-years-and-scottish-birth-totals.md).
+
+EUROCAT's public release dated August 2026 pools registries and reports live births with stillbirths. Its historical register profile does allow a check on the England and Wales diagnosis-year series. For 2007/08 both sources give 730 reported live births and 743 after allowing for unknown outcomes. They draw on the same register. A separate comparison for present-day England or Wales would require a release with matching geography, live birth counts and denominators. [EUROCAT register profile](https://eu-rd-platform.jrc.ec.europa.eu/sites/default/files/EUROCAT-NDSCR-Reg-Des-NDSCR.pdf) and [prevalence tables](https://eu-rd-platform.jrc.ec.europa.eu/eurocat/eurocat-data/prevalence_en).

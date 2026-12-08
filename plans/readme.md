@@ -82,12 +82,12 @@ The DHSC abortion statistics under ground E are excluded. The Department of Heal
 
 1. Scaffold the repository. Done on 5 December 2026.
 2. Write the phase 1 source records and parsers, then a descriptive note for England and Wales. On 6 December 2026 the study added the [NDSCR financial-year and calendar-year series](../data/sources/ndscr.md).
-3. Add EUROCAT, and a note on the checks across sources.
+3. Checked EUROCAT on 8 December 2026. Its historical register profile reproduces the England and Wales source. The current public tables pool registers and combine live births and stillbirths. [Source comparison](../docs/report/sources.qmd).
 4. Use the verified Northern Ireland study counts already collected. The search for annual Northern Ireland figures closed on 6 December 2026. [Search record](../notes/202612061325-northern-ireland-annual-counts.md).
-5. Fit UKB01 and UKB02, with recovery checks, and draft a report chapter.
-6. Add projections.
+5. Fitted UKB01, UKB02, UKB03 and UKB05. The [technical report](../docs/report/index.qmd) covers the data checks, historical estimates, recent models and projections.
+6. Produced [projections through mid-2036](../docs/report/projections.qmd) under three ONS fertility assumptions and two assumptions about future trends.
 
 ## Open decisions
 
 - Move the Morris curve from the US births study into `dse-research-utils`, so both studies use one copy.
-- Decide whether to request NDSCR data for 2014 if they are not published.
+- The paper reports both 2014 adjustments. Direct resident birth-year evidence would allow a check on that estimate.

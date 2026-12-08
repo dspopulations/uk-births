@@ -1,0 +1,15 @@
+# Historical estimates
+
+::: {.callout-note title="AI-assisted"}
+AI-assisted draft by Codex (GPT-6).
+:::
+
+For each population with data, we estimate births after allowing for unknown outcomes and completeness. We divide this estimate by the expected births in that population. A missing nation receives the ratio in the covered populations, multiplied by its own expected births. To calculate prevalence, we divide the unrounded UK estimate by the number of all UK live births over the same period, then multiply by 10,000. The numbers per year in the table are period averages.
+
+{{< include ../paper/_table-main-periods.qmd >}}
+
+The early results depend on the assumption that the combined register recorded the same share in England and Wales as the English linkage study estimated for 1998. Lowering the assumed completeness from 95% in 1989 to 84.6% in 1998 changes the early comparison: estimated births still fall, from 844 to 799 per year, while prevalence rises from 10.87 to 10.94 per 10,000. For 2014, calibrating the English diagnosis-year count on 2011–2013 gives 909 UK births. Using 2005–2013 gives 886. Both are estimates. [Doidge et al. (2020)](https://ijpds.org/article/view/1157).
+
+For the recent comparison, each population's estimated births can be written as its total births multiplied by its age-expected prevalence and its ratio of estimated to age-expected births. Changing each factor from the earlier to the later period gives a contribution to the net change. The order of changes matters, so we average all six orders. The contributions are additive before rounding. Older maternal ages contributed 68.6 additional births per year, fewer total births contributed 81.8 fewer and the remaining change in the ratio contributed 61.8 fewer. Repeating the analysis in England and Scotland alone gave 62.7 fewer estimated births per year. Both changes concern births of babies with Down syndrome. [Paired period calculations](../../notes/202612071515-period-contrasts.md).
+
+Prenatal detection in England and Wales rose from 30% of registered diagnoses in 1989 to 65% in 2013. Of 1,232 prenatal diagnoses in 2013, 205 had unknown outcomes. The 925 terminations represented 75% of all prenatal diagnoses and 90% of those with a known outcome. In the Scottish booking cohorts, confirmation could follow birth or loss. In Wales the testing evaluation followed pregnancies with a higher-chance screen. The differences in eligibility and follow-up prevent us from estimating how national live births would have changed had the previous screening offer continued. [NDSCR report](https://www.binocar.org/content/annrep2013_FINAL.pdf) and [cohort comparison](../../notes/202612071350-screening-diagnoses-and-outcomes.md).

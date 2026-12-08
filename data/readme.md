@@ -23,6 +23,8 @@ The [expected live births with Down syndrome](expected-live-births.csv) use the 
 
 The [comparison table](recorded-to-expected.csv) matches each selected national count to expected live births across its whole period. Use `period_type=annual` for annual trends. The pooled periods overlap the annual series and each other. A blank ratio means the cases were dated by diagnosis. The table flags approximate Scottish comparisons. A separate field, `denominator_check`, records whether the register and population birth totals match, differ or could not be checked. [Matching rules](../docs/data-preparation.md#recorded-to-expected-ratios) and [results by nation](../notes/202612061552-recorded-and-expected-live-births.md).
 
+The [ONS 2024-based population projections](sources/ons-npp.md) supply births by maternal age for the ten years ending in June 2027 to 2036. The [numerical extract](extracted/ons-projected-births.csv) retains three fertility variants for all four nations. These inputs are separate from the historical live birth tables.
+
 ## Layout
 
 The study baseline is 1 January 1989. Use the following reader for analysis. It selects rows by the start of the published observation period and retains every release. The full register table also preserves earlier periods, including those that cross the baseline.
@@ -70,7 +72,7 @@ See the [study plan](../plans/readme.md#sources) for why each source is needed, 
 | `ncchd`         | National Community Child Health Database                          | Wales             | [Maternal-age check against CARIS totals](sources/ncchd.md)                         |
 | `caris`         | Congenital Anomaly Register and Information Service               | Wales             | [CARIS releases through the 2024 birth cohort](sources/caris.md)                    |
 | `ons`           | Office for National Statistics births                             | England and Wales | [1989 to 2025, with separate country figures from 1993](sources/ons.md)             |
-| `eurocat`       | EUROCAT prevalence tables                                         | England, Wales    | Planned                                                                             |
+| `eurocat`       | EUROCAT prevalence tables                                         | England, Wales    | [Public tables checked in December 2026](../docs/report/sources.qmd)                |
 | `sliccd`        | Scottish Linked Congenital Conditions Dataset                     | Scotland          | [2000 to 2021, including revisions](sources/sliccd.md)                              |
 | `cardriss`      | Congenital and Rare Conditions Registry Service for Scotland      | Scotland          | [2021 to 2024, including revisions](sources/cardriss.md)                            |
 | `phs-screening` | Public Health Scotland pregnancy screening statistics             | Scotland          | [Revised May 2026 workbooks for the five booking cohorts](sources/phs-screening.md) |

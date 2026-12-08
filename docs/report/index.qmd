@@ -1,11 +1,15 @@
 ---
-title: "Report scaffold"
+title: "Study findings"
 ---
 
 ::: {.callout-note title="AI-assisted"}
-AI-assisted draft by Claude Code (Opus 5.5).
+AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
 :::
 
-This Quarto book is a scaffold. It will hold the study's technical report once there are data and results to report.
+This study estimates how many babies with Down syndrome were born alive in the UK from 1989 to 2023. It also asks how births might change from 2027 to 2036 under the Office for National Statistics (ONS) population projections. The historical series, the model estimates and the projections use different evidence.
 
-The planned chapters are the sources and their checks, descriptive trends, the models, and projections. See the [study plan](https://github.com/dspopulations/uk-births/blob/main/plans/readme.md).
+From 2015–2020 to 2021–2023 the reference estimate fell from 945 to 870 babies per year. Over the same periods there were fewer live births overall. Estimated prevalence changed from 12.79 to 12.89 per 10,000 live births. Across the 32 recording scenarios the count fell in every comparison, while the prevalence could fall or rise. These are changes between pooled periods.
+
+The projection uses future births at each maternal age for each nation. Under the ONS principal fertility projection, with recent ratios of actual to age-expected births held fixed, the posterior median of the projected annual mean is 893 UK births with Down syndrome in the year ending June 2027 and 961 in the year ending June 2036. Lower fertility gives a different path. The projection chapter shows the assumptions and the uncertainty within each scenario.
+
+The source chapter explains where births were counted and where they had to be estimated. The historical chapter explains the period comparisons. The model chapter describes what we can learn about trends and missed diagnoses. The final chapter gives the projection calculations, their limits and how to reproduce the results. Analysis dated 8 December 2026.
