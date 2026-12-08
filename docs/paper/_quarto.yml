@@ -1,4 +1,5 @@
 project:
+  post-render: uv run --project ../.. python ../../scripts/record_reviewer_render.py
   type: default
   render:
     - index.qmd

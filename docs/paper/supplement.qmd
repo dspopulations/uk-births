@@ -218,6 +218,14 @@ The financial-year comparison checks the extraction of Morris and Alberman's own
 
 EUROCAT's historical description of the England and Wales register reproduces the same financial-year counts. Its August 2026 public prevalence release pools registers and combines live births with stillbirths in the published outcome. This prevents a current like-for-like national live-birth check for England or Wales. The pooled European rate answers a different question. [EUROCAT historical register description](https://eu-rd-platform.jrc.ec.europa.eu/sites/default/files/EUROCAT-NDSCR-Reg-Des-NDSCR.pdf) and [public prevalence release](https://eu-rd-platform.jrc.ec.europa.eu/eurocat/eurocat-data/prevalence_en).
 
+## Scottish validation and annual counts
+
+The Scottish singleton validation study identified 70 cases in both routine and enhanced records, 23 in enhanced records alone and four in routine records alone. It covered April 2019 to December 2020. The routine records overlap the full calendar-year counts. We retained the three validation cells and all recording priors in the sensitivity fit. We dropped the two annual counts because the published tables do not identify which individual births appear in both sources. The remaining seven Scottish years inform the Scottish trend. The validation study still estimates recording in its own sample. [Sebire et al. (2026), supplementary table S11](https://doi.org/10.1016/j.lanepe.2026.101639).
+
+{{< include _overlap-results.qmd >}}
+
+{{< include _analysis-run.qmd >}}
+
 # References
 
 ::: {#refs}

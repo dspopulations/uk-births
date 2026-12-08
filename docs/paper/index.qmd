@@ -80,6 +80,12 @@ England reported outcomes for 1,091 prenatal diagnoses made in 2014. Its later s
 
 Scotland linked singleton pregnancies booked from April 2019 to March 2023. In 2022/23 it recorded 33 live births, 72 terminations and 13 losses among 118 pregnancies with confirmed Down syndrome. Confirmation could follow birth or loss. In Wales, a separate study followed women with a higher-chance screening result during the 2018 to 2020 rollout of non-invasive prenatal testing. Northern Ireland's available data lack a comparable annual series linking prenatal diagnosis and outcome for residents. These sources cannot establish how many UK live births would have occurred under the previous screening offers. The supplement gives the comparisons each source supports. [Scottish booking cohorts, table 7](https://publichealthscotland.scot/media/38720/t7_babieswith_ds_es_ps.xlsx) and [Welsh rollout study](https://doi.org/10.1002/pd.6131).
 
+## Scottish register overlap and projections
+
+We also fitted annual ratios of estimated births to births expected from maternal age in England, Wales and Scotland. The reference model used annual counts and a Scottish study that checked individual diagnoses. Some births contributed to both sources. We repeated the fit without the 2019 and 2020 Scottish annual counts. We used both fits with births by maternal age projected by the Office for National Statistics (ONS). We applied the combined ratio of the three nations to Northern Ireland. [Scottish validation study, supplementary table S11 (2026)](https://doi.org/10.1016/j.lanepe.2026.101639) and [ONS projections, 21 May 2026](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/adhocs/34362024basednationalpopulationprojectionslongformatdataset).
+
+{{< include _overlap-results.qmd >}}
+
 # Discussion
 
 ## What changed
@@ -127,6 +133,8 @@ The data guide and exhibit reproduction instructions accompany the paper in the 
 The reviewer archive contains the permitted source files, derived tables, code, model outputs and instructions for obtaining the remaining source files. The study used published aggregate data. Each source retains its own terms of use.
 
 Codex (GPT-6) assisted with analysis code, checks and drafting. Earlier project materials also disclose work by Claude Code (Opus 5.5).
+
+{{< include _analysis-run.qmd >}}
 
 # References
 

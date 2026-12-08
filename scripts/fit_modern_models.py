@@ -23,7 +23,7 @@ from fit_ratio_trends import save_table
 
 from dspopulations_uk_births import PACKAGE_LIST
 from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
-from dspopulations_uk_births.models import modern
+from dspopulations_uk_births.models import modern, modern_runs
 from dspopulations_uk_births.paths import REPO_ROOT, resolve_output_root
 
 
@@ -57,6 +57,8 @@ def fit(rows, directory, model_id, capture_sd, inputs):
     checks = sampling_quality(trace, var_names=variables)
     manifest = {
         "model": model_id,
+        "scenario": directory.name,
+        "run": directory.parent.name,
         "capture_logit_sd": capture_sd,
         "chains": 4,
         "tune": 1200,
@@ -78,14 +80,7 @@ def fit(rows, directory, model_id, capture_sd, inputs):
         directory / "manifest.json",
         json.dumps(manifest, indent=2, allow_nan=False) + "\n",
     )
-    if (
-        checks.unassessable
-        or checks.max_rhat > 1.01
-        or checks.min_ess < 400
-        or checks.n_divergences
-        or checks.min_bfmi is None
-        or checks.min_bfmi < 0.3
-    ):
+    if not modern_runs.diagnostics_pass(manifest["diagnostics"]):
         raise RuntimeError(f"Failed sampler checks: {checks.summary_line()}")
     posterior = trace.children["posterior"].dataset
     summary = rows[["nation", "year", "recorded", "source"]].copy()
@@ -109,6 +104,14 @@ def fit(rows, directory, model_id, capture_sd, inputs):
         directory / "posterior.nc",
         lambda dst: posterior.to_netcdf(dst, engine="h5netcdf"),
     )
+    manifest["outputs"] = {
+        name: sha256_file(directory / name)
+        for name in ("observations.csv", "annual.csv", "posterior.nc")
+    }
+    write_text_atomically(
+        directory / "manifest.json",
+        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
+    )
     print(directory, checks.summary_line(), flush=True)
 
 
@@ -122,15 +125,13 @@ def main():
         inputs_dir / "manifest.json",
         Path(__file__),
         Path(modern.__file__),
+        Path(modern_runs.__file__),
         REPO_ROOT / "uv.lock",
     ]
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    for model_id, scenario, sd in [
-        ("UKB01", "fixed", 0.0),
-        ("UKB03", "reference", 0.65),
-        ("UKB03", "wide", 1.2),
-    ]:
-        fit(rows, root / model_id / stamp / scenario, model_id, sd, inputs)
+    for model_id, scenario, sd in modern_runs.SCENARIOS:
+        selected = modern.scenario_rows(rows, scenario)
+        fit(selected, root / model_id / stamp / scenario, model_id, sd, inputs)
 
 
 if __name__ == "__main__":

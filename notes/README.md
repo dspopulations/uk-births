@@ -37,3 +37,4 @@ For current practice, use the [study plan](../plans/readme.md), the [data guide]
 | [202612071350](202612071350-screening-diagnoses-and-outcomes.md)          | Screening offers, uptake, diagnoses and outcomes by nation, with the policy comparisons they support      | Source review             |
 | [202612071515](202612071515-period-contrasts.md)                          | Changes in UK live births and prevalence attributed to maternal age, total births and the remaining ratio | Analysis                  |
 | [202612081015](202612081015-modern-models-and-projections.md)             | Recent trends, uncertainty about recording and UK projections under three fertility assumptions           | Model fit and projections |
+| [202612081048](202612081048-scottish-overlap.md)                          | Scottish trend and UK projection when the validation-period annual counts are omitted                     | Sensitivity analysis      |

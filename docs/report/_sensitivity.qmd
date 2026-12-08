@@ -1,0 +1,7 @@
+| Assumption                                  | Projected UK births   | 95% interval for the mean   |
+|:--------------------------------------------|:----------------------|:----------------------------|
+| Fixed recording                             | 958                   | 904 to 1,012                |
+| Reference recording                         | 961                   | 873 to 1,158                |
+| Wider recording prior                       | 940                   | 853 to 1,197                |
+| Reference, Scottish overlap omitted         | 962                   | 875 to 1,148                |
+| Reference, trends continued for three years | 926                   | 794 to 1,211                |

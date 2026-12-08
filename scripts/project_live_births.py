@@ -18,6 +18,7 @@ from fit_ratio_trends import save_table
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.file_io import write_text_atomically
 from dspopulations_uk_births.models.modern import NATIONS
+from dspopulations_uk_births.models.modern_runs import diagnostics_pass
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 
 
@@ -118,6 +119,8 @@ def main():
     manifest = json.loads((directory / "manifest.json").read_text())
     if manifest["model"] not in {"UKB01", "UKB03"}:
         raise ValueError("Expected a modern trend model run")
+    if not diagnostics_pass(manifest["diagnostics"]):
+        raise ValueError("Fit did not pass sampler checks")
     proj_file = DATA_DIR / "extracted/ons-projected-births.csv"
     ages_file = DATA_DIR / "births-by-mother-age.csv"
     ages = pd.read_csv(ages_file)
@@ -157,6 +160,10 @@ def main():
         json.dumps(
             {
                 "model": manifest["model"],
+                "scenario": directory.name,
+                "run": directory.parent.name,
+                "births_sha256": sha256_file(out / "births.csv"),
+                "fit_manifest_sha256": sha256_file(directory / "manifest.json"),
                 "model_run": str(directory),
                 "count_seed": 20261208,
                 "sha256": {str(f): sha256_file(f) for f in files},

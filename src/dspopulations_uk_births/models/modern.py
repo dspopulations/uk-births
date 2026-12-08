@@ -8,6 +8,8 @@ import pandas as pd
 import pymc as pm
 import pytensor.tensor as pt
 
+from .modern_runs import OMIT_OVERLAP
+
 NATIONS = ["England", "Wales", "Scotland"]
 MATCHED = (70, 23, 4)  # Sebire table S11: both, enhanced only, routine only.
 
@@ -34,7 +36,27 @@ def observations(populations: pd.DataFrame, paths: pd.DataFrame) -> pd.DataFrame
     rows["known_fraction"] = rows.recorded / (
         rows.recorded + rows.imputed_outcomes_live
     )
+    rows["recording_midyear"] = rows.groupby("definition").year.transform("mean")
     return rows
+
+
+def overlap_rows(rows: pd.DataFrame) -> pd.Series:
+    return (
+        rows.nation.eq("Scotland")
+        & rows.source.eq("sliccd")
+        & rows.year.isin([2019, 2020])
+    )
+
+
+def scenario_rows(rows: pd.DataFrame, scenario: str) -> pd.DataFrame:
+    if scenario != OMIT_OVERLAP:
+        return rows
+    overlap = overlap_rows(rows)
+    if sorted(rows.loc[overlap, "year"]) != [2019, 2020]:
+        raise ValueError(
+            "Expected both Scottish annual counts in the validation period"
+        )
+    return rows.loc[~overlap].copy()
 
 
 def build_model(
@@ -76,7 +98,9 @@ def build_model(
             shift = pm.Normal("capture_shift", 0, capture_sd, dims="method")
             drift = pm.Normal("capture_drift", 0, 0.10, dims="method")
             centred = (
-                year - rows.groupby("definition").year.transform("mean").to_numpy()
+                year - rows.recording_midyear.to_numpy()
+                if "recording_midyear" in rows
+                else year - rows.groupby("definition").year.transform("mean").to_numpy()
             )
             log_odds = np.log(capture / (1 - capture))
             free_capture = pm.math.sigmoid(
@@ -88,7 +112,7 @@ def build_model(
                 "validation_cells", n=sum(validation), p=mix, observed=validation
             )
             # Transfer validation only to the Scottish linked series in 2019 and 2020.
-            calibrated = rows.source.eq("sliccd").to_numpy() & (year >= 2019)
+            calibrated = overlap_rows(rows).to_numpy()
             capture = pm.math.where(
                 calibrated, mix[0] / (mix[0] + mix[1]), free_capture
             )

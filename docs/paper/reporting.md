@@ -23,6 +23,10 @@ The [GATHER checklist](https://www.who.int/publications/m/item/gather-checklist)
 3. Rebuild the exhibits and compare the tabulated values with the distributed versions. Follow the source records for any restricted original. Inspect the PDF tables and figures after rendering.
 4. Ask a register specialist to check the case definitions, timing and transfer assumptions. Seek input from people with Down syndrome and families on the interpretation and language. Record reviews once they have occurred.
 
-## Checks completed on 8 December 2026
+## Checks on the first three fits, 8 December 2026
 
 A rebuild in a fresh Python environment from the unpacked reviewer archive reproduced the four historical data tables, the ONS age extract and the eleven generated manuscript table files byte for byte. All 23 historical analysis CSVs also matched the distributed run. A separate calculation from national inputs gave 944.780 and 869.730 births per year for the two recent periods. The projected all-birth totals agreed with the ONS UK summary in each of the ten principal projection years. All three model fits produced the same posterior draws in the fresh environment. All projection CSVs and both generated technical report tables matched. The manuscript and supplement also rendered from the archive. Codex ran these checks. External scientific and community review remains open.
+
+## Scottish overlap check, 8 December 2026
+
+Codex refitted the three models and recording scenarios described above and added a fourth fit with the two overlapping Scottish counts omitted. All four passed the sampler checks. The simulated-data tests recovered a decline before 2019 and a rise afterwards. The [dated analysis note](../../notes/202612081048-scottish-overlap.md) gives the comparison. The projection tables in the report now read the intervals from the unrounded outputs for each scenario.

@@ -63,7 +63,7 @@ def main():
     frame = extract(RAW_DIR / "ons-npp/2024basednpplongformat.csv")
     write_atomically(
         DATA_DIR / "extracted/ons-projected-births.csv",
-        lambda dest: frame.to_csv(dest, index=False),
+        lambda dest: frame.to_csv(dest, index=False, lineterminator="\n"),
     )
 
 

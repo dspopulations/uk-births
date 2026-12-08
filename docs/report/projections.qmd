@@ -20,10 +20,12 @@ The interval for the mean reflects uncertainty in the fitted ratios under the re
 
 The ONS principal projection has fewer UK births in 2036 than in 2027. The maternal-age distribution nevertheless gives more expected births with Down syndrome, about 1,995 compared with 1,853. The age calculation explains why the projected number can rise with fewer births overall. The historical comparison and the projection cover different periods and use different assumptions about the ratio.
 
-Under principal fertility in 2036, the model with fixed recording gives a median of 958 births and an interval for the mean of 905 to 1,012. Allowing wider uncertainty in recording gives 940, with an interval of 853 to 1,197. The reference result is 961, with an interval of 873 to 1,158. Carrying each nation's fitted slope forward for three years after its last observation and then holding the ratio fixed gives 926 (794 to 1,211) under reference recording. This tests a short continuation of recent trends. The data do not measure how long those trends will last.
+The table compares projections for the year ending June 2036 under principal fertility. The first four rows hold the last fitted ratio fixed. The last row continues each nation's fitted trend for three years after its last observation, then holds the ratio fixed.
+
+{{< include _sensitivity.qmd >}}
 
 As a check on ages at the ends of the ONS range, we treated ages 15 and 46 as open bands and used the 2022–2025 Scottish single-age birth distribution as weights. The UK age-based expectation under principal fertility in 2036 rose from 1,995 to 2,003. The main calculation uses the ONS ages as labelled.
 
 ## Reproduction
 
-The reviewer archive contains the age extract, inputs for the historical comparison, all three selected run directories, the annual national and UK projections and their manifests. Start with the instructions in `docs/paper/README.md`. To refit, run `uv run python scripts/fit_modern_models.py`. Pass each resulting scenario directory to `uv run python scripts/project_live_births.py`, then pass the common run identifier to `uv run python scripts/build_technical_results.py`. Render the book with `quarto render docs/report`. Every number in the projection table comes from the reference model's unrounded output.
+The reviewer archive contains the age extract, inputs for the historical comparison, the four selected run directories, the annual national and UK projections and their manifests. Start with the instructions in `docs/paper/README.md`. To refit, run `uv run python scripts/fit_modern_models.py`. Pass each resulting scenario directory to `uv run python scripts/project_live_births.py`, then pass the common run identifier to `uv run python scripts/build_technical_results.py`. Render the book with `quarto render docs/report`. Both tables use unrounded projection outputs.
