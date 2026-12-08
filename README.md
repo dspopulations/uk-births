@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # Live births with Down syndrome in the UK
 
@@ -9,7 +9,7 @@ The [maternal-age table](data/births-by-mother-age.csv) gives annual live births
 
 The [annual expected births](data/expected-live-births.csv) give the number of live births with Down syndrome expected from maternal ages in the absence of prenatal screening and selective termination. Estimates start in 1989, with separate figures for England and Wales from 1993. [Calculation and assumptions](docs/data-preparation.md#expected-live-births-with-down-syndrome).
 
-The [recorded-to-expected ratios](data/recorded-to-expected.csv) compare national register counts with expected births for the same period. The [comparison by nation](notes/202612061552-recorded-and-expected-live-births.md) shows the annual series, Welsh whole-period counts and the limits of the Scottish comparison.
+The [recorded-to-expected ratios](data/recorded-to-expected.csv) compare national register counts with expected births for the same period. The [comparison by nation](notes/202612061552-recorded-and-expected-live-births.md) describes the annual series, Welsh whole-period counts and the limits of the Scottish comparison. The [rebuild of 6 December 2026](notes/202612061725-corrected-denominators-and-trends.md) supersedes its figures.
 
 The [register table](data/register-observations.csv) includes [NCARDRS counts](data/sources/ncardrs.md) for deliveries in England from 2015 to 2023, with original and restated figures. It also includes live births for England and Wales combined by calendar year of diagnosis from 1989 to 2013. A separate release gives financial years of diagnosis from 1989/90 to 2007/08. The [source record](data/sources/ndscr.md) explains the difference between the recorded counts and the authors' estimates.
 
@@ -21,9 +21,9 @@ The registers that count births with Down syndrome have changed several times:
 - Scotland's [linked records](data/sources/sliccd.md) cover 2000 to 2021. The [CARDRISS register](data/sources/cardriss.md) covers 2021 to 2024. Each release keeps its own live birth counts.
 - Northern Ireland's [PHA core tables](data/sources/pha-ni.md) report births with Down syndrome. The tables do not give a separate live birth count. [Northern Ireland studies](data/sources/ni-studies.md) give live birth counts for several periods between 1961 and 2001.
 
-The study puts these sources into one series, keeps every published version of each figure, and checks the sources against each other and against EUROCAT. It then models the trends with PyMC. It separates three drivers: the number of births, mothers' ages, and the reduction in live births that follows prenatal screening and termination.
+The study puts these sources into one series, keeps every published version of each figure, and checks the sources against each other and against EUROCAT. It then models the trends with PyMC. It separates three drivers: the number of births, mothers' ages, and the remaining change in estimated births relative to age-expected births. The remaining change can reflect prenatal screening and termination, other pregnancy outcomes and changes in recording. The data alone cannot attribute it to screening policy.
 
-The [corrected trend estimates](notes/202612061725-corrected-denominators-and-trends.md) compare England, Wales and Scotland and allow for changes in register or case definition. Excluding years in which the published birth totals differ leaves England alone. A separate comparison retains Scotland using the year of registration.
+The [corrected trend estimates](notes/202612061725-corrected-denominators-and-trends.md) compare England, Wales and Scotland and allow for changes in register or case definition. Excluding years in which the published birth totals differ leaves England alone. A separate comparison retains Scotland using the year of registration. The [period weights of 7 December 2026](notes/202612071138-recording-changes-within-register-periods.md) correct how those estimates allow for changes in recording within a register period.
 
 ## Documentation
 

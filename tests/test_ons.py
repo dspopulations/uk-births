@@ -8,9 +8,15 @@ import hashlib
 import pandas as pd
 import pytest
 
-from dspopulations_uk_births.paths import DATA_DIR
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 from dspopulations_uk_births.schema import BIRTHS_FILE, read_table
-from dspopulations_uk_births.sources.ons import COMBINED, births_by_mother_age
+from dspopulations_uk_births.sources import ons
+from dspopulations_uk_births.sources.ons import (
+    COMBINED,
+    _check_bands,
+    _check_total,
+    births_by_mother_age,
+)
 
 
 @pytest.fixture(scope="module")
@@ -88,3 +94,37 @@ def test_country_residence_and_missing_ages(counts):
         ].mother_age_high.item()
         == ""
     )
+
+
+def test_total_check_allows_unstated_ages_only_from_2018():
+    _check_total(100, 100, 2017, "test")
+    _check_total(99, 100, 2018, "test")
+    with pytest.raises(ValueError, match="published total"):
+        _check_total(99, 100, 2017, "test")
+    with pytest.raises(ValueError, match="published total"):
+        _check_total(101, 100, 2018, "test")
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        ["Under 20", "20 to 24", "30 to 34", "35 and over"],
+        ["Under 20", "20 to 29", "25 to 34", "35 and over"],
+        ["20 to 24", "25 and over"],
+        ["Under 20", "20 to 24"],
+    ],
+)
+def test_band_check_rejects_gaps_overlaps_and_closed_ends(labels):
+    with pytest.raises(ValueError, match="gap or overlap"):
+        _check_bands(labels, "test")
+
+
+def test_band_check_accepts_a_partition_in_any_order():
+    _check_bands(["20 to 24", "Under 20", "45 and over", "25 to 44"], "test")
+
+
+def test_original_district_error_is_the_only_known_exception(monkeypatch):
+    path = RAW_DIR / "ons" / "ons-districts-1993-2021.xlsx"
+    monkeypatch.setattr(ons, "KNOWN_TOTAL_ERRORS", set())
+    with pytest.raises(ValueError, match="663,366"):
+        list(ons._districts(path, range(2013, 2014), False))

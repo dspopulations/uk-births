@@ -41,6 +41,14 @@ REGISTRATIONS = (
     (2025, "2026-06-01", "-v1"),
     (2025, "2026-09-08", "-v2"),
 )
+# From 2018 the tables count a few births with the mother's age not stated, so
+# the ages can sum to less than the all-age total. Earlier tables reconcile.
+FIRST_YEAR_WITH_UNSTATED_AGES = 2018
+# Published totals that the ages cannot match. The source record explains each.
+KNOWN_TOTAL_ERRORS = {
+    # Darlington's 2013 ages are shifted one column. The revised release corrects it.
+    ("ons-districts-1993-2021", 2013, "England"),
+}
 
 
 def _count(value: object) -> int:
@@ -58,6 +66,26 @@ def _age_label(value: object) -> str:
     if footnoted:
         return footnoted[1]
     return label.replace("<20", "Under 20").replace("40+", "40 and over")
+
+
+def _check_total(ages: int, total: int, year: int, where: str) -> None:
+    """Stop if the age counts exceed the published total or, before 2018, fall short."""
+    if ages > total or (year < FIRST_YEAR_WITH_UNSTATED_AGES and ages != total):
+        raise ValueError(
+            f"Age counts sum to {ages:,} but the published total is {total:,} in {where}"
+        )
+
+
+def _check_bands(labels: list[str], where: str) -> None:
+    """Stop unless the age bands run without gaps or overlaps from an open low band."""
+    bounds = [_bounds(label) for label in labels]
+    bounds.sort(key=lambda b: -1 if b[0] == "" else int(b[0]))
+    joined = all(
+        high != "" and low != "" and int(low) == int(high) + 1
+        for (_, high), (low, _) in zip(bounds, bounds[1:], strict=False)
+    )
+    if not bounds or bounds[0][0] != "" or bounds[-1][1] != "" or not joined:
+        raise ValueError(f"Maternal-age bands have a gap or overlap in {where}")
 
 
 def _bounds(label: str) -> tuple[str, str]:
@@ -108,10 +136,19 @@ def _parents(path: Path, year: int, sheet: str) -> Iterator[Observation]:
     ):
         raise ValueError(f"Expected live births in column E of {path.name}")
     seen = []
+    totals = [
+        _count(row[col])
+        for row in table
+        if re.match(r"All ages\b", str(row[0]).strip())
+    ]
+    if len(totals) != 1:
+        raise ValueError(f"Expected one all-age row in {path.name}")
+    counted = 0
     for line, row in enumerate(table, 1):
         age = _age_label(row[0])
         if age in ages:
             seen.append(age)
+            counted += _count(row[col])
             yield (
                 COMBINED,
                 year,
@@ -121,6 +158,7 @@ def _parents(path: Path, year: int, sheet: str) -> Iterator[Observation]:
             )
     if seen != ages:
         raise ValueError(f"Incomplete or repeated maternal ages in {path.name}")
+    _check_total(counted, totals[0], year, path.name)
 
 
 def _districts(path: Path, years: range, shared_sheet: bool) -> Iterator[Observation]:
@@ -132,6 +170,10 @@ def _districts(path: Path, years: range, shared_sheet: bool) -> Iterator[Observa
             ages = [_age_label(v) for v in table[header][3:25]]
             if ages != ["Under 20", *map(str, range(20, 40)), "40 and over"]:
                 raise ValueError(f"Unexpected age headings in {path.name}, {sheet}")
+            # The shared sheet has no all-age column.
+            has_total = not shared_sheet
+            if has_total and str(table[header][2]).strip() != "Total Live Births":
+                raise ValueError(f"Unexpected total column in {path.name}, {sheet}")
             for prefix, nation in (("E", "England"), ("W", "Wales")):
                 areas = {}
                 for row in table[header + 1 :]:
@@ -148,6 +190,13 @@ def _districts(path: Path, years: range, shared_sheet: bool) -> Iterator[Observa
                 if len(areas) != expected:
                     raise ValueError(
                         f"Incomplete local authority coverage for {nation}, {year}"
+                    )
+                if has_total and (path.stem, year, nation) not in KNOWN_TOTAL_ERRORS:
+                    _check_total(
+                        sum(_count(v) for row in areas.values() for v in row[3:25]),
+                        sum(_count(row[2]) for row in areas.values()),
+                        year,
+                        f"{path.name}, {nation} {year}",
                     )
                 for col, age in enumerate(ages, 3):
                     count = sum(_count(row[col]) for row in areas.values())
@@ -182,16 +231,31 @@ def _registrations(path: Path, year: int) -> Iterator[Observation]:
         )
     if not str(by_country[5][4]).lower().endswith("live births"):
         raise ValueError(f"Unexpected live birth column in {path.name}, table 2")
+    bands: dict[str, list[tuple[int, str, int]]] = {code: [] for code in COUNTRIES}
+    country_totals: dict[str, int] = {}
     for line, row in enumerate(by_country[6:], 7):
         code = str(row[0])
-        if code in COUNTRIES and row[3] != "All ages":
-            yield (
-                COUNTRIES[code],
-                year,
-                _age_label(row[3]),
-                _count(row[4]),
-                f"Table_2!E{line}",
-            )
+        if code not in COUNTRIES:
+            continue
+        if row[3] == "All ages":
+            country_totals[code] = _count(row[4])
+        else:
+            bands[code].append((line, _age_label(row[3]), _count(row[4])))
+    for code, nation in COUNTRIES.items():
+        where = f"{path.name}, table 2, {nation}"
+        _check_bands([age for _, age, _ in bands[code]], where)
+        _check_total(
+            sum(value for *_, value in bands[code]),
+            country_totals[code],
+            year,
+            where,
+        )
+    # Keep the workbook's row order, which alternates between the countries.
+    rows = sorted(
+        (line, code, age, value) for code in bands for line, age, value in bands[code]
+    )
+    for line, code, age, value in rows:
+        yield COUNTRIES[code], year, age, value, f"Table_2!E{line}"
 
 
 def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
