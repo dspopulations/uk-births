@@ -57,6 +57,9 @@ def test_transfer_weights_joint_draws_and_different_last_years(monkeypatch):
             "observation": [f"{n}-{y}" for n, y in zip(NATIONS, years, strict=True)],
         },
     )
+    # The third draw has more births. The posterior median stays at the first
+    # draw while the arithmetic mean increases.
+    p = xr.concat([p, p, p.assign(ratio=p.ratio * 1.4)], dim="draw")
     result = project(demo, p, obs).set_index("nation")
     assert result.loc["Northern Ireland", "mean_median"] == pytest.approx(40 * 38 / 60)
     assert result.loc["United Kingdom", "mean_median"] == pytest.approx(
@@ -65,7 +68,7 @@ def test_transfer_weights_joint_draws_and_different_last_years(monkeypatch):
     assert result.loc["United Kingdom", "prevalence_median"] == pytest.approx(
         (38 + 40 * 38 / 60) / 400 * 10000
     )
-    p["slope"] = (dims, np.full((1, 1, 3), np.log(1.01)))
+    p["slope"] = (dims, np.full((1, 3, 3), np.log(1.01)))
     prolonged = project(demo, p, obs, trend_years=3).set_index("nation")
     assert prolonged.loc["United Kingdom", "mean_median"] == pytest.approx(
         result.loc["United Kingdom", "mean_median"] * 1.01**3

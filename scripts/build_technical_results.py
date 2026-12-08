@@ -136,7 +136,7 @@ def main():
             )
     sensitivity = pd.DataFrame(
         projection_rows,
-        columns=["Assumption", "Projected UK births", "95% interval for the mean"],
+        columns=["Assumption", "Median annual mean", "95% interval for the mean"],
     )
     write_text_atomically(
         report / "_sensitivity.qmd",
@@ -155,7 +155,7 @@ def main():
             f"{ratio[1]:.2f} ({ratio[0]:.2f} to {ratio[2]:.2f})."
         )
     comparison = " ".join(comparisons) + (
-        " Under principal fertility we held each nation's last fitted ratio fixed. The projected UK mean was "
+        " Under principal fertility we held each nation's last fitted ratio fixed. The posterior median of the projected annual mean was "
         f"{summary_means['reference']} UK births in the year ending June 2036 with all counts "
         f"and {summary_means[OMIT_OVERLAP]} with the two counts omitted. Brackets give central 95% "
         "intervals for the model quantities. Both Scottish trend intervals allow for a fall or a rise.\n"
@@ -209,7 +209,7 @@ def main():
             "Fertility",
             "All births",
             "Age-expected",
-            "Estimated births",
+            "Median annual mean",
             "95% interval for mean",
             "95% interval for count",
         ],

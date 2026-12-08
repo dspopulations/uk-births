@@ -17,11 +17,18 @@ SCENARIOS = (
 def diagnostics_pass(checks: dict) -> bool:
     for name in ("max_rhat", "min_ess", "min_bfmi"):
         value = checks.get(name)
-        if not isinstance(value, (float, int)) or not math.isfinite(value):
+        if (
+            not isinstance(value, (float, int))
+            or isinstance(value, bool)
+            or value <= 0
+            or (isinstance(value, float) and not math.isfinite(value))
+        ):
             return False
+    divergences = checks.get("n_divergences")
     return (
         checks.get("unassessable") in ([], ())
-        and checks.get("n_divergences") == 0
+        and type(divergences) is int
+        and divergences == 0
         and checks["max_rhat"] <= 1.01
         and checks["min_ess"] >= 400
         and checks["min_bfmi"] >= 0.3

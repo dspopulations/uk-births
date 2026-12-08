@@ -1,4 +1,5 @@
 project:
+  pre-render: uv run --project ../.. python ../../scripts/record_reviewer_render.py --before-render
   post-render: uv run --project ../.. python ../../scripts/record_reviewer_render.py
   type: default
   render:

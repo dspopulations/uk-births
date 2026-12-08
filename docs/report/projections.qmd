@@ -10,7 +10,7 @@ ONS release 3436 gives projected births by mother's age from 15 to 46 in each UK
 
 For each model draw, we held the ratio of estimated to age-expected births at its last fitted value for England and Scotland (2023) and Wales (2020). For Northern Ireland we used the three covered nations' projected total divided by their age-expected total in that year. This assumes comparable ratios after allowing for maternal age. We added the four national means within each draw before taking the UK median and interval. The median UK total can therefore differ from the sum of the four national medians.
 
-The interval for the mean reflects uncertainty in the fitted ratios under the reference recording model. To illustrate variation in annual counts, we also drew a Poisson count in each nation around its projected mean and summed across nations. This calculation assumes future count variation conditional on fixed ratios. It excludes unforeseen changes in screening, pregnancy outcomes and the age-specific risk curve. Each fertility variant is a separate scenario. We assign no probabilities to them.
+The tables give the median of the projected annual mean across posterior draws. The interval for the mean reflects uncertainty in the fitted ratios under the reference recording model. To illustrate variation in annual counts, we also drew a Poisson count in each nation around its projected mean and summed across nations. This calculation assumes future count variation conditional on fixed ratios. It excludes unforeseen changes in screening, pregnancy outcomes and the age-specific risk curve. Each fertility variant is a separate scenario. We assign no probabilities to them.
 
 ## Results
 
