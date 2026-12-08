@@ -1,0 +1,31 @@
+# Trends and register completeness
+
+::: {.callout-note title="AI-assisted"}
+AI-assisted draft by Codex (GPT-6).
+:::
+
+## What the models estimate
+
+UKB02 and UKB05 describe changes in **recorded** births relative to age-expected births within register periods. UKB02 allows nations to share information about their slopes. UKB05 fits separate slopes. Their scope changes when we require register birth totals to match national totals. [Model inventory](../../docs/models/README.md).
+
+UKB01 and UKB03 instead fit a ratio of estimated actual to age-expected births in the recent period. We used 24 annual observations: nine each for England and Scotland and six for Wales. The selection contains one count per nation and year, including the newer Scottish register only in the 2021 overlap. Treating both Scottish counts as independent would give some of the same births extra weight. Northern Ireland contributes no annual count to the fit.
+
+For each nation the log ratio follows two straight segments joined in 2019, the midpoint of the study window. This choice permits a change of slope without estimating a different rate every year. It has no policy interpretation. The level in 2019 has a normal prior with mean log(0.5) and standard deviation 0.40. The slope and the change in slope have independent normal priors centred on zero, with standard deviations 0.045 and 0.025 per year respectively. Nations have independent trend parameters. The observed counts follow a negative binomial distribution: their variance equals their mean plus the square of the mean multiplied by an extra coefficient of variation squared. This shared coefficient has a half-normal prior with scale 0.08.
+
+To obtain the mean recorded count we multiply the fitted ratio by age-expected births in the register population and the share of eligible cases captured. We divide by the share of recorded diagnoses confirmed, to allow for incorrect diagnoses. For English unknown outcomes we condition on the allocation in the paper. The offset equals recorded births divided by recorded births plus the estimated additional live births among the unknown outcomes. The period comparison separately tests uncertainty in that allocation.
+
+## How completeness enters the fit
+
+UKB01 fixes each register's recording and confirmation fractions at the reference values used in the historical analysis. UKB03 permits both the recording level and its trend to depart from the reference for each register definition. On the log-odds scale, the level shift has a normal prior with standard deviation 0.65, or 1.20 in the wider scenario. The drift has standard deviation 0.10 per year. Both have mean zero. Centring the year within each definition separates its midpoint from its slope. For orientation, at reference capture of 90%, a shift of one reference standard deviation moves capture to about 82% or 95%.
+
+For the Scottish linked register in 2019 and 2020, UKB03 uses published validation data instead of this free adjustment. Of the cases found by either source, 70 were in both sources, 23 were in enhanced records alone and four were in routine records alone. We fit one multinomial distribution for these three mutually exclusive cells, with a uniform Dirichlet prior. The fraction found in routine data among enhanced cases estimates capture. The fraction confirmed among routine cases estimates the share correctly classified. Both fractions use the same 70 matched cases. We transfer the singleton study's calibration to the two full calendar years. Its coverage overlaps those cohorts, so the calibration is an approximation to a full analysis of the linked individual records. [Sebire et al. (2026), supplementary table S11](https://doi.org/10.1016/j.lanepe.2026.101639).
+
+## Results and checks
+
+{{< include _trends.qmd >}}
+
+The table gives the annual percentage change in the estimated actual-to-expected ratio in the segment after 2019. The central 95% intervals describe the uncertainty under each model. Only the 2020 Welsh observation follows 2019. Every interval includes both a rise and a fall. For England in 2023 the reference recording model gives a median capture of 90%, with a 95% interval of 74% to 97%. A low count can reflect a low ratio or incomplete recording. Without an external validation study, these counts give limited information about which explanation applies.
+
+We simulated counts before fitting to check the priors. For England in 2015 the reference model's central 95% prior range was 270 to 1,639 recorded births, which included the observed 720. All 24 observed counts fell within their prior and posterior predictive 95% intervals in each fit. The predictive check assesses fit to the data used to estimate the parameters. It gives no direct test of future accuracy.
+
+Four chains each supplied 1,500 draws after 1,200 tuning iterations. Across the three reported fits the largest convergence statistic (R-hat) was 1.002 when rounded up, the smallest effective sample size exceeded 2,100 and no divergences occurred. An earlier wider-prior run had 13 divergences. We repeated all fits with a higher sampler target and used the checked runs. Simulated-data tests checked the trend, the product of capture and the ratio, and the externally measured Scottish capture. Each run includes its input counts, posterior draws, predictive summaries, software versions and checksums.

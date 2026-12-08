@@ -5,10 +5,12 @@
 
 ## Registered models
 
-| Model                                                      | Data                                                                | Quantity estimated                                                                               | First fit                                                            |
-| ---------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [UKB02](../../src/dspopulations_uk_births/models/ukb02.py) | Annual recorded and expected counts for England, Wales and Scotland | Shared annual trend and differences in the rates of change between nations                       | [6 December 2026](../../notes/202612061614-shared-ratio-trend.md)    |
-| [UKB05](../../src/dspopulations_uk_births/models/ukb05.py) | Annual recorded and expected counts for England, Wales and Scotland | Relative change per year within each nation, allowing a change in level at each change of method | [6 December 2026](../../notes/202612061600-national-ratio-trends.md) |
+| Model                                                       | Data                                                                | Quantity estimated                                                                               | First fit                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [UKB01](../../src/dspopulations_uk_births/models/modern.py) | Modern register counts and fixed recording                          | National trends in estimated actual births relative to age-expected births                       | [8 December 2026](../../notes/202612081015-modern-models-and-projections.md) |
+| [UKB03](../../src/dspopulations_uk_births/models/modern.py) | Modern register counts and Scottish validation cells                | National trends and register recording under explicit priors                                     | [8 December 2026](../../notes/202612081015-modern-models-and-projections.md) |
+| [UKB02](../../src/dspopulations_uk_births/models/ukb02.py)  | Annual recorded and expected counts for England, Wales and Scotland | Shared annual trend and differences in the rates of change between nations                       | [6 December 2026](../../notes/202612061614-shared-ratio-trend.md)            |
+| [UKB05](../../src/dspopulations_uk_births/models/ukb05.py)  | Annual recorded and expected counts for England, Wales and Scotland | Relative change per year within each nation, allowing a change in level at each change of method | [6 December 2026](../../notes/202612061600-national-ratio-trends.md)         |
 
 ### UKB02 assumptions
 
@@ -48,13 +50,15 @@ Before fitting, the log ratio at each midpoint has a normal distribution with me
 
 Run `uv run python scripts/fit_ratio_trends.py` after building the comparison data. Each fit has its own directory under `output/UKB05/<timestamp>/`, with the selected observations, posterior draws, annual fitted values, prior and posterior predictive summaries, and a manifest with the input and code hashes, package versions, sampler settings and diagnostics. The [recovery test](../../tests/test_ukb05.py) checks the slopes, register levels and extra variation with simulated counts. Run it with `uv run pytest -m slow tests/test_ukb05.py`.
 
+### UKB01 and UKB03 assumptions
+
+Both modern models use the 2015–2023 register counts and the same register-population expectations as the paper. UKB01 holds recording fixed. UKB03 fits register-specific changes in recording and uses the overlap of routine and enhanced records in the Scottish singleton validation study. Its wider-prior sensitivity tests how strongly the result depends on prior information. The [technical report](../report/models.qmd) gives the likelihood, priors, limits on identification and predictive checks. The [recovery tests](../../tests/test_modern_models.py) check the trend, the product of recording and the ratio, and externally calibrated recording. The three scenario directories include checked manifests, posterior draws and annual fits. [Reproduction instructions](../paper/README.md#reviewer-materials).
+
 ## Planned models
 
-| Model | Data                                | Structure                                                                                                   | Question                                                                    |
-| ----- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| UKB01 | Live births, one source per nation  | Negative binomial counts around expected births times a smooth ratio over years                             | How has the ratio of live births to expected births changed?                |
-| UKB03 | Several sources per nation and year | Each source a noisy reading of one latent count, with completeness factors and steps at changes of register | How much do the sources disagree, and does the trend survive their changes? |
-| UKB04 | Counts by outcome                   | All affected pregnancies, then the share born alive                                                         | How much of the trend comes from prenatal diagnosis and termination?        |
+| Model | Data              | Structure                                           | Question                                                             |
+| ----- | ----------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
+| UKB04 | Counts by outcome | All affected pregnancies, then the share born alive | How much of the trend comes from prenatal diagnosis and termination? |
 
 Expected births come from births by mother's age and the Morris maternal-age curve. See [expected.py](../../src/dspopulations_uk_births/expected.py).
 

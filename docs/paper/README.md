@@ -30,3 +30,13 @@ uv run python scripts/build_paper_figure_3.py
 ```
 
 The final script builds Figure 3 and Supplementary Table 10 directly from the [England and Wales table 13 extract](../../data/extracted/ndscr-2013.json), [English prenatal outcome counts](../../data/extracted/ncardrs-prenatal-outcomes.csv) and [Scottish booking cohorts, sheet 7.5](../../data/sources/phs-screening.md). To refresh the English counts, place the 2015 report and 2021 workbook beside the other workbooks in `data/raw/ncardrs/`, check the files against the [release checksums](../../data/sources/ncardrs.md#releases) and run `uv run python scripts/extract_prenatal_outcomes.py`.
+
+## Reviewer materials
+
+The dated reviewer archive contains the historical analyses, technical report, three checked model fits and the projections for the four UK nations. Unpack it before opening the HTML book. Run the historical commands above before refitting the modern models. For a full rebuild of the historical source tables, first download any raw files identified as local in their source records. The Welsh workbook is also needed for the historical exhibits. The checked projection extract is sufficient to repeat the projection analysis. The [ONS record](../../data/sources/ons-npp.md) explains how to download the larger original and verify that extract.
+
+Run `uv run python scripts/fit_modern_models.py` once. Its three printed paths contain the same timestamp. Pass each path separately to `uv run python scripts/project_live_births.py`. Run `uv run python scripts/build_technical_results.py <timestamp>` followed by `quarto render docs/report`. The unrounded tables sit in `output/projections/<timestamp>/`. Counts, prevalence, years ending in June and calendar years are labelled separately.
+
+The [reporting checklist](reporting.md) maps the paper and supplement to the GATHER guidelines. A human review of the source interpretation and the final submission declarations remains outstanding.
+
+To assemble a local reviewer ZIP after rendering, run `uv run python scripts/package_reviewer_archive.py <timestamp>`. The script reads the source snapshot from the current commit and adds the named outputs. The archive opens with `START-HERE.md` and includes checksums for its contents.

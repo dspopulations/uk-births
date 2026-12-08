@@ -1,0 +1,24 @@
+> [!NOTE]
+> AI-assisted draft by Codex (GPT-6).
+
+# Reporting and independent review
+
+The [GATHER checklist](https://www.who.int/publications/m/item/gather-checklist) covers estimates assembled from several sources across populations and time. Use this map with the study files in the reviewer archive.
+
+| Topic                                         | Where to check it                                                                                                                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Indicator, geography, population and years    | Paper objectives and methods. Supplementary Tables 1 to 3 distinguish delivery, diagnosis and booking cohorts.                                                                                                               |
+| Sources, eligibility, access and extraction   | `data/readme.md`, `docs/data-preparation.md` and the individual records in `data/sources/`. The records identify publishers, definitions, dates, licences and release files.                                                 |
+| Source quality and bias                       | Supplement sections on register coverage, recording assumptions, the change of Scottish register, historical comparisons and unknown outcomes.                                                                               |
+| Estimation, adjustments and alternatives      | Paper methods, supplement, and the technical report chapters on historical estimates and the modern models. The unrounded projection table identifies each separate scenario.                                                |
+| Uncertainty and model assessment              | Supplement section on checks on key comparisons. The technical report gives prior predictions, simulated-data recovery, sampler checks and limits of future projections. Run manifests record the samples and versions used. |
+| Access to code, inputs and estimates          | Reproduction instructions, dated archive, model inputs and unrounded outputs. Provide a reviewer-accessible copy or permanent identifier when sharing externally.                                                            |
+| Comparisons, interpretation and limitations   | Paper Discussion and supplement comparison table. Shared registers and incommensurate EUROCAT outcomes are identified.                                                                                                       |
+| Funding, affiliations and competing interests | For the authors to settle at submission.                                                                                                                                                                                     |
+
+## Checks for an independent reader
+
+1. Trace the UK estimates for 2015–2020 and 2021–2023 from `output/uk-reductions/register-completeness/uk-births.csv`. Select the reference scenario and the pooled rows. Divide each estimated UK total by the full period's birth denominator before multiplying by 10,000.
+2. For 2014, compare the two published overlap periods in `english-2014-adjustments.csv` in the same directory. Check that the 671 English cases were dated by diagnosis and that the Scottish count was dated by pregnancy end.
+3. Rebuild the exhibits and compare the tabulated values with the distributed versions. Follow the source records for any restricted original. Inspect the PDF tables and figures after rendering.
+4. Ask a register specialist to check the case definitions, timing and transfer assumptions. Seek input from people with Down syndrome and families on the interpretation and language. Record reviews once they have occurred.

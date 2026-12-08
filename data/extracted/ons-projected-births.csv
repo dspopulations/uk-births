@@ -1,0 +1,3841 @@
+variant,nation,year,age,births
+high fertility,England,2027,15,366
+high fertility,England,2027,16,707
+high fertility,England,2027,17,1786
+high fertility,England,2027,18,3434
+high fertility,England,2027,19,6148
+high fertility,England,2027,20,8540
+high fertility,England,2027,21,10400
+high fertility,England,2027,22,12210
+high fertility,England,2027,23,14618
+high fertility,England,2027,24,17139
+high fertility,England,2027,25,19945
+high fertility,England,2027,26,23516
+high fertility,England,2027,27,27469
+high fertility,England,2027,28,32652
+high fertility,England,2027,29,36268
+high fertility,England,2027,30,38724
+high fertility,England,2027,31,41811
+high fertility,England,2027,32,42014
+high fertility,England,2027,33,40620
+high fertility,England,2027,34,38563
+high fertility,England,2027,35,35722
+high fertility,England,2027,36,30468
+high fertility,England,2027,37,24990
+high fertility,England,2027,38,19975
+high fertility,England,2027,39,15976
+high fertility,England,2027,40,12050
+high fertility,England,2027,41,8229
+high fertility,England,2027,42,5509
+high fertility,England,2027,43,3282
+high fertility,England,2027,44,1901
+high fertility,England,2027,45,1102
+high fertility,England,2027,46,1967
+high fertility,England,2028,15,355
+high fertility,England,2028,16,699
+high fertility,England,2028,17,1770
+high fertility,England,2028,18,3373
+high fertility,England,2028,19,6137
+high fertility,England,2028,20,8759
+high fertility,England,2028,21,10445
+high fertility,England,2028,22,12286
+high fertility,England,2028,23,14877
+high fertility,England,2028,24,17252
+high fertility,England,2028,25,20031
+high fertility,England,2028,26,23310
+high fertility,England,2028,27,26534
+high fertility,England,2028,28,31579
+high fertility,England,2028,29,35705
+high fertility,England,2028,30,39481
+high fertility,England,2028,31,42758
+high fertility,England,2028,32,42125
+high fertility,England,2028,33,40988
+high fertility,England,2028,34,38909
+high fertility,England,2028,35,35966
+high fertility,England,2028,36,30987
+high fertility,England,2028,37,25627
+high fertility,England,2028,38,20378
+high fertility,England,2028,39,16412
+high fertility,England,2028,40,12725
+high fertility,England,2028,41,8633
+high fertility,England,2028,42,5828
+high fertility,England,2028,43,3462
+high fertility,England,2028,44,1984
+high fertility,England,2028,45,1143
+high fertility,England,2028,46,2030
+high fertility,England,2029,15,340
+high fertility,England,2029,16,678
+high fertility,England,2029,17,1749
+high fertility,England,2029,18,3342
+high fertility,England,2029,19,6027
+high fertility,England,2029,20,8873
+high fertility,England,2029,21,10705
+high fertility,England,2029,22,12334
+high fertility,England,2029,23,14963
+high fertility,England,2029,24,17551
+high fertility,England,2029,25,20363
+high fertility,England,2029,26,23405
+high fertility,England,2029,27,26300
+high fertility,England,2029,28,30511
+high fertility,England,2029,29,34537
+high fertility,England,2029,30,39357
+high fertility,England,2029,31,43583
+high fertility,England,2029,32,43068
+high fertility,England,2029,33,41091
+high fertility,England,2029,34,39255
+high fertility,England,2029,35,36373
+high fertility,England,2029,36,31194
+high fertility,England,2029,37,26058
+high fertility,England,2029,38,20892
+high fertility,England,2029,39,16739
+high fertility,England,2029,40,13264
+high fertility,England,2029,41,9115
+high fertility,England,2029,42,6113
+high fertility,England,2029,43,3661
+high fertility,England,2029,44,2093
+high fertility,England,2029,45,1193
+high fertility,England,2029,46,2106
+high fertility,England,2030,15,330
+high fertility,England,2030,16,650
+high fertility,England,2030,17,1699
+high fertility,England,2030,18,3305
+high fertility,England,2030,19,5977
+high fertility,England,2030,20,8882
+high fertility,England,2030,21,10881
+high fertility,England,2030,22,12680
+high fertility,England,2030,23,15073
+high fertility,England,2030,24,17714
+high fertility,England,2030,25,20897
+high fertility,England,2030,26,23756
+high fertility,England,2030,27,26368
+high fertility,England,2030,28,30201
+high fertility,England,2030,29,33333
+high fertility,England,2030,30,38556
+high fertility,England,2030,31,43443
+high fertility,England,2030,32,43887
+high fertility,England,2030,33,42000
+high fertility,England,2030,34,39348
+high fertility,England,2030,35,36736
+high fertility,England,2030,36,31502
+high fertility,England,2030,37,26194
+high fertility,England,2030,38,21212
+high fertility,England,2030,39,17136
+high fertility,England,2030,40,13745
+high fertility,England,2030,41,9510
+high fertility,England,2030,42,6460
+high fertility,England,2030,43,3844
+high fertility,England,2030,44,2215
+high fertility,England,2030,45,1259
+high fertility,England,2030,46,2199
+high fertility,England,2031,15,324
+high fertility,England,2031,16,631
+high fertility,England,2031,17,1632
+high fertility,England,2031,18,3213
+high fertility,England,2031,19,5915
+high fertility,England,2031,20,8994
+high fertility,England,2031,21,10926
+high fertility,England,2031,22,12927
+high fertility,England,2031,23,15539
+high fertility,England,2031,24,17902
+high fertility,England,2031,25,21161
+high fertility,England,2031,26,24331
+high fertility,England,2031,27,26712
+high fertility,England,2031,28,30225
+high fertility,England,2031,29,32940
+high fertility,England,2031,30,37721
+high fertility,England,2031,31,42549
+high fertility,England,2031,32,43729
+high fertility,England,2031,33,42774
+high fertility,England,2031,34,40194
+high fertility,England,2031,35,36804
+high fertility,England,2031,36,31760
+high fertility,England,2031,37,26407
+high fertility,England,2031,38,21286
+high fertility,England,2031,39,17368
+high fertility,England,2031,40,14325
+high fertility,England,2031,41,9861
+high fertility,England,2031,42,6744
+high fertility,England,2031,43,4064
+high fertility,England,2031,44,2327
+high fertility,England,2031,45,1334
+high fertility,England,2031,46,2323
+high fertility,England,2032,15,316
+high fertility,England,2032,16,620
+high fertility,England,2032,17,1581
+high fertility,England,2032,18,3083
+high fertility,England,2032,19,5744
+high fertility,England,2032,20,9071
+high fertility,England,2032,21,11049
+high fertility,England,2032,22,12965
+high fertility,England,2032,23,15819
+high fertility,England,2032,24,18431
+high fertility,England,2032,25,21360
+high fertility,England,2032,26,24607
+high fertility,England,2032,27,27318
+high fertility,England,2032,28,30578
+high fertility,England,2032,29,32927
+high fertility,England,2032,30,37801
+high fertility,England,2032,31,41593
+high fertility,England,2032,32,42789
+high fertility,England,2032,33,42573
+high fertility,England,2032,34,40886
+high fertility,England,2032,35,37551
+high fertility,England,2032,36,31784
+high fertility,England,2032,37,26592
+high fertility,England,2032,38,21434
+high fertility,England,2032,39,17408
+high fertility,England,2032,40,14790
+high fertility,England,2032,41,10264
+high fertility,England,2032,42,6985
+high fertility,England,2032,43,4238
+high fertility,England,2032,44,2458
+high fertility,England,2032,45,1400
+high fertility,England,2032,46,2457
+high fertility,England,2033,15,303
+high fertility,England,2033,16,603
+high fertility,England,2033,17,1552
+high fertility,England,2033,18,2984
+high fertility,England,2033,19,5506
+high fertility,England,2033,20,8982
+high fertility,England,2033,21,11130
+high fertility,England,2033,22,13094
+high fertility,England,2033,23,15846
+high fertility,England,2033,24,18739
+high fertility,England,2033,25,21966
+high fertility,England,2033,26,24807
+high fertility,England,2033,27,27593
+high fertility,England,2033,28,31228
+high fertility,England,2033,29,33268
+high fertility,England,2033,30,38314
+high fertility,England,2033,31,41638
+high fertility,England,2033,32,41791
+high fertility,England,2033,33,41619
+high fertility,England,2033,34,40651
+high fertility,England,2033,35,38151
+high fertility,England,2033,36,32390
+high fertility,England,2033,37,26583
+high fertility,England,2033,38,21560
+high fertility,England,2033,39,17509
+high fertility,England,2033,40,15102
+high fertility,England,2033,41,10585
+high fertility,England,2033,42,7262
+high fertility,England,2033,43,4384
+high fertility,England,2033,44,2560
+high fertility,England,2033,45,1476
+high fertility,England,2033,46,2575
+high fertility,England,2034,15,291
+high fertility,England,2034,16,577
+high fertility,England,2034,17,1508
+high fertility,England,2034,18,2927
+high fertility,England,2034,19,5324
+high fertility,England,2034,20,8781
+high fertility,England,2034,21,11009
+high fertility,England,2034,22,13173
+high fertility,England,2034,23,15982
+high fertility,England,2034,24,18750
+high fertility,England,2034,25,22308
+high fertility,England,2034,26,25477
+high fertility,England,2034,27,27783
+high fertility,England,2034,28,31501
+high fertility,England,2034,29,33928
+high fertility,England,2034,30,39248
+high fertility,England,2034,31,42155
+high fertility,England,2034,32,41793
+high fertility,England,2034,33,40613
+high fertility,England,2034,34,39703
+high fertility,England,2034,35,37892
+high fertility,England,2034,36,32870
+high fertility,England,2034,37,27058
+high fertility,England,2034,38,21529
+high fertility,England,2034,39,17593
+high fertility,England,2034,40,15475
+high fertility,England,2034,41,10797
+high fertility,England,2034,42,7481
+high fertility,England,2034,43,4553
+high fertility,England,2034,44,2645
+high fertility,England,2034,45,1536
+high fertility,England,2034,46,2713
+high fertility,England,2035,15,282
+high fertility,England,2035,16,556
+high fertility,England,2035,17,1445
+high fertility,England,2035,18,2847
+high fertility,England,2035,19,5227
+high fertility,England,2035,20,8655
+high fertility,England,2035,21,10750
+high fertility,England,2035,22,13012
+high fertility,England,2035,23,16053
+high fertility,England,2035,24,18882
+high fertility,England,2035,25,22316
+high fertility,England,2035,26,25865
+high fertility,England,2035,27,28518
+high fertility,England,2035,28,31708
+high fertility,England,2035,29,34214
+high fertility,England,2035,30,40563
+high fertility,England,2035,31,43114
+high fertility,England,2035,32,42250
+high fertility,England,2035,33,40558
+high fertility,England,2035,34,38694
+high fertility,England,2035,35,36962
+high fertility,England,2035,36,32602
+high fertility,England,2035,37,27419
+high fertility,England,2035,38,21882
+high fertility,England,2035,39,17543
+high fertility,England,2035,40,15835
+high fertility,England,2035,41,11047
+high fertility,England,2035,42,7619
+high fertility,England,2035,43,4683
+high fertility,England,2035,44,2743
+high fertility,England,2035,45,1585
+high fertility,England,2035,46,2819
+high fertility,England,2036,15,270
+high fertility,England,2036,16,539
+high fertility,England,2036,17,1394
+high fertility,England,2036,18,2732
+high fertility,England,2036,19,5094
+high fertility,England,2036,20,8643
+high fertility,England,2036,21,10589
+high fertility,England,2036,22,12699
+high fertility,England,2036,23,15846
+high fertility,England,2036,24,18949
+high fertility,England,2036,25,22512
+high fertility,England,2036,26,25886
+high fertility,England,2036,27,28961
+high fertility,England,2036,28,32551
+high fertility,England,2036,29,34450
+high fertility,England,2036,30,41434
+high fertility,England,2036,31,44514
+high fertility,England,2036,32,43173
+high fertility,England,2036,33,40969
+high fertility,England,2036,34,38615
+high fertility,England,2036,35,36002
+high fertility,England,2036,36,31781
+high fertility,England,2036,37,27175
+high fertility,England,2036,38,22155
+high fertility,England,2036,39,17816
+high fertility,England,2036,40,16093
+high fertility,England,2036,41,11296
+high fertility,England,2036,42,7790
+high fertility,England,2036,43,4766
+high fertility,England,2036,44,2819
+high fertility,England,2036,45,1642
+high fertility,England,2036,46,2906
+high fertility,Northern Ireland,2027,15,9
+high fertility,Northern Ireland,2027,16,21
+high fertility,Northern Ireland,2027,17,57
+high fertility,Northern Ireland,2027,18,108
+high fertility,Northern Ireland,2027,19,193
+high fertility,Northern Ireland,2027,20,283
+high fertility,Northern Ireland,2027,21,377
+high fertility,Northern Ireland,2027,22,442
+high fertility,Northern Ireland,2027,23,462
+high fertility,Northern Ireland,2027,24,501
+high fertility,Northern Ireland,2027,25,587
+high fertility,Northern Ireland,2027,26,711
+high fertility,Northern Ireland,2027,27,816
+high fertility,Northern Ireland,2027,28,1097
+high fertility,Northern Ireland,2027,29,1170
+high fertility,Northern Ireland,2027,30,1330
+high fertility,Northern Ireland,2027,31,1410
+high fertility,Northern Ireland,2027,32,1518
+high fertility,Northern Ireland,2027,33,1422
+high fertility,Northern Ireland,2027,34,1325
+high fertility,Northern Ireland,2027,35,1296
+high fertility,Northern Ireland,2027,36,1078
+high fertility,Northern Ireland,2027,37,882
+high fertility,Northern Ireland,2027,38,703
+high fertility,Northern Ireland,2027,39,517
+high fertility,Northern Ireland,2027,40,403
+high fertility,Northern Ireland,2027,41,266
+high fertility,Northern Ireland,2027,42,163
+high fertility,Northern Ireland,2027,43,112
+high fertility,Northern Ireland,2027,44,54
+high fertility,Northern Ireland,2027,45,28
+high fertility,Northern Ireland,2027,46,37
+high fertility,Northern Ireland,2028,15,8
+high fertility,Northern Ireland,2028,16,21
+high fertility,Northern Ireland,2028,17,57
+high fertility,Northern Ireland,2028,18,106
+high fertility,Northern Ireland,2028,19,195
+high fertility,Northern Ireland,2028,20,294
+high fertility,Northern Ireland,2028,21,384
+high fertility,Northern Ireland,2028,22,441
+high fertility,Northern Ireland,2028,23,470
+high fertility,Northern Ireland,2028,24,513
+high fertility,Northern Ireland,2028,25,586
+high fertility,Northern Ireland,2028,26,705
+high fertility,Northern Ireland,2028,27,777
+high fertility,Northern Ireland,2028,28,1020
+high fertility,Northern Ireland,2028,29,1125
+high fertility,Northern Ireland,2028,30,1361
+high fertility,Northern Ireland,2028,31,1459
+high fertility,Northern Ireland,2028,32,1502
+high fertility,Northern Ireland,2028,33,1413
+high fertility,Northern Ireland,2028,34,1321
+high fertility,Northern Ireland,2028,35,1289
+high fertility,Northern Ireland,2028,36,1082
+high fertility,Northern Ireland,2028,37,896
+high fertility,Northern Ireland,2028,38,707
+high fertility,Northern Ireland,2028,39,517
+high fertility,Northern Ireland,2028,40,417
+high fertility,Northern Ireland,2028,41,278
+high fertility,Northern Ireland,2028,42,170
+high fertility,Northern Ireland,2028,43,118
+high fertility,Northern Ireland,2028,44,56
+high fertility,Northern Ireland,2028,45,29
+high fertility,Northern Ireland,2028,46,38
+high fertility,Northern Ireland,2029,15,8
+high fertility,Northern Ireland,2029,16,20
+high fertility,Northern Ireland,2029,17,56
+high fertility,Northern Ireland,2029,18,104
+high fertility,Northern Ireland,2029,19,190
+high fertility,Northern Ireland,2029,20,301
+high fertility,Northern Ireland,2029,21,400
+high fertility,Northern Ireland,2029,22,450
+high fertility,Northern Ireland,2029,23,470
+high fertility,Northern Ireland,2029,24,522
+high fertility,Northern Ireland,2029,25,606
+high fertility,Northern Ireland,2029,26,703
+high fertility,Northern Ireland,2029,27,770
+high fertility,Northern Ireland,2029,28,971
+high fertility,Northern Ireland,2029,29,1046
+high fertility,Northern Ireland,2029,30,1326
+high fertility,Northern Ireland,2029,31,1493
+high fertility,Northern Ireland,2029,32,1553
+high fertility,Northern Ireland,2029,33,1398
+high fertility,Northern Ireland,2029,34,1313
+high fertility,Northern Ireland,2029,35,1288
+high fertility,Northern Ireland,2029,36,1076
+high fertility,Northern Ireland,2029,37,899
+high fertility,Northern Ireland,2029,38,718
+high fertility,Northern Ireland,2029,39,520
+high fertility,Northern Ireland,2029,40,423
+high fertility,Northern Ireland,2029,41,288
+high fertility,Northern Ireland,2029,42,178
+high fertility,Northern Ireland,2029,43,123
+high fertility,Northern Ireland,2029,44,59
+high fertility,Northern Ireland,2029,45,30
+high fertility,Northern Ireland,2029,46,39
+high fertility,Northern Ireland,2030,15,8
+high fertility,Northern Ireland,2030,16,19
+high fertility,Northern Ireland,2030,17,54
+high fertility,Northern Ireland,2030,18,103
+high fertility,Northern Ireland,2030,19,188
+high fertility,Northern Ireland,2030,20,299
+high fertility,Northern Ireland,2030,21,410
+high fertility,Northern Ireland,2030,22,470
+high fertility,Northern Ireland,2030,23,481
+high fertility,Northern Ireland,2030,24,524
+high fertility,Northern Ireland,2030,25,623
+high fertility,Northern Ireland,2030,26,727
+high fertility,Northern Ireland,2030,27,768
+high fertility,Northern Ireland,2030,28,962
+high fertility,Northern Ireland,2030,29,995
+high fertility,Northern Ireland,2030,30,1249
+high fertility,Northern Ireland,2030,31,1455
+high fertility,Northern Ireland,2030,32,1591
+high fertility,Northern Ireland,2030,33,1446
+high fertility,Northern Ireland,2030,34,1300
+high fertility,Northern Ireland,2030,35,1282
+high fertility,Northern Ireland,2030,36,1074
+high fertility,Northern Ireland,2030,37,893
+high fertility,Northern Ireland,2030,38,720
+high fertility,Northern Ireland,2030,39,528
+high fertility,Northern Ireland,2030,40,433
+high fertility,Northern Ireland,2030,41,293
+high fertility,Northern Ireland,2030,42,185
+high fertility,Northern Ireland,2030,43,129
+high fertility,Northern Ireland,2030,44,62
+high fertility,Northern Ireland,2030,45,31
+high fertility,Northern Ireland,2030,46,41
+high fertility,Northern Ireland,2031,15,8
+high fertility,Northern Ireland,2031,16,19
+high fertility,Northern Ireland,2031,17,52
+high fertility,Northern Ireland,2031,18,99
+high fertility,Northern Ireland,2031,19,185
+high fertility,Northern Ireland,2031,20,303
+high fertility,Northern Ireland,2031,21,409
+high fertility,Northern Ireland,2031,22,484
+high fertility,Northern Ireland,2031,23,504
+high fertility,Northern Ireland,2031,24,538
+high fertility,Northern Ireland,2031,25,627
+high fertility,Northern Ireland,2031,26,746
+high fertility,Northern Ireland,2031,27,793
+high fertility,Northern Ireland,2031,28,957
+high fertility,Northern Ireland,2031,29,984
+high fertility,Northern Ireland,2031,30,1205
+high fertility,Northern Ireland,2031,31,1372
+high fertility,Northern Ireland,2031,32,1551
+high fertility,Northern Ireland,2031,33,1481
+high fertility,Northern Ireland,2031,34,1344
+high fertility,Northern Ireland,2031,35,1270
+high fertility,Northern Ireland,2031,36,1068
+high fertility,Northern Ireland,2031,37,890
+high fertility,Northern Ireland,2031,38,715
+high fertility,Northern Ireland,2031,39,529
+high fertility,Northern Ireland,2031,40,448
+high fertility,Northern Ireland,2031,41,300
+high fertility,Northern Ireland,2031,42,188
+high fertility,Northern Ireland,2031,43,134
+high fertility,Northern Ireland,2031,44,65
+high fertility,Northern Ireland,2031,45,33
+high fertility,Northern Ireland,2031,46,43
+high fertility,Northern Ireland,2032,15,7
+high fertility,Northern Ireland,2032,16,18
+high fertility,Northern Ireland,2032,17,50
+high fertility,Northern Ireland,2032,18,96
+high fertility,Northern Ireland,2032,19,179
+high fertility,Northern Ireland,2032,20,304
+high fertility,Northern Ireland,2032,21,414
+high fertility,Northern Ireland,2032,22,483
+high fertility,Northern Ireland,2032,23,519
+high fertility,Northern Ireland,2032,24,564
+high fertility,Northern Ireland,2032,25,644
+high fertility,Northern Ireland,2032,26,751
+high fertility,Northern Ireland,2032,27,812
+high fertility,Northern Ireland,2032,28,988
+high fertility,Northern Ireland,2032,29,978
+high fertility,Northern Ireland,2032,30,1208
+high fertility,Northern Ireland,2032,31,1322
+high fertility,Northern Ireland,2032,32,1460
+high fertility,Northern Ireland,2032,33,1442
+high fertility,Northern Ireland,2032,34,1375
+high fertility,Northern Ireland,2032,35,1311
+high fertility,Northern Ireland,2032,36,1057
+high fertility,Northern Ireland,2032,37,884
+high fertility,Northern Ireland,2032,38,712
+high fertility,Northern Ireland,2032,39,524
+high fertility,Northern Ireland,2032,40,457
+high fertility,Northern Ireland,2032,41,310
+high fertility,Northern Ireland,2032,42,192
+high fertility,Northern Ireland,2032,43,136
+high fertility,Northern Ireland,2032,44,67
+high fertility,Northern Ireland,2032,45,34
+high fertility,Northern Ireland,2032,46,45
+high fertility,Northern Ireland,2033,15,7
+high fertility,Northern Ireland,2033,16,18
+high fertility,Northern Ireland,2033,17,49
+high fertility,Northern Ireland,2033,18,93
+high fertility,Northern Ireland,2033,19,172
+high fertility,Northern Ireland,2033,20,300
+high fertility,Northern Ireland,2033,21,416
+high fertility,Northern Ireland,2033,22,487
+high fertility,Northern Ireland,2033,23,517
+high fertility,Northern Ireland,2033,24,579
+high fertility,Northern Ireland,2033,25,673
+high fertility,Northern Ireland,2033,26,769
+high fertility,Northern Ireland,2033,27,816
+high fertility,Northern Ireland,2033,28,1010
+high fertility,Northern Ireland,2033,29,1008
+high fertility,Northern Ireland,2033,30,1218
+high fertility,Northern Ireland,2033,31,1323
+high fertility,Northern Ireland,2033,32,1406
+high fertility,Northern Ireland,2033,33,1357
+high fertility,Northern Ireland,2033,34,1338
+high fertility,Northern Ireland,2033,35,1340
+high fertility,Northern Ireland,2033,36,1090
+high fertility,Northern Ireland,2033,37,874
+high fertility,Northern Ireland,2033,38,706
+high fertility,Northern Ireland,2033,39,522
+high fertility,Northern Ireland,2033,40,461
+high fertility,Northern Ireland,2033,41,316
+high fertility,Northern Ireland,2033,42,198
+high fertility,Northern Ireland,2033,43,139
+high fertility,Northern Ireland,2033,44,68
+high fertility,Northern Ireland,2033,45,36
+high fertility,Northern Ireland,2033,46,47
+high fertility,Northern Ireland,2034,15,7
+high fertility,Northern Ireland,2034,16,17
+high fertility,Northern Ireland,2034,17,47
+high fertility,Northern Ireland,2034,18,91
+high fertility,Northern Ireland,2034,19,167
+high fertility,Northern Ireland,2034,20,293
+high fertility,Northern Ireland,2034,21,409
+high fertility,Northern Ireland,2034,22,489
+high fertility,Northern Ireland,2034,23,521
+high fertility,Northern Ireland,2034,24,576
+high fertility,Northern Ireland,2034,25,691
+high fertility,Northern Ireland,2034,26,804
+high fertility,Northern Ireland,2034,27,836
+high fertility,Northern Ireland,2034,28,1014
+high fertility,Northern Ireland,2034,29,1030
+high fertility,Northern Ireland,2034,30,1272
+high fertility,Northern Ireland,2034,31,1332
+high fertility,Northern Ireland,2034,32,1406
+high fertility,Northern Ireland,2034,33,1305
+high fertility,Northern Ireland,2034,34,1258
+high fertility,Northern Ireland,2034,35,1302
+high fertility,Northern Ireland,2034,36,1112
+high fertility,Northern Ireland,2034,37,900
+high fertility,Northern Ireland,2034,38,697
+high fertility,Northern Ireland,2034,39,517
+high fertility,Northern Ireland,2034,40,468
+high fertility,Northern Ireland,2034,41,319
+high fertility,Northern Ireland,2034,42,202
+high fertility,Northern Ireland,2034,43,143
+high fertility,Northern Ireland,2034,44,70
+high fertility,Northern Ireland,2034,45,36
+high fertility,Northern Ireland,2034,46,48
+high fertility,Northern Ireland,2035,15,6
+high fertility,Northern Ireland,2035,16,16
+high fertility,Northern Ireland,2035,17,45
+high fertility,Northern Ireland,2035,18,87
+high fertility,Northern Ireland,2035,19,163
+high fertility,Northern Ireland,2035,20,290
+high fertility,Northern Ireland,2035,21,399
+high fertility,Northern Ireland,2035,22,480
+high fertility,Northern Ireland,2035,23,522
+high fertility,Northern Ireland,2035,24,580
+high fertility,Northern Ireland,2035,25,688
+high fertility,Northern Ireland,2035,26,825
+high fertility,Northern Ireland,2035,27,873
+high fertility,Northern Ireland,2035,28,1038
+high fertility,Northern Ireland,2035,29,1033
+high fertility,Northern Ireland,2035,30,1317
+high fertility,Northern Ireland,2035,31,1389
+high fertility,Northern Ireland,2035,32,1413
+high fertility,Northern Ireland,2035,33,1304
+high fertility,Northern Ireland,2035,34,1208
+high fertility,Northern Ireland,2035,35,1223
+high fertility,Northern Ireland,2035,36,1080
+high fertility,Northern Ireland,2035,37,917
+high fertility,Northern Ireland,2035,38,717
+high fertility,Northern Ireland,2035,39,509
+high fertility,Northern Ireland,2035,40,472
+high fertility,Northern Ireland,2035,41,322
+high fertility,Northern Ireland,2035,42,203
+high fertility,Northern Ireland,2035,43,146
+high fertility,Northern Ireland,2035,44,72
+high fertility,Northern Ireland,2035,45,37
+high fertility,Northern Ireland,2035,46,49
+high fertility,Northern Ireland,2036,15,6
+high fertility,Northern Ireland,2036,16,15
+high fertility,Northern Ireland,2036,17,44
+high fertility,Northern Ireland,2036,18,84
+high fertility,Northern Ireland,2036,19,157
+high fertility,Northern Ireland,2036,20,288
+high fertility,Northern Ireland,2036,21,394
+high fertility,Northern Ireland,2036,22,468
+high fertility,Northern Ireland,2036,23,512
+high fertility,Northern Ireland,2036,24,581
+high fertility,Northern Ireland,2036,25,693
+high fertility,Northern Ireland,2036,26,821
+high fertility,Northern Ireland,2036,27,896
+high fertility,Northern Ireland,2036,28,1084
+high fertility,Northern Ireland,2036,29,1058
+high fertility,Northern Ireland,2036,30,1339
+high fertility,Northern Ireland,2036,31,1438
+high fertility,Northern Ireland,2036,32,1473
+high fertility,Northern Ireland,2036,33,1309
+high fertility,Northern Ireland,2036,34,1206
+high fertility,Northern Ireland,2036,35,1174
+high fertility,Northern Ireland,2036,36,1014
+high fertility,Northern Ireland,2036,37,890
+high fertility,Northern Ireland,2036,38,730
+high fertility,Northern Ireland,2036,39,523
+high fertility,Northern Ireland,2036,40,474
+high fertility,Northern Ireland,2036,41,325
+high fertility,Northern Ireland,2036,42,206
+high fertility,Northern Ireland,2036,43,147
+high fertility,Northern Ireland,2036,44,73
+high fertility,Northern Ireland,2036,45,38
+high fertility,Northern Ireland,2036,46,50
+high fertility,Scotland,2027,15,27
+high fertility,Scotland,2027,16,69
+high fertility,Scotland,2027,17,163
+high fertility,Scotland,2027,18,310
+high fertility,Scotland,2027,19,528
+high fertility,Scotland,2027,20,686
+high fertility,Scotland,2027,21,788
+high fertility,Scotland,2027,22,925
+high fertility,Scotland,2027,23,1067
+high fertility,Scotland,2027,24,1315
+high fertility,Scotland,2027,25,1646
+high fertility,Scotland,2027,26,2099
+high fertility,Scotland,2027,27,2393
+high fertility,Scotland,2027,28,2689
+high fertility,Scotland,2027,29,3033
+high fertility,Scotland,2027,30,3335
+high fertility,Scotland,2027,31,3419
+high fertility,Scotland,2027,32,3368
+high fertility,Scotland,2027,33,3248
+high fertility,Scotland,2027,34,3244
+high fertility,Scotland,2027,35,2887
+high fertility,Scotland,2027,36,2398
+high fertility,Scotland,2027,37,1959
+high fertility,Scotland,2027,38,1567
+high fertility,Scotland,2027,39,1259
+high fertility,Scotland,2027,40,889
+high fertility,Scotland,2027,41,683
+high fertility,Scotland,2027,42,435
+high fertility,Scotland,2027,43,221
+high fertility,Scotland,2027,44,135
+high fertility,Scotland,2027,45,66
+high fertility,Scotland,2027,46,108
+high fertility,Scotland,2028,15,26
+high fertility,Scotland,2028,16,67
+high fertility,Scotland,2028,17,160
+high fertility,Scotland,2028,18,305
+high fertility,Scotland,2028,19,527
+high fertility,Scotland,2028,20,699
+high fertility,Scotland,2028,21,799
+high fertility,Scotland,2028,22,934
+high fertility,Scotland,2028,23,1040
+high fertility,Scotland,2028,24,1286
+high fertility,Scotland,2028,25,1614
+high fertility,Scotland,2028,26,2011
+high fertility,Scotland,2028,27,2388
+high fertility,Scotland,2028,28,2780
+high fertility,Scotland,2028,29,3072
+high fertility,Scotland,2028,30,3404
+high fertility,Scotland,2028,31,3538
+high fertility,Scotland,2028,32,3405
+high fertility,Scotland,2028,33,3240
+high fertility,Scotland,2028,34,3243
+high fertility,Scotland,2028,35,2902
+high fertility,Scotland,2028,36,2474
+high fertility,Scotland,2028,37,2032
+high fertility,Scotland,2028,38,1592
+high fertility,Scotland,2028,39,1302
+high fertility,Scotland,2028,40,939
+high fertility,Scotland,2028,41,704
+high fertility,Scotland,2028,42,457
+high fertility,Scotland,2028,43,231
+high fertility,Scotland,2028,44,140
+high fertility,Scotland,2028,45,69
+high fertility,Scotland,2028,46,114
+high fertility,Scotland,2029,15,25
+high fertility,Scotland,2029,16,65
+high fertility,Scotland,2029,17,156
+high fertility,Scotland,2029,18,300
+high fertility,Scotland,2029,19,519
+high fertility,Scotland,2029,20,708
+high fertility,Scotland,2029,21,814
+high fertility,Scotland,2029,22,947
+high fertility,Scotland,2029,23,1050
+high fertility,Scotland,2029,24,1254
+high fertility,Scotland,2029,25,1594
+high fertility,Scotland,2029,26,1971
+high fertility,Scotland,2029,27,2288
+high fertility,Scotland,2029,28,2774
+high fertility,Scotland,2029,29,3174
+high fertility,Scotland,2029,30,3489
+high fertility,Scotland,2029,31,3610
+high fertility,Scotland,2029,32,3523
+high fertility,Scotland,2029,33,3275
+high fertility,Scotland,2029,34,3234
+high fertility,Scotland,2029,35,2908
+high fertility,Scotland,2029,36,2486
+high fertility,Scotland,2029,37,2096
+high fertility,Scotland,2029,38,1652
+high fertility,Scotland,2029,39,1323
+high fertility,Scotland,2029,40,986
+high fertility,Scotland,2029,41,743
+high fertility,Scotland,2029,42,471
+high fertility,Scotland,2029,43,243
+high fertility,Scotland,2029,44,146
+high fertility,Scotland,2029,45,71
+high fertility,Scotland,2029,46,118
+high fertility,Scotland,2030,15,24
+high fertility,Scotland,2030,16,63
+high fertility,Scotland,2030,17,152
+high fertility,Scotland,2030,18,292
+high fertility,Scotland,2030,19,512
+high fertility,Scotland,2030,20,710
+high fertility,Scotland,2030,21,827
+high fertility,Scotland,2030,22,967
+high fertility,Scotland,2030,23,1067
+high fertility,Scotland,2030,24,1270
+high fertility,Scotland,2030,25,1566
+high fertility,Scotland,2030,26,1943
+high fertility,Scotland,2030,27,2238
+high fertility,Scotland,2030,28,2653
+high fertility,Scotland,2030,29,3161
+high fertility,Scotland,2030,30,3648
+high fertility,Scotland,2030,31,3698
+high fertility,Scotland,2030,32,3592
+high fertility,Scotland,2030,33,3386
+high fertility,Scotland,2030,34,3266
+high fertility,Scotland,2030,35,2901
+high fertility,Scotland,2030,36,2486
+high fertility,Scotland,2030,37,2102
+high fertility,Scotland,2030,38,1700
+high fertility,Scotland,2030,39,1370
+high fertility,Scotland,2030,40,1017
+high fertility,Scotland,2030,41,780
+high fertility,Scotland,2030,42,498
+high fertility,Scotland,2030,43,251
+high fertility,Scotland,2030,44,154
+high fertility,Scotland,2030,45,75
+high fertility,Scotland,2030,46,123
+high fertility,Scotland,2031,15,24
+high fertility,Scotland,2031,16,61
+high fertility,Scotland,2031,17,147
+high fertility,Scotland,2031,18,285
+high fertility,Scotland,2031,19,498
+high fertility,Scotland,2031,20,714
+high fertility,Scotland,2031,21,832
+high fertility,Scotland,2031,22,985
+high fertility,Scotland,2031,23,1093
+high fertility,Scotland,2031,24,1294
+high fertility,Scotland,2031,25,1590
+high fertility,Scotland,2031,26,1905
+high fertility,Scotland,2031,27,2201
+high fertility,Scotland,2031,28,2589
+high fertility,Scotland,2031,29,3016
+high fertility,Scotland,2031,30,3679
+high fertility,Scotland,2031,31,3861
+high fertility,Scotland,2031,32,3675
+high fertility,Scotland,2031,33,3448
+high fertility,Scotland,2031,34,3373
+high fertility,Scotland,2031,35,2927
+high fertility,Scotland,2031,36,2475
+high fertility,Scotland,2031,37,2097
+high fertility,Scotland,2031,38,1701
+high fertility,Scotland,2031,39,1406
+high fertility,Scotland,2031,40,1071
+high fertility,Scotland,2031,41,805
+high fertility,Scotland,2031,42,523
+high fertility,Scotland,2031,43,265
+high fertility,Scotland,2031,44,159
+high fertility,Scotland,2031,45,79
+high fertility,Scotland,2031,46,129
+high fertility,Scotland,2032,15,23
+high fertility,Scotland,2032,16,59
+high fertility,Scotland,2032,17,142
+high fertility,Scotland,2032,18,275
+high fertility,Scotland,2032,19,484
+high fertility,Scotland,2032,20,709
+high fertility,Scotland,2032,21,835
+high fertility,Scotland,2032,22,989
+high fertility,Scotland,2032,23,1111
+high fertility,Scotland,2032,24,1322
+high fertility,Scotland,2032,25,1619
+high fertility,Scotland,2032,26,1932
+high fertility,Scotland,2032,27,2156
+high fertility,Scotland,2032,28,2543
+high fertility,Scotland,2032,29,2940
+high fertility,Scotland,2032,30,3561
+high fertility,Scotland,2032,31,3890
+high fertility,Scotland,2032,32,3832
+high fertility,Scotland,2032,33,3523
+high fertility,Scotland,2032,34,3430
+high fertility,Scotland,2032,35,3018
+high fertility,Scotland,2032,36,2494
+high fertility,Scotland,2032,37,2085
+high fertility,Scotland,2032,38,1695
+high fertility,Scotland,2032,39,1406
+high fertility,Scotland,2032,40,1120
+high fertility,Scotland,2032,41,846
+high fertility,Scotland,2032,42,539
+high fertility,Scotland,2032,43,278
+high fertility,Scotland,2032,44,167
+high fertility,Scotland,2032,45,81
+high fertility,Scotland,2032,46,135
+high fertility,Scotland,2033,15,22
+high fertility,Scotland,2033,16,57
+high fertility,Scotland,2033,17,138
+high fertility,Scotland,2033,18,265
+high fertility,Scotland,2033,19,467
+high fertility,Scotland,2033,20,703
+high fertility,Scotland,2033,21,828
+high fertility,Scotland,2033,22,992
+high fertility,Scotland,2033,23,1115
+high fertility,Scotland,2033,24,1343
+high fertility,Scotland,2033,25,1653
+high fertility,Scotland,2033,26,1964
+high fertility,Scotland,2033,27,2184
+high fertility,Scotland,2033,28,2488
+high fertility,Scotland,2033,29,2885
+high fertility,Scotland,2033,30,3520
+high fertility,Scotland,2033,31,3760
+high fertility,Scotland,2033,32,3856
+high fertility,Scotland,2033,33,3670
+high fertility,Scotland,2033,34,3501
+high fertility,Scotland,2033,35,3066
+high fertility,Scotland,2033,36,2568
+high fertility,Scotland,2033,37,2098
+high fertility,Scotland,2033,38,1683
+high fertility,Scotland,2033,39,1399
+high fertility,Scotland,2033,40,1141
+high fertility,Scotland,2033,41,884
+high fertility,Scotland,2033,42,566
+high fertility,Scotland,2033,43,286
+high fertility,Scotland,2033,44,175
+high fertility,Scotland,2033,45,85
+high fertility,Scotland,2033,46,139
+high fertility,Scotland,2034,15,21
+high fertility,Scotland,2034,16,54
+high fertility,Scotland,2034,17,132
+high fertility,Scotland,2034,18,258
+high fertility,Scotland,2034,19,451
+high fertility,Scotland,2034,20,692
+high fertility,Scotland,2034,21,820
+high fertility,Scotland,2034,22,983
+high fertility,Scotland,2034,23,1117
+high fertility,Scotland,2034,24,1346
+high fertility,Scotland,2034,25,1677
+high fertility,Scotland,2034,26,2003
+high fertility,Scotland,2034,27,2217
+high fertility,Scotland,2034,28,2517
+high fertility,Scotland,2034,29,2819
+high fertility,Scotland,2034,30,3502
+high fertility,Scotland,2034,31,3713
+high fertility,Scotland,2034,32,3724
+high fertility,Scotland,2034,33,3689
+high fertility,Scotland,2034,34,3643
+high fertility,Scotland,2034,35,3126
+high fertility,Scotland,2034,36,2606
+high fertility,Scotland,2034,37,2159
+high fertility,Scotland,2034,38,1692
+high fertility,Scotland,2034,39,1388
+high fertility,Scotland,2034,40,1156
+high fertility,Scotland,2034,41,900
+high fertility,Scotland,2034,42,591
+high fertility,Scotland,2034,43,300
+high fertility,Scotland,2034,44,180
+high fertility,Scotland,2034,45,89
+high fertility,Scotland,2034,46,146
+high fertility,Scotland,2035,15,20
+high fertility,Scotland,2035,16,52
+high fertility,Scotland,2035,17,125
+high fertility,Scotland,2035,18,247
+high fertility,Scotland,2035,19,439
+high fertility,Scotland,2035,20,681
+high fertility,Scotland,2035,21,806
+high fertility,Scotland,2035,22,972
+high fertility,Scotland,2035,23,1105
+high fertility,Scotland,2035,24,1346
+high fertility,Scotland,2035,25,1680
+high fertility,Scotland,2035,26,2032
+high fertility,Scotland,2035,27,2260
+high fertility,Scotland,2035,28,2555
+high fertility,Scotland,2035,29,2852
+high fertility,Scotland,2035,30,3469
+high fertility,Scotland,2035,31,3689
+high fertility,Scotland,2035,32,3672
+high fertility,Scotland,2035,33,3558
+high fertility,Scotland,2035,34,3656
+high fertility,Scotland,2035,35,3248
+high fertility,Scotland,2035,36,2653
+high fertility,Scotland,2035,37,2187
+high fertility,Scotland,2035,38,1738
+high fertility,Scotland,2035,39,1393
+high fertility,Scotland,2035,40,1168
+high fertility,Scotland,2035,41,911
+high fertility,Scotland,2035,42,600
+high fertility,Scotland,2035,43,313
+high fertility,Scotland,2035,44,189
+high fertility,Scotland,2035,45,92
+high fertility,Scotland,2035,46,153
+high fertility,Scotland,2036,15,19
+high fertility,Scotland,2036,16,50
+high fertility,Scotland,2036,17,122
+high fertility,Scotland,2036,18,235
+high fertility,Scotland,2036,19,421
+high fertility,Scotland,2036,20,674
+high fertility,Scotland,2036,21,793
+high fertility,Scotland,2036,22,955
+high fertility,Scotland,2036,23,1092
+high fertility,Scotland,2036,24,1331
+high fertility,Scotland,2036,25,1683
+high fertility,Scotland,2036,26,2036
+high fertility,Scotland,2036,27,2294
+high fertility,Scotland,2036,28,2606
+high fertility,Scotland,2036,29,2896
+high fertility,Scotland,2036,30,3554
+high fertility,Scotland,2036,31,3651
+high fertility,Scotland,2036,32,3645
+high fertility,Scotland,2036,33,3505
+high fertility,Scotland,2036,34,3524
+high fertility,Scotland,2036,35,3257
+high fertility,Scotland,2036,36,2754
+high fertility,Scotland,2036,37,2225
+high fertility,Scotland,2036,38,1760
+high fertility,Scotland,2036,39,1430
+high fertility,Scotland,2036,40,1195
+high fertility,Scotland,2036,41,920
+high fertility,Scotland,2036,42,607
+high fertility,Scotland,2036,43,318
+high fertility,Scotland,2036,44,197
+high fertility,Scotland,2036,45,96
+high fertility,Scotland,2036,46,157
+high fertility,Wales,2027,15,13
+high fertility,Wales,2027,16,43
+high fertility,Wales,2027,17,111
+high fertility,Wales,2027,18,229
+high fertility,Wales,2027,19,392
+high fertility,Wales,2027,20,505
+high fertility,Wales,2027,21,641
+high fertility,Wales,2027,22,774
+high fertility,Wales,2027,23,867
+high fertility,Wales,2027,24,982
+high fertility,Wales,2027,25,1062
+high fertility,Wales,2027,26,1142
+high fertility,Wales,2027,27,1337
+high fertility,Wales,2027,28,1649
+high fertility,Wales,2027,29,1791
+high fertility,Wales,2027,30,1866
+high fertility,Wales,2027,31,1962
+high fertility,Wales,2027,32,1868
+high fertility,Wales,2027,33,1825
+high fertility,Wales,2027,34,1634
+high fertility,Wales,2027,35,1487
+high fertility,Wales,2027,36,1242
+high fertility,Wales,2027,37,941
+high fertility,Wales,2027,38,859
+high fertility,Wales,2027,39,653
+high fertility,Wales,2027,40,462
+high fertility,Wales,2027,41,278
+high fertility,Wales,2027,42,192
+high fertility,Wales,2027,43,112
+high fertility,Wales,2027,44,52
+high fertility,Wales,2027,45,41
+high fertility,Wales,2027,46,56
+high fertility,Wales,2028,15,12
+high fertility,Wales,2028,16,42
+high fertility,Wales,2028,17,111
+high fertility,Wales,2028,18,223
+high fertility,Wales,2028,19,390
+high fertility,Wales,2028,20,522
+high fertility,Wales,2028,21,631
+high fertility,Wales,2028,22,769
+high fertility,Wales,2028,23,900
+high fertility,Wales,2028,24,1002
+high fertility,Wales,2028,25,1080
+high fertility,Wales,2028,26,1142
+high fertility,Wales,2028,27,1271
+high fertility,Wales,2028,28,1562
+high fertility,Wales,2028,29,1733
+high fertility,Wales,2028,30,1898
+high fertility,Wales,2028,31,2008
+high fertility,Wales,2028,32,1857
+high fertility,Wales,2028,33,1843
+high fertility,Wales,2028,34,1633
+high fertility,Wales,2028,35,1477
+high fertility,Wales,2028,36,1284
+high fertility,Wales,2028,37,974
+high fertility,Wales,2028,38,867
+high fertility,Wales,2028,39,672
+high fertility,Wales,2028,40,493
+high fertility,Wales,2028,41,292
+high fertility,Wales,2028,42,205
+high fertility,Wales,2028,43,119
+high fertility,Wales,2028,44,54
+high fertility,Wales,2028,45,42
+high fertility,Wales,2028,46,58
+high fertility,Wales,2029,15,12
+high fertility,Wales,2029,16,41
+high fertility,Wales,2029,17,109
+high fertility,Wales,2029,18,222
+high fertility,Wales,2029,19,381
+high fertility,Wales,2029,20,527
+high fertility,Wales,2029,21,652
+high fertility,Wales,2029,22,757
+high fertility,Wales,2029,23,893
+high fertility,Wales,2029,24,1040
+high fertility,Wales,2029,25,1113
+high fertility,Wales,2029,26,1161
+high fertility,Wales,2029,27,1271
+high fertility,Wales,2029,28,1484
+high fertility,Wales,2029,29,1641
+high fertility,Wales,2029,30,1859
+high fertility,Wales,2029,31,2043
+high fertility,Wales,2029,32,1900
+high fertility,Wales,2029,33,1831
+high fertility,Wales,2029,34,1648
+high fertility,Wales,2029,35,1480
+high fertility,Wales,2029,36,1275
+high fertility,Wales,2029,37,1006
+high fertility,Wales,2029,38,897
+high fertility,Wales,2029,39,678
+high fertility,Wales,2029,40,515
+high fertility,Wales,2029,41,312
+high fertility,Wales,2029,42,216
+high fertility,Wales,2029,43,127
+high fertility,Wales,2029,44,57
+high fertility,Wales,2029,45,44
+high fertility,Wales,2029,46,61
+high fertility,Wales,2030,15,11
+high fertility,Wales,2030,16,39
+high fertility,Wales,2030,17,106
+high fertility,Wales,2030,18,219
+high fertility,Wales,2030,19,380
+high fertility,Wales,2030,20,526
+high fertility,Wales,2030,21,662
+high fertility,Wales,2030,22,787
+high fertility,Wales,2030,23,885
+high fertility,Wales,2030,24,1038
+high fertility,Wales,2030,25,1167
+high fertility,Wales,2030,26,1197
+high fertility,Wales,2030,27,1292
+high fertility,Wales,2030,28,1484
+high fertility,Wales,2030,29,1561
+high fertility,Wales,2030,30,1784
+high fertility,Wales,2030,31,2001
+high fertility,Wales,2030,32,1933
+high fertility,Wales,2030,33,1874
+high fertility,Wales,2030,34,1638
+high fertility,Wales,2030,35,1495
+high fertility,Wales,2030,36,1276
+high fertility,Wales,2030,37,999
+high fertility,Wales,2030,38,925
+high fertility,Wales,2030,39,701
+high fertility,Wales,2030,40,528
+high fertility,Wales,2030,41,326
+high fertility,Wales,2030,42,230
+high fertility,Wales,2030,43,134
+high fertility,Wales,2030,44,61
+high fertility,Wales,2030,45,47
+high fertility,Wales,2030,46,63
+high fertility,Wales,2031,15,11
+high fertility,Wales,2031,16,38
+high fertility,Wales,2031,17,101
+high fertility,Wales,2031,18,213
+high fertility,Wales,2031,19,375
+high fertility,Wales,2031,20,539
+high fertility,Wales,2031,21,665
+high fertility,Wales,2031,22,804
+high fertility,Wales,2031,23,926
+high fertility,Wales,2031,24,1035
+high fertility,Wales,2031,25,1169
+high fertility,Wales,2031,26,1254
+high fertility,Wales,2031,27,1331
+high fertility,Wales,2031,28,1508
+high fertility,Wales,2031,29,1560
+high fertility,Wales,2031,30,1718
+high fertility,Wales,2031,31,1921
+high fertility,Wales,2031,32,1894
+high fertility,Wales,2031,33,1905
+high fertility,Wales,2031,34,1675
+high fertility,Wales,2031,35,1486
+high fertility,Wales,2031,36,1288
+high fertility,Wales,2031,37,998
+high fertility,Wales,2031,38,917
+high fertility,Wales,2031,39,722
+high fertility,Wales,2031,40,555
+high fertility,Wales,2031,41,335
+high fertility,Wales,2031,42,241
+high fertility,Wales,2031,43,143
+high fertility,Wales,2031,44,64
+high fertility,Wales,2031,45,50
+high fertility,Wales,2031,46,67
+high fertility,Wales,2032,15,11
+high fertility,Wales,2032,16,37
+high fertility,Wales,2032,17,97
+high fertility,Wales,2032,18,203
+high fertility,Wales,2032,19,363
+high fertility,Wales,2032,20,545
+high fertility,Wales,2032,21,680
+high fertility,Wales,2032,22,807
+high fertility,Wales,2032,23,944
+high fertility,Wales,2032,24,1082
+high fertility,Wales,2032,25,1160
+high fertility,Wales,2032,26,1255
+high fertility,Wales,2032,27,1393
+high fertility,Wales,2032,28,1551
+high fertility,Wales,2032,29,1583
+high fertility,Wales,2032,30,1736
+high fertility,Wales,2032,31,1847
+high fertility,Wales,2032,32,1816
+high fertility,Wales,2032,33,1865
+high fertility,Wales,2032,34,1701
+high fertility,Wales,2032,35,1518
+high fertility,Wales,2032,36,1278
+high fertility,Wales,2032,37,1006
+high fertility,Wales,2032,38,915
+high fertility,Wales,2032,39,714
+high fertility,Wales,2032,40,583
+high fertility,Wales,2032,41,352
+high fertility,Wales,2032,42,247
+high fertility,Wales,2032,43,150
+high fertility,Wales,2032,44,69
+high fertility,Wales,2032,45,53
+high fertility,Wales,2032,46,72
+high fertility,Wales,2033,15,10
+high fertility,Wales,2033,16,36
+high fertility,Wales,2033,17,96
+high fertility,Wales,2033,18,196
+high fertility,Wales,2033,19,346
+high fertility,Wales,2033,20,541
+high fertility,Wales,2033,21,687
+high fertility,Wales,2033,22,824
+high fertility,Wales,2033,23,946
+high fertility,Wales,2033,24,1102
+high fertility,Wales,2033,25,1210
+high fertility,Wales,2033,26,1244
+high fertility,Wales,2033,27,1392
+high fertility,Wales,2033,28,1621
+high fertility,Wales,2033,29,1626
+high fertility,Wales,2033,30,1782
+high fertility,Wales,2033,31,1865
+high fertility,Wales,2033,32,1745
+high fertility,Wales,2033,33,1786
+high fertility,Wales,2033,34,1664
+high fertility,Wales,2033,35,1540
+high fertility,Wales,2033,36,1304
+high fertility,Wales,2033,37,997
+high fertility,Wales,2033,38,921
+high fertility,Wales,2033,39,712
+high fertility,Wales,2033,40,588
+high fertility,Wales,2033,41,369
+high fertility,Wales,2033,42,259
+high fertility,Wales,2033,43,153
+high fertility,Wales,2033,44,72
+high fertility,Wales,2033,45,56
+high fertility,Wales,2033,46,75
+high fertility,Wales,2034,15,10
+high fertility,Wales,2034,16,34
+high fertility,Wales,2034,17,93
+high fertility,Wales,2034,18,193
+high fertility,Wales,2034,19,334
+high fertility,Wales,2034,20,529
+high fertility,Wales,2034,21,682
+high fertility,Wales,2034,22,832
+high fertility,Wales,2034,23,965
+high fertility,Wales,2034,24,1103
+high fertility,Wales,2034,25,1228
+high fertility,Wales,2034,26,1296
+high fertility,Wales,2034,27,1379
+high fertility,Wales,2034,28,1619
+high fertility,Wales,2034,29,1697
+high fertility,Wales,2034,30,1851
+high fertility,Wales,2034,31,1912
+high fertility,Wales,2034,32,1759
+high fertility,Wales,2034,33,1715
+high fertility,Wales,2034,34,1592
+high fertility,Wales,2034,35,1504
+high fertility,Wales,2034,36,1321
+high fertility,Wales,2034,37,1016
+high fertility,Wales,2034,38,913
+high fertility,Wales,2034,39,716
+high fertility,Wales,2034,40,597
+high fertility,Wales,2034,41,372
+high fertility,Wales,2034,42,272
+high fertility,Wales,2034,43,161
+high fertility,Wales,2034,44,73
+high fertility,Wales,2034,45,59
+high fertility,Wales,2034,46,80
+high fertility,Wales,2035,15,9
+high fertility,Wales,2035,16,33
+high fertility,Wales,2035,17,89
+high fertility,Wales,2035,18,187
+high fertility,Wales,2035,19,330
+high fertility,Wales,2035,20,522
+high fertility,Wales,2035,21,665
+high fertility,Wales,2035,22,823
+high fertility,Wales,2035,23,972
+high fertility,Wales,2035,24,1123
+high fertility,Wales,2035,25,1225
+high fertility,Wales,2035,26,1314
+high fertility,Wales,2035,27,1435
+high fertility,Wales,2035,28,1603
+high fertility,Wales,2035,29,1694
+high fertility,Wales,2035,30,1953
+high fertility,Wales,2035,31,1983
+high fertility,Wales,2035,32,1800
+high fertility,Wales,2035,33,1727
+high fertility,Wales,2035,34,1527
+high fertility,Wales,2035,35,1438
+high fertility,Wales,2035,36,1289
+high fertility,Wales,2035,37,1028
+high fertility,Wales,2035,38,928
+high fertility,Wales,2035,39,708
+high fertility,Wales,2035,40,611
+high fertility,Wales,2035,41,377
+high fertility,Wales,2035,42,273
+high fertility,Wales,2035,43,168
+high fertility,Wales,2035,44,77
+high fertility,Wales,2035,45,60
+high fertility,Wales,2035,46,83
+high fertility,Wales,2036,15,9
+high fertility,Wales,2036,16,31
+high fertility,Wales,2036,17,85
+high fertility,Wales,2036,18,179
+high fertility,Wales,2036,19,320
+high fertility,Wales,2036,20,527
+high fertility,Wales,2036,21,656
+high fertility,Wales,2036,22,803
+high fertility,Wales,2036,23,962
+high fertility,Wales,2036,24,1131
+high fertility,Wales,2036,25,1247
+high fertility,Wales,2036,26,1312
+high fertility,Wales,2036,27,1456
+high fertility,Wales,2036,28,1669
+high fertility,Wales,2036,29,1679
+high fertility,Wales,2036,30,1970
+high fertility,Wales,2036,31,2090
+high fertility,Wales,2036,32,1866
+high fertility,Wales,2036,33,1765
+high fertility,Wales,2036,34,1536
+high fertility,Wales,2036,35,1378
+high fertility,Wales,2036,36,1231
+high fertility,Wales,2036,37,1002
+high fertility,Wales,2036,38,939
+high fertility,Wales,2036,39,720
+high fertility,Wales,2036,40,616
+high fertility,Wales,2036,41,385
+high fertility,Wales,2036,42,277
+high fertility,Wales,2036,43,169
+high fertility,Wales,2036,44,80
+high fertility,Wales,2036,45,63
+high fertility,Wales,2036,46,85
+low fertility,England,2027,15,340
+low fertility,England,2027,16,657
+low fertility,England,2027,17,1661
+low fertility,England,2027,18,3193
+low fertility,England,2027,19,5717
+low fertility,England,2027,20,7941
+low fertility,England,2027,21,9670
+low fertility,England,2027,22,11353
+low fertility,England,2027,23,13592
+low fertility,England,2027,24,15936
+low fertility,England,2027,25,18543
+low fertility,England,2027,26,21863
+low fertility,England,2027,27,25539
+low fertility,England,2027,28,30357
+low fertility,England,2027,29,33719
+low fertility,England,2027,30,35999
+low fertility,England,2027,31,38869
+low fertility,England,2027,32,39058
+low fertility,England,2027,33,37762
+low fertility,England,2027,34,35849
+low fertility,England,2027,35,33208
+low fertility,England,2027,36,28324
+low fertility,England,2027,37,23231
+low fertility,England,2027,38,18569
+low fertility,England,2027,39,14851
+low fertility,England,2027,40,11200
+low fertility,England,2027,41,7649
+low fertility,England,2027,42,5121
+low fertility,England,2027,43,3050
+low fertility,England,2027,44,1767
+low fertility,England,2027,45,1024
+low fertility,England,2027,46,1828
+low fertility,England,2028,15,320
+low fertility,England,2028,16,631
+low fertility,England,2028,17,1598
+low fertility,England,2028,18,3045
+low fertility,England,2028,19,5539
+low fertility,England,2028,20,7905
+low fertility,England,2028,21,9426
+low fertility,England,2028,22,11087
+low fertility,England,2028,23,13426
+low fertility,England,2028,24,15569
+low fertility,England,2028,25,18076
+low fertility,England,2028,26,21035
+low fertility,England,2028,27,23944
+low fertility,England,2028,28,28497
+low fertility,England,2028,29,32220
+low fertility,England,2028,30,35624
+low fertility,England,2028,31,38581
+low fertility,England,2028,32,38009
+low fertility,England,2028,33,36984
+low fertility,England,2028,34,35108
+low fertility,England,2028,35,32452
+low fertility,England,2028,36,27960
+low fertility,England,2028,37,23123
+low fertility,England,2028,38,18387
+low fertility,England,2028,39,14808
+low fertility,England,2028,40,11481
+low fertility,England,2028,41,7789
+low fertility,England,2028,42,5258
+low fertility,England,2028,43,3123
+low fertility,England,2028,44,1790
+low fertility,England,2028,45,1031
+low fertility,England,2028,46,1831
+low fertility,England,2029,15,298
+low fertility,England,2029,16,595
+low fertility,England,2029,17,1534
+low fertility,England,2029,18,2932
+low fertility,England,2029,19,5287
+low fertility,England,2029,20,7782
+low fertility,England,2029,21,9389
+low fertility,England,2029,22,10817
+low fertility,England,2029,23,13123
+low fertility,England,2029,24,15393
+low fertility,England,2029,25,17859
+low fertility,England,2029,26,20526
+low fertility,England,2029,27,23065
+low fertility,England,2029,28,26758
+low fertility,England,2029,29,30290
+low fertility,England,2029,30,34513
+low fertility,England,2029,31,38220
+low fertility,England,2029,32,37768
+low fertility,England,2029,33,36034
+low fertility,England,2029,34,34424
+low fertility,England,2029,35,31897
+low fertility,England,2029,36,27355
+low fertility,England,2029,37,22851
+low fertility,England,2029,38,18321
+low fertility,England,2029,39,14679
+low fertility,England,2029,40,11631
+low fertility,England,2029,41,7992
+low fertility,England,2029,42,5360
+low fertility,England,2029,43,3210
+low fertility,England,2029,44,1835
+low fertility,England,2029,45,1046
+low fertility,England,2029,46,1846
+low fertility,England,2030,15,281
+low fertility,England,2030,16,555
+low fertility,England,2030,17,1451
+low fertility,England,2030,18,2823
+low fertility,England,2030,19,5104
+low fertility,England,2030,20,7584
+low fertility,England,2030,21,9291
+low fertility,England,2030,22,10827
+low fertility,England,2030,23,12870
+low fertility,England,2030,24,15126
+low fertility,England,2030,25,17843
+low fertility,England,2030,26,20285
+low fertility,England,2030,27,22515
+low fertility,England,2030,28,25788
+low fertility,England,2030,29,28462
+low fertility,England,2030,30,32918
+low fertility,England,2030,31,37091
+low fertility,England,2030,32,37470
+low fertility,England,2030,33,35859
+low fertility,England,2030,34,33594
+low fertility,England,2030,35,31364
+low fertility,England,2030,36,26896
+low fertility,England,2030,37,22364
+low fertility,England,2030,38,18111
+low fertility,England,2030,39,14630
+low fertility,England,2030,40,11734
+low fertility,England,2030,41,8118
+low fertility,England,2030,42,5515
+low fertility,England,2030,43,3281
+low fertility,England,2030,44,1891
+low fertility,England,2030,45,1075
+low fertility,England,2030,46,1877
+low fertility,England,2031,15,270
+low fertility,England,2031,16,526
+low fertility,England,2031,17,1360
+low fertility,England,2031,18,2678
+low fertility,England,2031,19,4930
+low fertility,England,2031,20,7496
+low fertility,England,2031,21,9106
+low fertility,England,2031,22,10774
+low fertility,England,2031,23,12952
+low fertility,England,2031,24,14921
+low fertility,England,2031,25,17637
+low fertility,England,2031,26,20279
+low fertility,England,2031,27,22263
+low fertility,England,2031,28,25192
+low fertility,England,2031,29,27454
+low fertility,England,2031,30,31437
+low fertility,England,2031,31,35460
+low fertility,England,2031,32,36443
+low fertility,England,2031,33,35648
+low fertility,England,2031,34,33498
+low fertility,England,2031,35,30673
+low fertility,England,2031,36,26469
+low fertility,England,2031,37,22007
+low fertility,England,2031,38,17740
+low fertility,England,2031,39,14474
+low fertility,England,2031,40,11937
+low fertility,England,2031,41,8217
+low fertility,England,2031,42,5620
+low fertility,England,2031,43,3387
+low fertility,England,2031,44,1939
+low fertility,England,2031,45,1112
+low fertility,England,2031,46,1936
+low fertility,England,2032,15,258
+low fertility,England,2032,16,506
+low fertility,England,2032,17,1290
+low fertility,England,2032,18,2516
+low fertility,England,2032,19,4687
+low fertility,England,2032,20,7401
+low fertility,England,2032,21,9015
+low fertility,England,2032,22,10579
+low fertility,England,2032,23,12907
+low fertility,England,2032,24,15038
+low fertility,England,2032,25,17428
+low fertility,England,2032,26,20077
+low fertility,England,2032,27,22290
+low fertility,England,2032,28,24949
+low fertility,England,2032,29,26866
+low fertility,England,2032,30,30840
+low fertility,England,2032,31,33934
+low fertility,England,2032,32,34910
+low fertility,England,2032,33,34734
+low fertility,England,2032,34,33357
+low fertility,England,2032,35,30636
+low fertility,England,2032,36,25931
+low fertility,England,2032,37,21695
+low fertility,England,2032,38,17487
+low fertility,England,2032,39,14203
+low fertility,England,2032,40,12065
+low fertility,England,2032,41,8373
+low fertility,England,2032,42,5698
+low fertility,England,2032,43,3457
+low fertility,England,2032,44,2005
+low fertility,England,2032,45,1142
+low fertility,England,2032,46,2005
+low fertility,England,2033,15,242
+low fertility,England,2033,16,482
+low fertility,England,2033,17,1241
+low fertility,England,2033,18,2386
+low fertility,England,2033,19,4402
+low fertility,England,2033,20,7181
+low fertility,England,2033,21,8898
+low fertility,England,2033,22,10468
+low fertility,England,2033,23,12669
+low fertility,England,2033,24,14982
+low fertility,England,2033,25,17561
+low fertility,England,2033,26,19833
+low fertility,England,2033,27,22060
+low fertility,England,2033,28,24966
+low fertility,England,2033,29,26598
+low fertility,England,2033,30,30629
+low fertility,England,2033,31,33286
+low fertility,England,2033,32,33409
+low fertility,England,2033,33,33272
+low fertility,England,2033,34,32497
+low fertility,England,2033,35,30499
+low fertility,England,2033,36,25893
+low fertility,England,2033,37,21251
+low fertility,England,2033,38,17236
+low fertility,England,2033,39,13997
+low fertility,England,2033,40,12072
+low fertility,England,2033,41,8461
+low fertility,England,2033,42,5805
+low fertility,England,2033,43,3504
+low fertility,England,2033,44,2046
+low fertility,England,2033,45,1180
+low fertility,England,2033,46,2059
+low fertility,England,2034,15,229
+low fertility,England,2034,16,454
+low fertility,England,2034,17,1185
+low fertility,England,2034,18,2299
+low fertility,England,2034,19,4184
+low fertility,England,2034,20,6899
+low fertility,England,2034,21,8650
+low fertility,England,2034,22,10350
+low fertility,England,2034,23,12557
+low fertility,England,2034,24,14731
+low fertility,England,2034,25,17527
+low fertility,England,2034,26,20017
+low fertility,England,2034,27,21828
+low fertility,England,2034,28,24750
+low fertility,England,2034,29,26657
+low fertility,England,2034,30,30835
+low fertility,England,2034,31,33118
+low fertility,England,2034,32,32834
+low fertility,England,2034,33,31907
+low fertility,England,2034,34,31192
+low fertility,England,2034,35,29770
+low fertility,England,2034,36,25824
+low fertility,England,2034,37,21258
+low fertility,England,2034,38,16914
+low fertility,England,2034,39,13822
+low fertility,England,2034,40,12157
+low fertility,England,2034,41,8482
+low fertility,England,2034,42,5877
+low fertility,England,2034,43,3577
+low fertility,England,2034,44,2078
+low fertility,England,2034,45,1207
+low fertility,England,2034,46,2132
+low fertility,England,2035,15,218
+low fertility,England,2035,16,432
+low fertility,England,2035,17,1121
+low fertility,England,2035,18,2209
+low fertility,England,2035,19,4057
+low fertility,England,2035,20,6717
+low fertility,England,2035,21,8342
+low fertility,England,2035,22,10098
+low fertility,England,2035,23,12458
+low fertility,England,2035,24,14653
+low fertility,England,2035,25,17318
+low fertility,England,2035,26,20072
+low fertility,England,2035,27,22131
+low fertility,England,2035,28,24606
+low fertility,England,2035,29,26551
+low fertility,England,2035,30,31478
+low fertility,England,2035,31,33457
+low fertility,England,2035,32,32787
+low fertility,England,2035,33,31474
+low fertility,England,2035,34,30027
+low fertility,England,2035,35,28683
+low fertility,England,2035,36,25300
+low fertility,England,2035,37,21277
+low fertility,England,2035,38,16981
+low fertility,England,2035,39,13614
+low fertility,England,2035,40,12288
+low fertility,England,2035,41,8573
+low fertility,England,2035,42,5912
+low fertility,England,2035,43,3634
+low fertility,England,2035,44,2129
+low fertility,England,2035,45,1230
+low fertility,England,2035,46,2187
+low fertility,England,2036,15,207
+low fertility,England,2036,16,415
+low fertility,England,2036,17,1073
+low fertility,England,2036,18,2102
+low fertility,England,2036,19,3919
+low fertility,England,2036,20,6650
+low fertility,England,2036,21,8146
+low fertility,England,2036,22,9770
+low fertility,England,2036,23,12191
+low fertility,England,2036,24,14578
+low fertility,England,2036,25,17319
+low fertility,England,2036,26,19915
+low fertility,England,2036,27,22280
+low fertility,England,2036,28,25043
+low fertility,England,2036,29,26503
+low fertility,England,2036,30,31876
+low fertility,England,2036,31,34245
+low fertility,England,2036,32,33213
+low fertility,England,2036,33,31518
+low fertility,England,2036,34,29707
+low fertility,England,2036,35,27696
+low fertility,England,2036,36,24450
+low fertility,England,2036,37,20906
+low fertility,England,2036,38,17044
+low fertility,England,2036,39,13706
+low fertility,England,2036,40,12380
+low fertility,England,2036,41,8690
+low fertility,England,2036,42,5993
+low fertility,England,2036,43,3666
+low fertility,England,2036,44,2169
+low fertility,England,2036,45,1263
+low fertility,England,2036,46,2236
+low fertility,Northern Ireland,2027,15,8
+low fertility,Northern Ireland,2027,16,20
+low fertility,Northern Ireland,2027,17,54
+low fertility,Northern Ireland,2027,18,101
+low fertility,Northern Ireland,2027,19,181
+low fertility,Northern Ireland,2027,20,265
+low fertility,Northern Ireland,2027,21,353
+low fertility,Northern Ireland,2027,22,414
+low fertility,Northern Ireland,2027,23,433
+low fertility,Northern Ireland,2027,24,470
+low fertility,Northern Ireland,2027,25,551
+low fertility,Northern Ireland,2027,26,667
+low fertility,Northern Ireland,2027,27,766
+low fertility,Northern Ireland,2027,28,1029
+low fertility,Northern Ireland,2027,29,1097
+low fertility,Northern Ireland,2027,30,1247
+low fertility,Northern Ireland,2027,31,1323
+low fertility,Northern Ireland,2027,32,1424
+low fertility,Northern Ireland,2027,33,1334
+low fertility,Northern Ireland,2027,34,1243
+low fertility,Northern Ireland,2027,35,1216
+low fertility,Northern Ireland,2027,36,1012
+low fertility,Northern Ireland,2027,37,827
+low fertility,Northern Ireland,2027,38,659
+low fertility,Northern Ireland,2027,39,485
+low fertility,Northern Ireland,2027,40,378
+low fertility,Northern Ireland,2027,41,250
+low fertility,Northern Ireland,2027,42,152
+low fertility,Northern Ireland,2027,43,105
+low fertility,Northern Ireland,2027,44,51
+low fertility,Northern Ireland,2027,45,26
+low fertility,Northern Ireland,2027,46,35
+low fertility,Northern Ireland,2028,15,8
+low fertility,Northern Ireland,2028,16,19
+low fertility,Northern Ireland,2028,17,52
+low fertility,Northern Ireland,2028,18,97
+low fertility,Northern Ireland,2028,19,178
+low fertility,Northern Ireland,2028,20,269
+low fertility,Northern Ireland,2028,21,351
+low fertility,Northern Ireland,2028,22,403
+low fertility,Northern Ireland,2028,23,430
+low fertility,Northern Ireland,2028,24,469
+low fertility,Northern Ireland,2028,25,535
+low fertility,Northern Ireland,2028,26,644
+low fertility,Northern Ireland,2028,27,710
+low fertility,Northern Ireland,2028,28,933
+low fertility,Northern Ireland,2028,29,1028
+low fertility,Northern Ireland,2028,30,1244
+low fertility,Northern Ireland,2028,31,1333
+low fertility,Northern Ireland,2028,32,1373
+low fertility,Northern Ireland,2028,33,1291
+low fertility,Northern Ireland,2028,34,1208
+low fertility,Northern Ireland,2028,35,1178
+low fertility,Northern Ireland,2028,36,989
+low fertility,Northern Ireland,2028,37,819
+low fertility,Northern Ireland,2028,38,646
+low fertility,Northern Ireland,2028,39,473
+low fertility,Northern Ireland,2028,40,381
+low fertility,Northern Ireland,2028,41,254
+low fertility,Northern Ireland,2028,42,156
+low fertility,Northern Ireland,2028,43,107
+low fertility,Northern Ireland,2028,44,52
+low fertility,Northern Ireland,2028,45,26
+low fertility,Northern Ireland,2028,46,34
+low fertility,Northern Ireland,2029,15,7
+low fertility,Northern Ireland,2029,16,18
+low fertility,Northern Ireland,2029,17,50
+low fertility,Northern Ireland,2029,18,93
+low fertility,Northern Ireland,2029,19,169
+low fertility,Northern Ireland,2029,20,268
+low fertility,Northern Ireland,2029,21,356
+low fertility,Northern Ireland,2029,22,401
+low fertility,Northern Ireland,2029,23,419
+low fertility,Northern Ireland,2029,24,466
+low fertility,Northern Ireland,2029,25,541
+low fertility,Northern Ireland,2029,26,627
+low fertility,Northern Ireland,2029,27,687
+low fertility,Northern Ireland,2029,28,866
+low fertility,Northern Ireland,2029,29,932
+low fertility,Northern Ireland,2029,30,1182
+low fertility,Northern Ireland,2029,31,1331
+low fertility,Northern Ireland,2029,32,1385
+low fertility,Northern Ireland,2029,33,1247
+low fertility,Northern Ireland,2029,34,1171
+low fertility,Northern Ireland,2029,35,1148
+low fertility,Northern Ireland,2029,36,959
+low fertility,Northern Ireland,2029,37,801
+low fertility,Northern Ireland,2029,38,640
+low fertility,Northern Ireland,2029,39,464
+low fertility,Northern Ireland,2029,40,378
+low fertility,Northern Ireland,2029,41,257
+low fertility,Northern Ireland,2029,42,159
+low fertility,Northern Ireland,2029,43,110
+low fertility,Northern Ireland,2029,44,53
+low fertility,Northern Ireland,2029,45,27
+low fertility,Northern Ireland,2029,46,35
+low fertility,Northern Ireland,2030,15,7
+low fertility,Northern Ireland,2030,16,17
+low fertility,Northern Ireland,2030,17,47
+low fertility,Northern Ireland,2030,18,89
+low fertility,Northern Ireland,2030,19,164
+low fertility,Northern Ireland,2030,20,260
+low fertility,Northern Ireland,2030,21,357
+low fertility,Northern Ireland,2030,22,409
+low fertility,Northern Ireland,2030,23,418
+low fertility,Northern Ireland,2030,24,456
+low fertility,Northern Ireland,2030,25,542
+low fertility,Northern Ireland,2030,26,633
+low fertility,Northern Ireland,2030,27,668
+low fertility,Northern Ireland,2030,28,837
+low fertility,Northern Ireland,2030,29,866
+low fertility,Northern Ireland,2030,30,1087
+low fertility,Northern Ireland,2030,31,1266
+low fertility,Northern Ireland,2030,32,1384
+low fertility,Northern Ireland,2030,33,1258
+low fertility,Northern Ireland,2030,34,1131
+low fertility,Northern Ireland,2030,35,1116
+low fertility,Northern Ireland,2030,36,935
+low fertility,Northern Ireland,2030,37,777
+low fertility,Northern Ireland,2030,38,626
+low fertility,Northern Ireland,2030,39,459
+low fertility,Northern Ireland,2030,40,377
+low fertility,Northern Ireland,2030,41,255
+low fertility,Northern Ireland,2030,42,161
+low fertility,Northern Ireland,2030,43,112
+low fertility,Northern Ireland,2030,44,54
+low fertility,Northern Ireland,2030,45,27
+low fertility,Northern Ireland,2030,46,35
+low fertility,Northern Ireland,2031,15,6
+low fertility,Northern Ireland,2031,16,16
+low fertility,Northern Ireland,2031,17,44
+low fertility,Northern Ireland,2031,18,85
+low fertility,Northern Ireland,2031,19,158
+low fertility,Northern Ireland,2031,20,257
+low fertility,Northern Ireland,2031,21,348
+low fertility,Northern Ireland,2031,22,412
+low fertility,Northern Ireland,2031,23,429
+low fertility,Northern Ireland,2031,24,458
+low fertility,Northern Ireland,2031,25,534
+low fertility,Northern Ireland,2031,26,635
+low fertility,Northern Ireland,2031,27,675
+low fertility,Northern Ireland,2031,28,814
+low fertility,Northern Ireland,2031,29,837
+low fertility,Northern Ireland,2031,30,1025
+low fertility,Northern Ireland,2031,31,1167
+low fertility,Northern Ireland,2031,32,1319
+low fertility,Northern Ireland,2031,33,1260
+low fertility,Northern Ireland,2031,34,1143
+low fertility,Northern Ireland,2031,35,1080
+low fertility,Northern Ireland,2031,36,909
+low fertility,Northern Ireland,2031,37,757
+low fertility,Northern Ireland,2031,38,608
+low fertility,Northern Ireland,2031,39,450
+low fertility,Northern Ireland,2031,40,381
+low fertility,Northern Ireland,2031,41,255
+low fertility,Northern Ireland,2031,42,160
+low fertility,Northern Ireland,2031,43,114
+low fertility,Northern Ireland,2031,44,55
+low fertility,Northern Ireland,2031,45,28
+low fertility,Northern Ireland,2031,46,36
+low fertility,Northern Ireland,2032,15,6
+low fertility,Northern Ireland,2032,16,15
+low fertility,Northern Ireland,2032,17,42
+low fertility,Northern Ireland,2032,18,80
+low fertility,Northern Ireland,2032,19,149
+low fertility,Northern Ireland,2032,20,254
+low fertility,Northern Ireland,2032,21,345
+low fertility,Northern Ireland,2032,22,403
+low fertility,Northern Ireland,2032,23,432
+low fertility,Northern Ireland,2032,24,470
+low fertility,Northern Ireland,2032,25,537
+low fertility,Northern Ireland,2032,26,626
+low fertility,Northern Ireland,2032,27,677
+low fertility,Northern Ireland,2032,28,823
+low fertility,Northern Ireland,2032,29,815
+low fertility,Northern Ireland,2032,30,1007
+low fertility,Northern Ireland,2032,31,1102
+low fertility,Northern Ireland,2032,32,1218
+low fertility,Northern Ireland,2032,33,1202
+low fertility,Northern Ireland,2032,34,1147
+low fertility,Northern Ireland,2032,35,1093
+low fertility,Northern Ireland,2032,36,881
+low fertility,Northern Ireland,2032,37,737
+low fertility,Northern Ireland,2032,38,593
+low fertility,Northern Ireland,2032,39,437
+low fertility,Northern Ireland,2032,40,381
+low fertility,Northern Ireland,2032,41,258
+low fertility,Northern Ireland,2032,42,160
+low fertility,Northern Ireland,2032,43,114
+low fertility,Northern Ireland,2032,44,56
+low fertility,Northern Ireland,2032,45,29
+low fertility,Northern Ireland,2032,46,37
+low fertility,Northern Ireland,2033,15,6
+low fertility,Northern Ireland,2033,16,14
+low fertility,Northern Ireland,2033,17,40
+low fertility,Northern Ireland,2033,18,76
+low fertility,Northern Ireland,2033,19,141
+low fertility,Northern Ireland,2033,20,245
+low fertility,Northern Ireland,2033,21,340
+low fertility,Northern Ireland,2033,22,399
+low fertility,Northern Ireland,2033,23,423
+low fertility,Northern Ireland,2033,24,474
+low fertility,Northern Ireland,2033,25,551
+low fertility,Northern Ireland,2033,26,629
+low fertility,Northern Ireland,2033,27,668
+low fertility,Northern Ireland,2033,28,827
+low fertility,Northern Ireland,2033,29,824
+low fertility,Northern Ireland,2033,30,996
+low fertility,Northern Ireland,2033,31,1083
+low fertility,Northern Ireland,2033,32,1150
+low fertility,Northern Ireland,2033,33,1110
+low fertility,Northern Ireland,2033,34,1094
+low fertility,Northern Ireland,2033,35,1096
+low fertility,Northern Ireland,2033,36,891
+low fertility,Northern Ireland,2033,37,715
+low fertility,Northern Ireland,2033,38,578
+low fertility,Northern Ireland,2033,39,427
+low fertility,Northern Ireland,2033,40,377
+low fertility,Northern Ireland,2033,41,258
+low fertility,Northern Ireland,2033,42,162
+low fertility,Northern Ireland,2033,43,114
+low fertility,Northern Ireland,2033,44,56
+low fertility,Northern Ireland,2033,45,29
+low fertility,Northern Ireland,2033,46,38
+low fertility,Northern Ireland,2034,15,5
+low fertility,Northern Ireland,2034,16,14
+low fertility,Northern Ireland,2034,17,38
+low fertility,Northern Ireland,2034,18,73
+low fertility,Northern Ireland,2034,19,134
+low fertility,Northern Ireland,2034,20,236
+low fertility,Northern Ireland,2034,21,329
+low fertility,Northern Ireland,2034,22,394
+low fertility,Northern Ireland,2034,23,419
+low fertility,Northern Ireland,2034,24,464
+low fertility,Northern Ireland,2034,25,556
+low fertility,Northern Ireland,2034,26,647
+low fertility,Northern Ireland,2034,27,673
+low fertility,Northern Ireland,2034,28,816
+low fertility,Northern Ireland,2034,29,829
+low fertility,Northern Ireland,2034,30,1024
+low fertility,Northern Ireland,2034,31,1072
+low fertility,Northern Ireland,2034,32,1132
+low fertility,Northern Ireland,2034,33,1051
+low fertility,Northern Ireland,2034,34,1013
+low fertility,Northern Ireland,2034,35,1048
+low fertility,Northern Ireland,2034,36,895
+low fertility,Northern Ireland,2034,37,724
+low fertility,Northern Ireland,2034,38,561
+low fertility,Northern Ireland,2034,39,416
+low fertility,Northern Ireland,2034,40,376
+low fertility,Northern Ireland,2034,41,256
+low fertility,Northern Ireland,2034,42,163
+low fertility,Northern Ireland,2034,43,115
+low fertility,Northern Ireland,2034,44,56
+low fertility,Northern Ireland,2034,45,29
+low fertility,Northern Ireland,2034,46,39
+low fertility,Northern Ireland,2035,15,5
+low fertility,Northern Ireland,2035,16,13
+low fertility,Northern Ireland,2035,17,36
+low fertility,Northern Ireland,2035,18,69
+low fertility,Northern Ireland,2035,19,130
+low fertility,Northern Ireland,2035,20,231
+low fertility,Northern Ireland,2035,21,318
+low fertility,Northern Ireland,2035,22,382
+low fertility,Northern Ireland,2035,23,415
+low fertility,Northern Ireland,2035,24,462
+low fertility,Northern Ireland,2035,25,547
+low fertility,Northern Ireland,2035,26,657
+low fertility,Northern Ireland,2035,27,695
+low fertility,Northern Ireland,2035,28,826
+low fertility,Northern Ireland,2035,29,823
+low fertility,Northern Ireland,2035,30,1049
+low fertility,Northern Ireland,2035,31,1106
+low fertility,Northern Ireland,2035,32,1125
+low fertility,Northern Ireland,2035,33,1038
+low fertility,Northern Ireland,2035,34,962
+low fertility,Northern Ireland,2035,35,974
+low fertility,Northern Ireland,2035,36,859
+low fertility,Northern Ireland,2035,37,730
+low fertility,Northern Ireland,2035,38,571
+low fertility,Northern Ireland,2035,39,406
+low fertility,Northern Ireland,2035,40,376
+low fertility,Northern Ireland,2035,41,257
+low fertility,Northern Ireland,2035,42,162
+low fertility,Northern Ireland,2035,43,116
+low fertility,Northern Ireland,2035,44,57
+low fertility,Northern Ireland,2035,45,29
+low fertility,Northern Ireland,2035,46,39
+low fertility,Northern Ireland,2036,15,5
+low fertility,Northern Ireland,2036,16,12
+low fertility,Northern Ireland,2036,17,34
+low fertility,Northern Ireland,2036,18,66
+low fertility,Northern Ireland,2036,19,124
+low fertility,Northern Ireland,2036,20,228
+low fertility,Northern Ireland,2036,21,312
+low fertility,Northern Ireland,2036,22,370
+low fertility,Northern Ireland,2036,23,404
+low fertility,Northern Ireland,2036,24,459
+low fertility,Northern Ireland,2036,25,548
+low fertility,Northern Ireland,2036,26,649
+low fertility,Northern Ireland,2036,27,708
+low fertility,Northern Ireland,2036,28,857
+low fertility,Northern Ireland,2036,29,836
+low fertility,Northern Ireland,2036,30,1058
+low fertility,Northern Ireland,2036,31,1136
+low fertility,Northern Ireland,2036,32,1164
+low fertility,Northern Ireland,2036,33,1035
+low fertility,Northern Ireland,2036,34,953
+low fertility,Northern Ireland,2036,35,928
+low fertility,Northern Ireland,2036,36,801
+low fertility,Northern Ireland,2036,37,703
+low fertility,Northern Ireland,2036,38,577
+low fertility,Northern Ireland,2036,39,414
+low fertility,Northern Ireland,2036,40,375
+low fertility,Northern Ireland,2036,41,257
+low fertility,Northern Ireland,2036,42,163
+low fertility,Northern Ireland,2036,43,116
+low fertility,Northern Ireland,2036,44,58
+low fertility,Northern Ireland,2036,45,30
+low fertility,Northern Ireland,2036,46,39
+low fertility,Scotland,2027,15,25
+low fertility,Scotland,2027,16,63
+low fertility,Scotland,2027,17,150
+low fertility,Scotland,2027,18,285
+low fertility,Scotland,2027,19,487
+low fertility,Scotland,2027,20,632
+low fertility,Scotland,2027,21,726
+low fertility,Scotland,2027,22,852
+low fertility,Scotland,2027,23,983
+low fertility,Scotland,2027,24,1212
+low fertility,Scotland,2027,25,1516
+low fertility,Scotland,2027,26,1933
+low fertility,Scotland,2027,27,2204
+low fertility,Scotland,2027,28,2477
+low fertility,Scotland,2027,29,2795
+low fertility,Scotland,2027,30,3073
+low fertility,Scotland,2027,31,3150
+low fertility,Scotland,2027,32,3103
+low fertility,Scotland,2027,33,2992
+low fertility,Scotland,2027,34,2989
+low fertility,Scotland,2027,35,2660
+low fertility,Scotland,2027,36,2209
+low fertility,Scotland,2027,37,1804
+low fertility,Scotland,2027,38,1443
+low fertility,Scotland,2027,39,1160
+low fertility,Scotland,2027,40,819
+low fertility,Scotland,2027,41,629
+low fertility,Scotland,2027,42,401
+low fertility,Scotland,2027,43,203
+low fertility,Scotland,2027,44,124
+low fertility,Scotland,2027,45,61
+low fertility,Scotland,2027,46,100
+low fertility,Scotland,2028,15,23
+low fertility,Scotland,2028,16,60
+low fertility,Scotland,2028,17,143
+low fertility,Scotland,2028,18,272
+low fertility,Scotland,2028,19,470
+low fertility,Scotland,2028,20,623
+low fertility,Scotland,2028,21,712
+low fertility,Scotland,2028,22,832
+low fertility,Scotland,2028,23,927
+low fertility,Scotland,2028,24,1146
+low fertility,Scotland,2028,25,1438
+low fertility,Scotland,2028,26,1792
+low fertility,Scotland,2028,27,2127
+low fertility,Scotland,2028,28,2477
+low fertility,Scotland,2028,29,2737
+low fertility,Scotland,2028,30,3032
+low fertility,Scotland,2028,31,3152
+low fertility,Scotland,2028,32,3034
+low fertility,Scotland,2028,33,2887
+low fertility,Scotland,2028,34,2889
+low fertility,Scotland,2028,35,2586
+low fertility,Scotland,2028,36,2204
+low fertility,Scotland,2028,37,1810
+low fertility,Scotland,2028,38,1419
+low fertility,Scotland,2028,39,1160
+low fertility,Scotland,2028,40,836
+low fertility,Scotland,2028,41,627
+low fertility,Scotland,2028,42,407
+low fertility,Scotland,2028,43,206
+low fertility,Scotland,2028,44,124
+low fertility,Scotland,2028,45,61
+low fertility,Scotland,2028,46,102
+low fertility,Scotland,2029,15,22
+low fertility,Scotland,2029,16,56
+low fertility,Scotland,2029,17,135
+low fertility,Scotland,2029,18,259
+low fertility,Scotland,2029,19,448
+low fertility,Scotland,2029,20,611
+low fertility,Scotland,2029,21,702
+low fertility,Scotland,2029,22,817
+low fertility,Scotland,2029,23,906
+low fertility,Scotland,2029,24,1082
+low fertility,Scotland,2029,25,1375
+low fertility,Scotland,2029,26,1701
+low fertility,Scotland,2029,27,1974
+low fertility,Scotland,2029,28,2393
+low fertility,Scotland,2029,29,2739
+low fertility,Scotland,2029,30,3010
+low fertility,Scotland,2029,31,3114
+low fertility,Scotland,2029,32,3039
+low fertility,Scotland,2029,33,2826
+low fertility,Scotland,2029,34,2790
+low fertility,Scotland,2029,35,2508
+low fertility,Scotland,2029,36,2145
+low fertility,Scotland,2029,37,1808
+low fertility,Scotland,2029,38,1425
+low fertility,Scotland,2029,39,1142
+low fertility,Scotland,2029,40,850
+low fertility,Scotland,2029,41,641
+low fertility,Scotland,2029,42,407
+low fertility,Scotland,2029,43,210
+low fertility,Scotland,2029,44,126
+low fertility,Scotland,2029,45,62
+low fertility,Scotland,2029,46,102
+low fertility,Scotland,2030,15,20
+low fertility,Scotland,2030,16,53
+low fertility,Scotland,2030,17,127
+low fertility,Scotland,2030,18,245
+low fertility,Scotland,2030,19,429
+low fertility,Scotland,2030,20,595
+low fertility,Scotland,2030,21,693
+low fertility,Scotland,2030,22,810
+low fertility,Scotland,2030,23,894
+low fertility,Scotland,2030,24,1064
+low fertility,Scotland,2030,25,1312
+low fertility,Scotland,2030,26,1628
+low fertility,Scotland,2030,27,1876
+low fertility,Scotland,2030,28,2223
+low fertility,Scotland,2030,29,2649
+low fertility,Scotland,2030,30,3057
+low fertility,Scotland,2030,31,3098
+low fertility,Scotland,2030,32,3009
+low fertility,Scotland,2030,33,2837
+low fertility,Scotland,2030,34,2737
+low fertility,Scotland,2030,35,2431
+low fertility,Scotland,2030,36,2083
+low fertility,Scotland,2030,37,1761
+low fertility,Scotland,2030,38,1424
+low fertility,Scotland,2030,39,1148
+low fertility,Scotland,2030,40,852
+low fertility,Scotland,2030,41,653
+low fertility,Scotland,2030,42,417
+low fertility,Scotland,2030,43,210
+low fertility,Scotland,2030,44,129
+low fertility,Scotland,2030,45,63
+low fertility,Scotland,2030,46,103
+low fertility,Scotland,2031,15,19
+low fertility,Scotland,2031,16,50
+low fertility,Scotland,2031,17,120
+low fertility,Scotland,2031,18,232
+low fertility,Scotland,2031,19,407
+low fertility,Scotland,2031,20,583
+low fertility,Scotland,2031,21,679
+low fertility,Scotland,2031,22,804
+low fertility,Scotland,2031,23,892
+low fertility,Scotland,2031,24,1057
+low fertility,Scotland,2031,25,1299
+low fertility,Scotland,2031,26,1556
+low fertility,Scotland,2031,27,1798
+low fertility,Scotland,2031,28,2115
+low fertility,Scotland,2031,29,2464
+low fertility,Scotland,2031,30,3005
+low fertility,Scotland,2031,31,3154
+low fertility,Scotland,2031,32,3002
+low fertility,Scotland,2031,33,2816
+low fertility,Scotland,2031,34,2755
+low fertility,Scotland,2031,35,2391
+low fertility,Scotland,2031,36,2021
+low fertility,Scotland,2031,37,1712
+low fertility,Scotland,2031,38,1389
+low fertility,Scotland,2031,39,1149
+low fertility,Scotland,2031,40,875
+low fertility,Scotland,2031,41,657
+low fertility,Scotland,2031,42,427
+low fertility,Scotland,2031,43,216
+low fertility,Scotland,2031,44,130
+low fertility,Scotland,2031,45,64
+low fertility,Scotland,2031,46,105
+low fertility,Scotland,2032,15,18
+low fertility,Scotland,2032,16,47
+low fertility,Scotland,2032,17,113
+low fertility,Scotland,2032,18,219
+low fertility,Scotland,2032,19,387
+low fertility,Scotland,2032,20,566
+low fertility,Scotland,2032,21,667
+low fertility,Scotland,2032,22,790
+low fertility,Scotland,2032,23,888
+low fertility,Scotland,2032,24,1056
+low fertility,Scotland,2032,25,1293
+low fertility,Scotland,2032,26,1543
+low fertility,Scotland,2032,27,1722
+low fertility,Scotland,2032,28,2031
+low fertility,Scotland,2032,29,2348
+low fertility,Scotland,2032,30,2843
+low fertility,Scotland,2032,31,3106
+low fertility,Scotland,2032,32,3061
+low fertility,Scotland,2032,33,2814
+low fertility,Scotland,2032,34,2739
+low fertility,Scotland,2032,35,2410
+low fertility,Scotland,2032,36,1991
+low fertility,Scotland,2032,37,1665
+low fertility,Scotland,2032,38,1353
+low fertility,Scotland,2032,39,1123
+low fertility,Scotland,2032,40,894
+low fertility,Scotland,2032,41,676
+low fertility,Scotland,2032,42,430
+low fertility,Scotland,2032,43,222
+low fertility,Scotland,2032,44,134
+low fertility,Scotland,2032,45,65
+low fertility,Scotland,2032,46,108
+low fertility,Scotland,2033,15,17
+low fertility,Scotland,2033,16,44
+low fertility,Scotland,2033,17,108
+low fertility,Scotland,2033,18,207
+low fertility,Scotland,2033,19,365
+low fertility,Scotland,2033,20,549
+low fertility,Scotland,2033,21,647
+low fertility,Scotland,2033,22,775
+low fertility,Scotland,2033,23,871
+low fertility,Scotland,2033,24,1050
+low fertility,Scotland,2033,25,1292
+low fertility,Scotland,2033,26,1535
+low fertility,Scotland,2033,27,1707
+low fertility,Scotland,2033,28,1944
+low fertility,Scotland,2033,29,2255
+low fertility,Scotland,2033,30,2750
+low fertility,Scotland,2033,31,2939
+low fertility,Scotland,2033,32,3014
+low fertility,Scotland,2033,33,2868
+low fertility,Scotland,2033,34,2736
+low fertility,Scotland,2033,35,2396
+low fertility,Scotland,2033,36,2007
+low fertility,Scotland,2033,37,1640
+low fertility,Scotland,2033,38,1315
+low fertility,Scotland,2033,39,1093
+low fertility,Scotland,2033,40,891
+low fertility,Scotland,2033,41,691
+low fertility,Scotland,2033,42,442
+low fertility,Scotland,2033,43,224
+low fertility,Scotland,2033,44,137
+low fertility,Scotland,2033,45,67
+low fertility,Scotland,2033,46,109
+low fertility,Scotland,2034,15,16
+low fertility,Scotland,2034,16,41
+low fertility,Scotland,2034,17,101
+low fertility,Scotland,2034,18,198
+low fertility,Scotland,2034,19,346
+low fertility,Scotland,2034,20,530
+low fertility,Scotland,2034,21,629
+low fertility,Scotland,2034,22,754
+low fertility,Scotland,2034,23,857
+low fertility,Scotland,2034,24,1033
+low fertility,Scotland,2034,25,1286
+low fertility,Scotland,2034,26,1537
+low fertility,Scotland,2034,27,1701
+low fertility,Scotland,2034,28,1931
+low fertility,Scotland,2034,29,2163
+low fertility,Scotland,2034,30,2686
+low fertility,Scotland,2034,31,2848
+low fertility,Scotland,2034,32,2857
+low fertility,Scotland,2034,33,2829
+low fertility,Scotland,2034,34,2794
+low fertility,Scotland,2034,35,2398
+low fertility,Scotland,2034,36,1999
+low fertility,Scotland,2034,37,1656
+low fertility,Scotland,2034,38,1298
+low fertility,Scotland,2034,39,1065
+low fertility,Scotland,2034,40,887
+low fertility,Scotland,2034,41,690
+low fertility,Scotland,2034,42,453
+low fertility,Scotland,2034,43,230
+low fertility,Scotland,2034,44,138
+low fertility,Scotland,2034,45,68
+low fertility,Scotland,2034,46,112
+low fertility,Scotland,2035,15,15
+low fertility,Scotland,2035,16,40
+low fertility,Scotland,2035,17,95
+low fertility,Scotland,2035,18,187
+low fertility,Scotland,2035,19,332
+low fertility,Scotland,2035,20,515
+low fertility,Scotland,2035,21,610
+low fertility,Scotland,2035,22,736
+low fertility,Scotland,2035,23,836
+low fertility,Scotland,2035,24,1019
+low fertility,Scotland,2035,25,1271
+low fertility,Scotland,2035,26,1538
+low fertility,Scotland,2035,27,1711
+low fertility,Scotland,2035,28,1934
+low fertility,Scotland,2035,29,2158
+low fertility,Scotland,2035,30,2625
+low fertility,Scotland,2035,31,2791
+low fertility,Scotland,2035,32,2779
+low fertility,Scotland,2035,33,2692
+low fertility,Scotland,2035,34,2766
+low fertility,Scotland,2035,35,2457
+low fertility,Scotland,2035,36,2008
+low fertility,Scotland,2035,37,1655
+low fertility,Scotland,2035,38,1315
+low fertility,Scotland,2035,39,1054
+low fertility,Scotland,2035,40,884
+low fertility,Scotland,2035,41,689
+low fertility,Scotland,2035,42,454
+low fertility,Scotland,2035,43,237
+low fertility,Scotland,2035,44,143
+low fertility,Scotland,2035,45,69
+low fertility,Scotland,2035,46,116
+low fertility,Scotland,2036,15,14
+low fertility,Scotland,2036,16,38
+low fertility,Scotland,2036,17,91
+low fertility,Scotland,2036,18,176
+low fertility,Scotland,2036,19,316
+low fertility,Scotland,2036,20,505
+low fertility,Scotland,2036,21,594
+low fertility,Scotland,2036,22,715
+low fertility,Scotland,2036,23,818
+low fertility,Scotland,2036,24,998
+low fertility,Scotland,2036,25,1261
+low fertility,Scotland,2036,26,1526
+low fertility,Scotland,2036,27,1719
+low fertility,Scotland,2036,28,1952
+low fertility,Scotland,2036,29,2170
+low fertility,Scotland,2036,30,2663
+low fertility,Scotland,2036,31,2736
+low fertility,Scotland,2036,32,2731
+low fertility,Scotland,2036,33,2626
+low fertility,Scotland,2036,34,2640
+low fertility,Scotland,2036,35,2440
+low fertility,Scotland,2036,36,2063
+low fertility,Scotland,2036,37,1667
+low fertility,Scotland,2036,38,1319
+low fertility,Scotland,2036,39,1071
+low fertility,Scotland,2036,40,895
+low fertility,Scotland,2036,41,689
+low fertility,Scotland,2036,42,455
+low fertility,Scotland,2036,43,238
+low fertility,Scotland,2036,44,147
+low fertility,Scotland,2036,45,72
+low fertility,Scotland,2036,46,118
+low fertility,Wales,2027,15,12
+low fertility,Wales,2027,16,40
+low fertility,Wales,2027,17,103
+low fertility,Wales,2027,18,213
+low fertility,Wales,2027,19,365
+low fertility,Wales,2027,20,470
+low fertility,Wales,2027,21,596
+low fertility,Wales,2027,22,720
+low fertility,Wales,2027,23,806
+low fertility,Wales,2027,24,913
+low fertility,Wales,2027,25,987
+low fertility,Wales,2027,26,1062
+low fertility,Wales,2027,27,1243
+low fertility,Wales,2027,28,1533
+low fertility,Wales,2027,29,1665
+low fertility,Wales,2027,30,1734
+low fertility,Wales,2027,31,1824
+low fertility,Wales,2027,32,1737
+low fertility,Wales,2027,33,1697
+low fertility,Wales,2027,34,1519
+low fertility,Wales,2027,35,1382
+low fertility,Wales,2027,36,1155
+low fertility,Wales,2027,37,875
+low fertility,Wales,2027,38,798
+low fertility,Wales,2027,39,607
+low fertility,Wales,2027,40,429
+low fertility,Wales,2027,41,259
+low fertility,Wales,2027,42,178
+low fertility,Wales,2027,43,104
+low fertility,Wales,2027,44,48
+low fertility,Wales,2027,45,38
+low fertility,Wales,2027,46,52
+low fertility,Wales,2028,15,11
+low fertility,Wales,2028,16,38
+low fertility,Wales,2028,17,100
+low fertility,Wales,2028,18,202
+low fertility,Wales,2028,19,352
+low fertility,Wales,2028,20,471
+low fertility,Wales,2028,21,570
+low fertility,Wales,2028,22,694
+low fertility,Wales,2028,23,812
+low fertility,Wales,2028,24,904
+low fertility,Wales,2028,25,974
+low fertility,Wales,2028,26,1031
+low fertility,Wales,2028,27,1147
+low fertility,Wales,2028,28,1409
+low fertility,Wales,2028,29,1564
+low fertility,Wales,2028,30,1713
+low fertility,Wales,2028,31,1812
+low fertility,Wales,2028,32,1676
+low fertility,Wales,2028,33,1663
+low fertility,Wales,2028,34,1473
+low fertility,Wales,2028,35,1333
+low fertility,Wales,2028,36,1158
+low fertility,Wales,2028,37,879
+low fertility,Wales,2028,38,782
+low fertility,Wales,2028,39,606
+low fertility,Wales,2028,40,445
+low fertility,Wales,2028,41,264
+low fertility,Wales,2028,42,185
+low fertility,Wales,2028,43,107
+low fertility,Wales,2028,44,48
+low fertility,Wales,2028,45,38
+low fertility,Wales,2028,46,52
+low fertility,Wales,2029,15,10
+low fertility,Wales,2029,16,36
+low fertility,Wales,2029,17,96
+low fertility,Wales,2029,18,195
+low fertility,Wales,2029,19,334
+low fertility,Wales,2029,20,462
+low fertility,Wales,2029,21,572
+low fertility,Wales,2029,22,664
+low fertility,Wales,2029,23,783
+low fertility,Wales,2029,24,912
+low fertility,Wales,2029,25,976
+low fertility,Wales,2029,26,1018
+low fertility,Wales,2029,27,1115
+low fertility,Wales,2029,28,1302
+low fertility,Wales,2029,29,1440
+low fertility,Wales,2029,30,1630
+low fertility,Wales,2029,31,1791
+low fertility,Wales,2029,32,1666
+low fertility,Wales,2029,33,1606
+low fertility,Wales,2029,34,1445
+low fertility,Wales,2029,35,1298
+low fertility,Wales,2029,36,1118
+low fertility,Wales,2029,37,883
+low fertility,Wales,2029,38,787
+low fertility,Wales,2029,39,595
+low fertility,Wales,2029,40,451
+low fertility,Wales,2029,41,273
+low fertility,Wales,2029,42,189
+low fertility,Wales,2029,43,112
+low fertility,Wales,2029,44,50
+low fertility,Wales,2029,45,38
+low fertility,Wales,2029,46,53
+low fertility,Wales,2030,15,10
+low fertility,Wales,2030,16,33
+low fertility,Wales,2030,17,90
+low fertility,Wales,2030,18,187
+low fertility,Wales,2030,19,324
+low fertility,Wales,2030,20,449
+low fertility,Wales,2030,21,565
+low fertility,Wales,2030,22,672
+low fertility,Wales,2030,23,755
+low fertility,Wales,2030,24,886
+low fertility,Wales,2030,25,996
+low fertility,Wales,2030,26,1021
+low fertility,Wales,2030,27,1102
+low fertility,Wales,2030,28,1267
+low fertility,Wales,2030,29,1332
+low fertility,Wales,2030,30,1523
+low fertility,Wales,2030,31,1708
+low fertility,Wales,2030,32,1649
+low fertility,Wales,2030,33,1599
+low fertility,Wales,2030,34,1398
+low fertility,Wales,2030,35,1276
+low fertility,Wales,2030,36,1089
+low fertility,Wales,2030,37,852
+low fertility,Wales,2030,38,790
+low fertility,Wales,2030,39,598
+low fertility,Wales,2030,40,450
+low fertility,Wales,2030,41,278
+low fertility,Wales,2030,42,197
+low fertility,Wales,2030,43,114
+low fertility,Wales,2030,44,52
+low fertility,Wales,2030,45,40
+low fertility,Wales,2030,46,54
+low fertility,Wales,2031,15,9
+low fertility,Wales,2031,16,31
+low fertility,Wales,2031,17,84
+low fertility,Wales,2031,18,177
+low fertility,Wales,2031,19,312
+low fertility,Wales,2031,20,448
+low fertility,Wales,2031,21,554
+low fertility,Wales,2031,22,669
+low fertility,Wales,2031,23,770
+low fertility,Wales,2031,24,861
+low fertility,Wales,2031,25,973
+low fertility,Wales,2031,26,1044
+low fertility,Wales,2031,27,1107
+low fertility,Wales,2031,28,1255
+low fertility,Wales,2031,29,1298
+low fertility,Wales,2031,30,1429
+low fertility,Wales,2031,31,1598
+low fertility,Wales,2031,32,1576
+low fertility,Wales,2031,33,1585
+low fertility,Wales,2031,34,1394
+low fertility,Wales,2031,35,1237
+low fertility,Wales,2031,36,1071
+low fertility,Wales,2031,37,830
+low fertility,Wales,2031,38,763
+low fertility,Wales,2031,39,601
+low fertility,Wales,2031,40,462
+low fertility,Wales,2031,41,279
+low fertility,Wales,2031,42,201
+low fertility,Wales,2031,43,119
+low fertility,Wales,2031,44,53
+low fertility,Wales,2031,45,42
+low fertility,Wales,2031,46,56
+low fertility,Wales,2032,15,9
+low fertility,Wales,2032,16,30
+low fertility,Wales,2032,17,79
+low fertility,Wales,2032,18,165
+low fertility,Wales,2032,19,296
+low fertility,Wales,2032,20,444
+low fertility,Wales,2032,21,553
+low fertility,Wales,2032,22,657
+low fertility,Wales,2032,23,769
+low fertility,Wales,2032,24,881
+low fertility,Wales,2032,25,944
+low fertility,Wales,2032,26,1021
+low fertility,Wales,2032,27,1133
+low fertility,Wales,2032,28,1263
+low fertility,Wales,2032,29,1288
+low fertility,Wales,2032,30,1413
+low fertility,Wales,2032,31,1503
+low fertility,Wales,2032,32,1478
+low fertility,Wales,2032,33,1518
+low fertility,Wales,2032,34,1385
+low fertility,Wales,2032,35,1235
+low fertility,Wales,2032,36,1040
+low fertility,Wales,2032,37,818
+low fertility,Wales,2032,38,745
+low fertility,Wales,2032,39,581
+low fertility,Wales,2032,40,474
+low fertility,Wales,2032,41,286
+low fertility,Wales,2032,42,201
+low fertility,Wales,2032,43,122
+low fertility,Wales,2032,44,56
+low fertility,Wales,2032,45,43
+low fertility,Wales,2032,46,58
+low fertility,Wales,2033,15,8
+low fertility,Wales,2033,16,29
+low fertility,Wales,2033,17,77
+low fertility,Wales,2033,18,156
+low fertility,Wales,2033,19,276
+low fertility,Wales,2033,20,431
+low fertility,Wales,2033,21,547
+low fertility,Wales,2033,22,656
+low fertility,Wales,2033,23,754
+low fertility,Wales,2033,24,878
+low fertility,Wales,2033,25,964
+low fertility,Wales,2033,26,991
+low fertility,Wales,2033,27,1109
+low fertility,Wales,2033,28,1292
+low fertility,Wales,2033,29,1296
+low fertility,Wales,2033,30,1419
+low fertility,Wales,2033,31,1486
+low fertility,Wales,2033,32,1390
+low fertility,Wales,2033,33,1423
+low fertility,Wales,2033,34,1325
+low fertility,Wales,2033,35,1227
+low fertility,Wales,2033,36,1039
+low fertility,Wales,2033,37,794
+low fertility,Wales,2033,38,734
+low fertility,Wales,2033,39,567
+low fertility,Wales,2033,40,468
+low fertility,Wales,2033,41,294
+low fertility,Wales,2033,42,207
+low fertility,Wales,2033,43,122
+low fertility,Wales,2033,44,57
+low fertility,Wales,2033,45,45
+low fertility,Wales,2033,46,60
+low fertility,Wales,2034,15,8
+low fertility,Wales,2034,16,27
+low fertility,Wales,2034,17,73
+low fertility,Wales,2034,18,151
+low fertility,Wales,2034,19,261
+low fertility,Wales,2034,20,414
+low fertility,Wales,2034,21,533
+low fertility,Wales,2034,22,650
+low fertility,Wales,2034,23,755
+low fertility,Wales,2034,24,863
+low fertility,Wales,2034,25,960
+low fertility,Wales,2034,26,1013
+low fertility,Wales,2034,27,1078
+low fertility,Wales,2034,28,1266
+low fertility,Wales,2034,29,1327
+low fertility,Wales,2034,30,1448
+low fertility,Wales,2034,31,1495
+low fertility,Wales,2034,32,1376
+low fertility,Wales,2034,33,1341
+low fertility,Wales,2034,34,1245
+low fertility,Wales,2034,35,1176
+low fertility,Wales,2034,36,1033
+low fertility,Wales,2034,37,795
+low fertility,Wales,2034,38,714
+low fertility,Wales,2034,39,560
+low fertility,Wales,2034,40,467
+low fertility,Wales,2034,41,291
+low fertility,Wales,2034,42,212
+low fertility,Wales,2034,43,126
+low fertility,Wales,2034,44,57
+low fertility,Wales,2034,45,46
+low fertility,Wales,2034,46,63
+low fertility,Wales,2035,15,7
+low fertility,Wales,2035,16,25
+low fertility,Wales,2035,17,68
+low fertility,Wales,2035,18,144
+low fertility,Wales,2035,19,254
+low fertility,Wales,2035,20,403
+low fertility,Wales,2035,21,513
+low fertility,Wales,2035,22,635
+low fertility,Wales,2035,23,750
+low fertility,Wales,2035,24,867
+low fertility,Wales,2035,25,945
+low fertility,Wales,2035,26,1014
+low fertility,Wales,2035,27,1107
+low fertility,Wales,2035,28,1237
+low fertility,Wales,2035,29,1307
+low fertility,Wales,2035,30,1507
+low fertility,Wales,2035,31,1530
+low fertility,Wales,2035,32,1389
+low fertility,Wales,2035,33,1332
+low fertility,Wales,2035,34,1178
+low fertility,Wales,2035,35,1109
+low fertility,Wales,2035,36,995
+low fertility,Wales,2035,37,793
+low fertility,Wales,2035,38,716
+low fertility,Wales,2035,39,547
+low fertility,Wales,2035,40,472
+low fertility,Wales,2035,41,291
+low fertility,Wales,2035,42,211
+low fertility,Wales,2035,43,130
+low fertility,Wales,2035,44,59
+low fertility,Wales,2035,45,46
+low fertility,Wales,2035,46,64
+low fertility,Wales,2036,15,7
+low fertility,Wales,2036,16,24
+low fertility,Wales,2036,17,65
+low fertility,Wales,2036,18,137
+low fertility,Wales,2036,19,245
+low fertility,Wales,2036,20,402
+low fertility,Wales,2036,21,501
+low fertility,Wales,2036,22,614
+low fertility,Wales,2036,23,735
+low fertility,Wales,2036,24,864
+low fertility,Wales,2036,25,953
+low fertility,Wales,2036,26,1003
+low fertility,Wales,2036,27,1113
+low fertility,Wales,2036,28,1275
+low fertility,Wales,2036,29,1283
+low fertility,Wales,2036,30,1506
+low fertility,Wales,2036,31,1597
+low fertility,Wales,2036,32,1426
+low fertility,Wales,2036,33,1349
+low fertility,Wales,2036,34,1174
+low fertility,Wales,2036,35,1053
+low fertility,Wales,2036,36,941
+low fertility,Wales,2036,37,766
+low fertility,Wales,2036,38,717
+low fertility,Wales,2036,39,550
+low fertility,Wales,2036,40,471
+low fertility,Wales,2036,41,295
+low fertility,Wales,2036,42,212
+low fertility,Wales,2036,43,129
+low fertility,Wales,2036,44,61
+low fertility,Wales,2036,45,48
+low fertility,Wales,2036,46,65
+principal,England,2027,15,353
+principal,England,2027,16,683
+principal,England,2027,17,1725
+principal,England,2027,18,3315
+principal,England,2027,19,5936
+principal,England,2027,20,8245
+principal,England,2027,21,10040
+principal,England,2027,22,11787
+principal,England,2027,23,14112
+principal,England,2027,24,16546
+principal,England,2027,25,19254
+principal,England,2027,26,22701
+principal,England,2027,27,26517
+principal,England,2027,28,31520
+principal,England,2027,29,35011
+principal,England,2027,30,37380
+principal,England,2027,31,40360
+principal,England,2027,32,40556
+principal,England,2027,33,39211
+principal,England,2027,34,37225
+principal,England,2027,35,34482
+principal,England,2027,36,29411
+principal,England,2027,37,24123
+principal,England,2027,38,19281
+principal,England,2027,39,15421
+principal,England,2027,40,11631
+principal,England,2027,41,7943
+principal,England,2027,42,5318
+principal,England,2027,43,3167
+principal,England,2027,44,1835
+principal,England,2027,45,1064
+principal,England,2027,46,1899
+principal,England,2028,15,338
+principal,England,2028,16,665
+principal,England,2028,17,1685
+principal,England,2028,18,3211
+principal,England,2028,19,5842
+principal,England,2028,20,8339
+principal,England,2028,21,9944
+principal,England,2028,22,11696
+principal,England,2028,23,14163
+principal,England,2028,24,16423
+principal,England,2028,25,19069
+principal,England,2028,26,22190
+principal,England,2028,27,25260
+principal,England,2028,28,30062
+principal,England,2028,29,33989
+principal,England,2028,30,37583
+principal,England,2028,31,40702
+principal,England,2028,32,40099
+principal,England,2028,33,39017
+principal,England,2028,34,37038
+principal,England,2028,35,34236
+principal,England,2028,36,29497
+principal,England,2028,37,24394
+principal,England,2028,38,19398
+principal,England,2028,39,15622
+principal,England,2028,40,12113
+principal,England,2028,41,8217
+principal,England,2028,42,5547
+principal,England,2028,43,3295
+principal,England,2028,44,1889
+principal,England,2028,45,1088
+principal,England,2028,46,1932
+principal,England,2029,15,319
+principal,England,2029,16,636
+principal,England,2029,17,1642
+principal,England,2029,18,3138
+principal,England,2029,19,5660
+principal,England,2029,20,8332
+principal,England,2029,21,10052
+principal,England,2029,22,11581
+principal,England,2029,23,14050
+principal,England,2029,24,16480
+principal,England,2029,25,19120
+principal,England,2029,26,21977
+principal,England,2029,27,24695
+principal,England,2029,28,28649
+principal,England,2029,29,32429
+principal,England,2029,30,36953
+principal,England,2029,31,40921
+principal,England,2029,32,40437
+principal,England,2029,33,38581
+principal,England,2029,34,36858
+principal,England,2029,35,34152
+principal,England,2029,36,29289
+principal,England,2029,37,24466
+principal,England,2029,38,19616
+principal,England,2029,39,15717
+principal,England,2029,40,12454
+principal,England,2029,41,8557
+principal,England,2029,42,5739
+principal,England,2029,43,3437
+principal,England,2029,44,1965
+principal,England,2029,45,1120
+principal,England,2029,46,1977
+principal,England,2030,15,306
+principal,England,2030,16,603
+principal,England,2030,17,1576
+principal,England,2030,18,3066
+principal,England,2030,19,5544
+principal,England,2030,20,8238
+principal,England,2030,21,10092
+principal,England,2030,22,11761
+principal,England,2030,23,13980
+principal,England,2030,24,16431
+principal,England,2030,25,19382
+principal,England,2030,26,22034
+principal,England,2030,27,24457
+principal,England,2030,28,28012
+principal,England,2030,29,30917
+principal,England,2030,30,35760
+principal,England,2030,31,40293
+principal,England,2030,32,40705
+principal,England,2030,33,38954
+principal,England,2030,34,36494
+principal,England,2030,35,34072
+principal,England,2030,36,29218
+principal,England,2030,37,24295
+principal,England,2030,38,19674
+principal,England,2030,39,15893
+principal,England,2030,40,12748
+principal,England,2030,41,8820
+principal,England,2030,42,5991
+principal,England,2030,43,3565
+principal,England,2030,44,2055
+principal,England,2030,45,1168
+principal,England,2030,46,2040
+principal,England,2031,15,298
+principal,England,2031,16,579
+principal,England,2031,17,1498
+principal,England,2031,18,2949
+principal,England,2031,19,5429
+principal,England,2031,20,8255
+principal,England,2031,21,10029
+principal,England,2031,22,11866
+principal,England,2031,23,14263
+principal,England,2031,24,16432
+principal,England,2031,25,19423
+principal,England,2031,26,22332
+principal,England,2031,27,24518
+principal,England,2031,28,27743
+principal,England,2031,29,30235
+principal,England,2031,30,34622
+principal,England,2031,31,39053
+principal,England,2031,32,40136
+principal,England,2031,33,39260
+principal,England,2031,34,36892
+principal,England,2031,35,33780
+principal,England,2031,36,29151
+principal,England,2031,37,24237
+principal,England,2031,38,19537
+principal,England,2031,39,15941
+principal,England,2031,40,13147
+principal,England,2031,41,9050
+principal,England,2031,42,6190
+principal,England,2031,43,3730
+principal,England,2031,44,2136
+principal,England,2031,45,1224
+principal,England,2031,46,2132
+principal,England,2032,15,287
+principal,England,2032,16,564
+principal,England,2032,17,1438
+principal,England,2032,18,2804
+principal,England,2032,19,5224
+principal,England,2032,20,8250
+principal,England,2032,21,10048
+principal,England,2032,22,11791
+principal,England,2032,23,14386
+principal,England,2032,24,16761
+principal,England,2032,25,19425
+principal,England,2032,26,22378
+principal,England,2032,27,24844
+principal,England,2032,28,27808
+principal,England,2032,29,29944
+principal,England,2032,30,34375
+principal,England,2032,31,37824
+principal,England,2032,32,38911
+principal,England,2032,33,38715
+principal,England,2032,34,37181
+principal,England,2032,35,34148
+principal,England,2032,36,28904
+principal,England,2032,37,24182
+principal,England,2032,38,19492
+principal,England,2032,39,15831
+principal,England,2032,40,13449
+principal,England,2032,41,9334
+principal,England,2032,42,6352
+principal,England,2032,43,3854
+principal,England,2032,44,2235
+principal,England,2032,45,1273
+principal,England,2032,46,2235
+principal,England,2033,15,273
+principal,England,2033,16,544
+principal,England,2033,17,1400
+principal,England,2033,18,2692
+principal,England,2033,19,4967
+principal,England,2033,20,8103
+principal,England,2033,21,10040
+principal,England,2033,22,11812
+principal,England,2033,23,14295
+principal,England,2033,24,16904
+principal,England,2033,25,19815
+principal,England,2033,26,22378
+principal,England,2033,27,24891
+principal,England,2033,28,28170
+principal,England,2033,29,30011
+principal,England,2033,30,34561
+principal,England,2033,31,37559
+principal,England,2033,32,37698
+principal,England,2033,33,37543
+principal,England,2033,34,36669
+principal,England,2033,35,34415
+principal,England,2033,36,29217
+principal,England,2033,37,23979
+principal,England,2033,38,19448
+principal,England,2033,39,15794
+principal,England,2033,40,13622
+principal,England,2033,41,9548
+principal,England,2033,42,6551
+principal,England,2033,43,3954
+principal,England,2033,44,2309
+principal,England,2033,45,1332
+principal,England,2033,46,2323
+principal,England,2034,15,261
+principal,England,2034,16,517
+principal,England,2034,17,1351
+principal,England,2034,18,2622
+principal,England,2034,19,4770
+principal,England,2034,20,7866
+principal,England,2034,21,9862
+principal,England,2034,22,11801
+principal,England,2034,23,14317
+principal,England,2034,24,16797
+principal,England,2034,25,19984
+principal,England,2034,26,22823
+principal,England,2034,27,24888
+principal,England,2034,28,28220
+principal,England,2034,29,30394
+principal,England,2034,30,35158
+principal,England,2034,31,37763
+principal,England,2034,32,37438
+principal,England,2034,33,36381
+principal,England,2034,34,35566
+principal,England,2034,35,33944
+principal,England,2034,36,29445
+principal,England,2034,37,24239
+principal,England,2034,38,19286
+principal,England,2034,39,15760
+principal,England,2034,40,13862
+principal,England,2034,41,9672
+principal,England,2034,42,6701
+principal,England,2034,43,4078
+principal,England,2034,44,2370
+principal,England,2034,45,1376
+principal,England,2034,46,2431
+principal,England,2035,15,251
+principal,England,2035,16,495
+principal,England,2035,17,1287
+principal,England,2035,18,2536
+principal,England,2035,19,4657
+principal,England,2035,20,7711
+principal,England,2035,21,9577
+principal,England,2035,22,11593
+principal,England,2035,23,14302
+principal,England,2035,24,16822
+principal,England,2035,25,19882
+principal,England,2035,26,23044
+principal,England,2035,27,25408
+principal,England,2035,28,28249
+principal,England,2035,29,30482
+principal,England,2035,30,36139
+principal,England,2035,31,38411
+principal,England,2035,32,37641
+principal,England,2035,33,36134
+principal,England,2035,34,34473
+principal,England,2035,35,32930
+principal,England,2035,36,29046
+principal,England,2035,37,24428
+principal,England,2035,38,19495
+principal,England,2035,39,15629
+principal,England,2035,40,14108
+principal,England,2035,41,9842
+principal,England,2035,42,6788
+principal,England,2035,43,4172
+principal,England,2035,44,2444
+principal,England,2035,45,1412
+principal,England,2035,46,2511
+principal,England,2036,15,239
+principal,England,2036,16,478
+principal,England,2036,17,1237
+principal,England,2036,18,2423
+principal,England,2036,19,4518
+principal,England,2036,20,7665
+principal,England,2036,21,9390
+principal,England,2036,22,11261
+principal,England,2036,23,14052
+principal,England,2036,24,16804
+principal,England,2036,25,19963
+principal,England,2036,26,22955
+principal,England,2036,27,25682
+principal,England,2036,28,28866
+principal,England,2036,29,30550
+principal,England,2036,30,36743
+principal,England,2036,31,39474
+principal,England,2036,32,38284
+principal,England,2036,33,36330
+principal,England,2036,34,34243
+principal,England,2036,35,31925
+principal,England,2036,36,28183
+principal,England,2036,37,24098
+principal,England,2036,38,19647
+principal,England,2036,39,15798
+principal,England,2036,40,14270
+principal,England,2036,41,10017
+principal,England,2036,42,6908
+principal,England,2036,43,4226
+principal,England,2036,44,2500
+principal,England,2036,45,1456
+principal,England,2036,46,2577
+principal,Northern Ireland,2027,15,8
+principal,Northern Ireland,2027,16,20
+principal,Northern Ireland,2027,17,56
+principal,Northern Ireland,2027,18,105
+principal,Northern Ireland,2027,19,187
+principal,Northern Ireland,2027,20,274
+principal,Northern Ireland,2027,21,365
+principal,Northern Ireland,2027,22,428
+principal,Northern Ireland,2027,23,448
+principal,Northern Ireland,2027,24,486
+principal,Northern Ireland,2027,25,569
+principal,Northern Ireland,2027,26,690
+principal,Northern Ireland,2027,27,791
+principal,Northern Ireland,2027,28,1064
+principal,Northern Ireland,2027,29,1134
+principal,Northern Ireland,2027,30,1289
+principal,Northern Ireland,2027,31,1367
+principal,Northern Ireland,2027,32,1472
+principal,Northern Ireland,2027,33,1378
+principal,Northern Ireland,2027,34,1285
+principal,Northern Ireland,2027,35,1256
+principal,Northern Ireland,2027,36,1045
+principal,Northern Ireland,2027,37,855
+principal,Northern Ireland,2027,38,681
+principal,Northern Ireland,2027,39,501
+principal,Northern Ireland,2027,40,391
+principal,Northern Ireland,2027,41,258
+principal,Northern Ireland,2027,42,158
+principal,Northern Ireland,2027,43,109
+principal,Northern Ireland,2027,44,52
+principal,Northern Ireland,2027,45,27
+principal,Northern Ireland,2027,46,36
+principal,Northern Ireland,2028,15,8
+principal,Northern Ireland,2028,16,20
+principal,Northern Ireland,2028,17,54
+principal,Northern Ireland,2028,18,101
+principal,Northern Ireland,2028,19,186
+principal,Northern Ireland,2028,20,282
+principal,Northern Ireland,2028,21,368
+principal,Northern Ireland,2028,22,423
+principal,Northern Ireland,2028,23,450
+principal,Northern Ireland,2028,24,492
+principal,Northern Ireland,2028,25,561
+principal,Northern Ireland,2028,26,675
+principal,Northern Ireland,2028,27,744
+principal,Northern Ireland,2028,28,977
+principal,Northern Ireland,2028,29,1077
+principal,Northern Ireland,2028,30,1304
+principal,Northern Ireland,2028,31,1397
+principal,Northern Ireland,2028,32,1439
+principal,Northern Ireland,2028,33,1353
+principal,Northern Ireland,2028,34,1265
+principal,Northern Ireland,2028,35,1234
+principal,Northern Ireland,2028,36,1036
+principal,Northern Ireland,2028,37,858
+principal,Northern Ireland,2028,38,677
+principal,Northern Ireland,2028,39,495
+principal,Northern Ireland,2028,40,400
+principal,Northern Ireland,2028,41,267
+principal,Northern Ireland,2028,42,163
+principal,Northern Ireland,2028,43,113
+principal,Northern Ireland,2028,44,54
+principal,Northern Ireland,2028,45,27
+principal,Northern Ireland,2028,46,36
+principal,Northern Ireland,2029,15,8
+principal,Northern Ireland,2029,16,19
+principal,Northern Ireland,2029,17,53
+principal,Northern Ireland,2029,18,99
+principal,Northern Ireland,2029,19,180
+principal,Northern Ireland,2029,20,285
+principal,Northern Ireland,2029,21,378
+principal,Northern Ireland,2029,22,426
+principal,Northern Ireland,2029,23,444
+principal,Northern Ireland,2029,24,494
+principal,Northern Ireland,2029,25,574
+principal,Northern Ireland,2029,26,665
+principal,Northern Ireland,2029,27,729
+principal,Northern Ireland,2029,28,919
+principal,Northern Ireland,2029,29,990
+principal,Northern Ireland,2029,30,1254
+principal,Northern Ireland,2029,31,1413
+principal,Northern Ireland,2029,32,1470
+principal,Northern Ireland,2029,33,1323
+principal,Northern Ireland,2029,34,1243
+principal,Northern Ireland,2029,35,1219
+principal,Northern Ireland,2029,36,1018
+principal,Northern Ireland,2029,37,850
+principal,Northern Ireland,2029,38,680
+principal,Northern Ireland,2029,39,492
+principal,Northern Ireland,2029,40,401
+principal,Northern Ireland,2029,41,273
+principal,Northern Ireland,2029,42,169
+principal,Northern Ireland,2029,43,116
+principal,Northern Ireland,2029,44,56
+principal,Northern Ireland,2029,45,28
+principal,Northern Ireland,2029,46,37
+principal,Northern Ireland,2030,15,7
+principal,Northern Ireland,2030,16,18
+principal,Northern Ireland,2030,17,50
+principal,Northern Ireland,2030,18,96
+principal,Northern Ireland,2030,19,176
+principal,Northern Ireland,2030,20,280
+principal,Northern Ireland,2030,21,384
+principal,Northern Ireland,2030,22,440
+principal,Northern Ireland,2030,23,450
+principal,Northern Ireland,2030,24,490
+principal,Northern Ireland,2030,25,583
+principal,Northern Ireland,2030,26,681
+principal,Northern Ireland,2030,27,718
+principal,Northern Ireland,2030,28,900
+principal,Northern Ireland,2030,29,931
+principal,Northern Ireland,2030,30,1169
+principal,Northern Ireland,2030,31,1361
+principal,Northern Ireland,2030,32,1489
+principal,Northern Ireland,2030,33,1353
+principal,Northern Ireland,2030,34,1217
+principal,Northern Ireland,2030,35,1200
+principal,Northern Ireland,2030,36,1005
+principal,Northern Ireland,2030,37,835
+principal,Northern Ireland,2030,38,674
+principal,Northern Ireland,2030,39,494
+principal,Northern Ireland,2030,40,405
+principal,Northern Ireland,2030,41,274
+principal,Northern Ireland,2030,42,173
+principal,Northern Ireland,2030,43,121
+principal,Northern Ireland,2030,44,58
+principal,Northern Ireland,2030,45,29
+principal,Northern Ireland,2030,46,38
+principal,Northern Ireland,2031,15,7
+principal,Northern Ireland,2031,16,17
+principal,Northern Ireland,2031,17,48
+principal,Northern Ireland,2031,18,92
+principal,Northern Ireland,2031,19,172
+principal,Northern Ireland,2031,20,280
+principal,Northern Ireland,2031,21,379
+principal,Northern Ireland,2031,22,449
+principal,Northern Ireland,2031,23,467
+principal,Northern Ireland,2031,24,499
+principal,Northern Ireland,2031,25,581
+principal,Northern Ireland,2031,26,691
+principal,Northern Ireland,2031,27,735
+principal,Northern Ireland,2031,28,887
+principal,Northern Ireland,2031,29,912
+principal,Northern Ireland,2031,30,1116
+principal,Northern Ireland,2031,31,1271
+principal,Northern Ireland,2031,32,1437
+principal,Northern Ireland,2031,33,1372
+principal,Northern Ireland,2031,34,1246
+principal,Northern Ireland,2031,35,1176
+principal,Northern Ireland,2031,36,990
+principal,Northern Ireland,2031,37,825
+principal,Northern Ireland,2031,38,662
+principal,Northern Ireland,2031,39,490
+principal,Northern Ireland,2031,40,415
+principal,Northern Ireland,2031,41,278
+principal,Northern Ireland,2031,42,174
+principal,Northern Ireland,2031,43,124
+principal,Northern Ireland,2031,44,60
+principal,Northern Ireland,2031,45,30
+principal,Northern Ireland,2031,46,39
+principal,Northern Ireland,2032,15,7
+principal,Northern Ireland,2032,16,17
+principal,Northern Ireland,2032,17,46
+principal,Northern Ireland,2032,18,88
+principal,Northern Ireland,2032,19,164
+principal,Northern Ireland,2032,20,280
+principal,Northern Ireland,2032,21,380
+principal,Northern Ireland,2032,22,443
+principal,Northern Ireland,2032,23,476
+principal,Northern Ireland,2032,24,518
+principal,Northern Ireland,2032,25,591
+principal,Northern Ireland,2032,26,689
+principal,Northern Ireland,2032,27,746
+principal,Northern Ireland,2032,28,907
+principal,Northern Ireland,2032,29,898
+principal,Northern Ireland,2032,30,1109
+principal,Northern Ireland,2032,31,1214
+principal,Northern Ireland,2032,32,1341
+principal,Northern Ireland,2032,33,1324
+principal,Northern Ireland,2032,34,1263
+principal,Northern Ireland,2032,35,1204
+principal,Northern Ireland,2032,36,970
+principal,Northern Ireland,2032,37,812
+principal,Northern Ireland,2032,38,654
+principal,Northern Ireland,2032,39,481
+principal,Northern Ireland,2032,40,419
+principal,Northern Ireland,2032,41,285
+principal,Northern Ireland,2032,42,177
+principal,Northern Ireland,2032,43,125
+principal,Northern Ireland,2032,44,62
+principal,Northern Ireland,2032,45,32
+principal,Northern Ireland,2032,46,41
+principal,Northern Ireland,2033,15,6
+principal,Northern Ireland,2033,16,16
+principal,Northern Ireland,2033,17,45
+principal,Northern Ireland,2033,18,85
+principal,Northern Ireland,2033,19,157
+principal,Northern Ireland,2033,20,273
+principal,Northern Ireland,2033,21,379
+principal,Northern Ireland,2033,22,444
+principal,Northern Ireland,2033,23,471
+principal,Northern Ireland,2033,24,528
+principal,Northern Ireland,2033,25,614
+principal,Northern Ireland,2033,26,701
+principal,Northern Ireland,2033,27,744
+principal,Northern Ireland,2033,28,921
+principal,Northern Ireland,2033,29,919
+principal,Northern Ireland,2033,30,1110
+principal,Northern Ireland,2033,31,1206
+principal,Northern Ireland,2033,32,1281
+principal,Northern Ireland,2033,33,1237
+principal,Northern Ireland,2033,34,1220
+principal,Northern Ireland,2033,35,1221
+principal,Northern Ireland,2033,36,993
+principal,Northern Ireland,2033,37,796
+principal,Northern Ireland,2033,38,644
+principal,Northern Ireland,2033,39,475
+principal,Northern Ireland,2033,40,420
+principal,Northern Ireland,2033,41,288
+principal,Northern Ireland,2033,42,181
+principal,Northern Ireland,2033,43,127
+principal,Northern Ireland,2033,44,62
+principal,Northern Ireland,2033,45,32
+principal,Northern Ireland,2033,46,43
+principal,Northern Ireland,2034,15,6
+principal,Northern Ireland,2034,16,15
+principal,Northern Ireland,2034,17,43
+principal,Northern Ireland,2034,18,82
+principal,Northern Ireland,2034,19,151
+principal,Northern Ireland,2034,20,265
+principal,Northern Ireland,2034,21,370
+principal,Northern Ireland,2034,22,443
+principal,Northern Ireland,2034,23,472
+principal,Northern Ireland,2034,24,522
+principal,Northern Ireland,2034,25,626
+principal,Northern Ireland,2034,26,728
+principal,Northern Ireland,2034,27,757
+principal,Northern Ireland,2034,28,919
+principal,Northern Ireland,2034,29,933
+principal,Northern Ireland,2034,30,1152
+principal,Northern Ireland,2034,31,1207
+principal,Northern Ireland,2034,32,1273
+principal,Northern Ireland,2034,33,1182
+principal,Northern Ireland,2034,34,1139
+principal,Northern Ireland,2034,35,1179
+principal,Northern Ireland,2034,36,1007
+principal,Northern Ireland,2034,37,815
+principal,Northern Ireland,2034,38,631
+principal,Northern Ireland,2034,39,468
+principal,Northern Ireland,2034,40,424
+principal,Northern Ireland,2034,41,288
+principal,Northern Ireland,2034,42,183
+principal,Northern Ireland,2034,43,130
+principal,Northern Ireland,2034,44,63
+principal,Northern Ireland,2034,45,33
+principal,Northern Ireland,2034,46,44
+principal,Northern Ireland,2035,15,6
+principal,Northern Ireland,2035,16,15
+principal,Northern Ireland,2035,17,41
+principal,Northern Ireland,2035,18,78
+principal,Northern Ireland,2035,19,147
+principal,Northern Ireland,2035,20,261
+principal,Northern Ireland,2035,21,360
+principal,Northern Ireland,2035,22,432
+principal,Northern Ireland,2035,23,470
+principal,Northern Ireland,2035,24,523
+principal,Northern Ireland,2035,25,620
+principal,Northern Ireland,2035,26,744
+principal,Northern Ireland,2035,27,787
+principal,Northern Ireland,2035,28,935
+principal,Northern Ireland,2035,29,931
+principal,Northern Ireland,2035,30,1187
+principal,Northern Ireland,2035,31,1252
+principal,Northern Ireland,2035,32,1274
+principal,Northern Ireland,2035,33,1175
+principal,Northern Ireland,2035,34,1089
+principal,Northern Ireland,2035,35,1102
+principal,Northern Ireland,2035,36,973
+principal,Northern Ireland,2035,37,827
+principal,Northern Ireland,2035,38,646
+principal,Northern Ireland,2035,39,459
+principal,Northern Ireland,2035,40,425
+principal,Northern Ireland,2035,41,291
+principal,Northern Ireland,2035,42,183
+principal,Northern Ireland,2035,43,131
+principal,Northern Ireland,2035,44,65
+principal,Northern Ireland,2035,45,33
+principal,Northern Ireland,2035,46,44
+principal,Northern Ireland,2036,15,5
+principal,Northern Ireland,2036,16,14
+principal,Northern Ireland,2036,17,39
+principal,Northern Ireland,2036,18,75
+principal,Northern Ireland,2036,19,141
+principal,Northern Ireland,2036,20,259
+principal,Northern Ireland,2036,21,354
+principal,Northern Ireland,2036,22,420
+principal,Northern Ireland,2036,23,459
+principal,Northern Ireland,2036,24,521
+principal,Northern Ireland,2036,25,622
+principal,Northern Ireland,2036,26,737
+principal,Northern Ireland,2036,27,804
+principal,Northern Ireland,2036,28,973
+principal,Northern Ireland,2036,29,949
+principal,Northern Ireland,2036,30,1202
+principal,Northern Ireland,2036,31,1290
+principal,Northern Ireland,2036,32,1321
+principal,Northern Ireland,2036,33,1175
+principal,Northern Ireland,2036,34,1082
+principal,Northern Ireland,2036,35,1054
+principal,Northern Ireland,2036,36,910
+principal,Northern Ireland,2036,37,799
+principal,Northern Ireland,2036,38,655
+principal,Northern Ireland,2036,39,470
+principal,Northern Ireland,2036,40,426
+principal,Northern Ireland,2036,41,292
+principal,Northern Ireland,2036,42,185
+principal,Northern Ireland,2036,43,132
+principal,Northern Ireland,2036,44,65
+principal,Northern Ireland,2036,45,34
+principal,Northern Ireland,2036,46,45
+principal,Scotland,2027,15,26
+principal,Scotland,2027,16,66
+principal,Scotland,2027,17,157
+principal,Scotland,2027,18,298
+principal,Scotland,2027,19,508
+principal,Scotland,2027,20,659
+principal,Scotland,2027,21,757
+principal,Scotland,2027,22,889
+principal,Scotland,2027,23,1026
+principal,Scotland,2027,24,1264
+principal,Scotland,2027,25,1582
+principal,Scotland,2027,26,2017
+principal,Scotland,2027,27,2300
+principal,Scotland,2027,28,2585
+principal,Scotland,2027,29,2916
+principal,Scotland,2027,30,3206
+principal,Scotland,2027,31,3286
+principal,Scotland,2027,32,3238
+principal,Scotland,2027,33,3122
+principal,Scotland,2027,34,3119
+principal,Scotland,2027,35,2775
+principal,Scotland,2027,36,2305
+principal,Scotland,2027,37,1883
+principal,Scotland,2027,38,1506
+principal,Scotland,2027,39,1210
+principal,Scotland,2027,40,855
+principal,Scotland,2027,41,656
+principal,Scotland,2027,42,418
+principal,Scotland,2027,43,212
+principal,Scotland,2027,44,130
+principal,Scotland,2027,45,64
+principal,Scotland,2027,46,104
+principal,Scotland,2028,15,25
+principal,Scotland,2028,16,63
+principal,Scotland,2028,17,152
+principal,Scotland,2028,18,289
+principal,Scotland,2028,19,499
+principal,Scotland,2028,20,661
+principal,Scotland,2028,21,756
+principal,Scotland,2028,22,884
+principal,Scotland,2028,23,984
+principal,Scotland,2028,24,1217
+principal,Scotland,2028,25,1527
+principal,Scotland,2028,26,1903
+principal,Scotland,2028,27,2260
+principal,Scotland,2028,28,2631
+principal,Scotland,2028,29,2907
+principal,Scotland,2028,30,3221
+principal,Scotland,2028,31,3348
+principal,Scotland,2028,32,3223
+principal,Scotland,2028,33,3066
+principal,Scotland,2028,34,3069
+principal,Scotland,2028,35,2747
+principal,Scotland,2028,36,2341
+principal,Scotland,2028,37,1923
+principal,Scotland,2028,38,1507
+principal,Scotland,2028,39,1232
+principal,Scotland,2028,40,888
+principal,Scotland,2028,41,666
+principal,Scotland,2028,42,433
+principal,Scotland,2028,43,219
+principal,Scotland,2028,44,132
+principal,Scotland,2028,45,65
+principal,Scotland,2028,46,108
+principal,Scotland,2029,15,23
+principal,Scotland,2029,16,61
+principal,Scotland,2029,17,145
+principal,Scotland,2029,18,280
+principal,Scotland,2029,19,484
+principal,Scotland,2029,20,660
+principal,Scotland,2029,21,758
+principal,Scotland,2029,22,882
+principal,Scotland,2029,23,979
+principal,Scotland,2029,24,1168
+principal,Scotland,2029,25,1485
+principal,Scotland,2029,26,1837
+principal,Scotland,2029,27,2132
+principal,Scotland,2029,28,2585
+principal,Scotland,2029,29,2958
+principal,Scotland,2029,30,3252
+principal,Scotland,2029,31,3364
+principal,Scotland,2029,32,3283
+principal,Scotland,2029,33,3052
+principal,Scotland,2029,34,3014
+principal,Scotland,2029,35,2709
+principal,Scotland,2029,36,2317
+principal,Scotland,2029,37,1953
+principal,Scotland,2029,38,1539
+principal,Scotland,2029,39,1233
+principal,Scotland,2029,40,918
+principal,Scotland,2029,41,692
+principal,Scotland,2029,42,439
+principal,Scotland,2029,43,227
+principal,Scotland,2029,44,136
+principal,Scotland,2029,45,66
+principal,Scotland,2029,46,110
+principal,Scotland,2030,15,22
+principal,Scotland,2030,16,58
+principal,Scotland,2030,17,140
+principal,Scotland,2030,18,269
+principal,Scotland,2030,19,470
+principal,Scotland,2030,20,653
+principal,Scotland,2030,21,760
+principal,Scotland,2030,22,889
+principal,Scotland,2030,23,981
+principal,Scotland,2030,24,1167
+principal,Scotland,2030,25,1440
+principal,Scotland,2030,26,1787
+principal,Scotland,2030,27,2058
+principal,Scotland,2030,28,2439
+principal,Scotland,2030,29,2906
+principal,Scotland,2030,30,3355
+principal,Scotland,2030,31,3400
+principal,Scotland,2030,32,3303
+principal,Scotland,2030,33,3113
+principal,Scotland,2030,34,3003
+principal,Scotland,2030,35,2668
+principal,Scotland,2030,36,2286
+principal,Scotland,2030,37,1933
+principal,Scotland,2030,38,1563
+principal,Scotland,2030,39,1259
+principal,Scotland,2030,40,935
+principal,Scotland,2030,41,717
+principal,Scotland,2030,42,458
+principal,Scotland,2030,43,231
+principal,Scotland,2030,44,141
+principal,Scotland,2030,45,69
+principal,Scotland,2030,46,113
+principal,Scotland,2031,15,22
+principal,Scotland,2031,16,55
+principal,Scotland,2031,17,133
+principal,Scotland,2031,18,259
+principal,Scotland,2031,19,453
+principal,Scotland,2031,20,649
+principal,Scotland,2031,21,756
+principal,Scotland,2031,22,896
+principal,Scotland,2031,23,994
+principal,Scotland,2031,24,1177
+principal,Scotland,2031,25,1446
+principal,Scotland,2031,26,1733
+principal,Scotland,2031,27,2002
+principal,Scotland,2031,28,2355
+principal,Scotland,2031,29,2743
+principal,Scotland,2031,30,3346
+principal,Scotland,2031,31,3512
+principal,Scotland,2031,32,3342
+principal,Scotland,2031,33,3136
+principal,Scotland,2031,34,3067
+principal,Scotland,2031,35,2662
+principal,Scotland,2031,36,2251
+principal,Scotland,2031,37,1907
+principal,Scotland,2031,38,1547
+principal,Scotland,2031,39,1279
+principal,Scotland,2031,40,974
+principal,Scotland,2031,41,732
+principal,Scotland,2031,42,475
+principal,Scotland,2031,43,241
+principal,Scotland,2031,44,144
+principal,Scotland,2031,45,72
+principal,Scotland,2031,46,117
+principal,Scotland,2032,15,20
+principal,Scotland,2032,16,53
+principal,Scotland,2032,17,128
+principal,Scotland,2032,18,247
+principal,Scotland,2032,19,436
+principal,Scotland,2032,20,639
+principal,Scotland,2032,21,752
+principal,Scotland,2032,22,891
+principal,Scotland,2032,23,1001
+principal,Scotland,2032,24,1191
+principal,Scotland,2032,25,1458
+principal,Scotland,2032,26,1740
+principal,Scotland,2032,27,1942
+principal,Scotland,2032,28,2291
+principal,Scotland,2032,29,2648
+principal,Scotland,2032,30,3207
+principal,Scotland,2032,31,3503
+principal,Scotland,2032,32,3452
+principal,Scotland,2032,33,3173
+principal,Scotland,2032,34,3089
+principal,Scotland,2032,35,2718
+principal,Scotland,2032,36,2246
+principal,Scotland,2032,37,1878
+principal,Scotland,2032,38,1526
+principal,Scotland,2032,39,1266
+principal,Scotland,2032,40,1009
+principal,Scotland,2032,41,762
+principal,Scotland,2032,42,485
+principal,Scotland,2032,43,250
+principal,Scotland,2032,44,151
+principal,Scotland,2032,45,73
+principal,Scotland,2032,46,122
+principal,Scotland,2033,15,19
+principal,Scotland,2033,16,51
+principal,Scotland,2033,17,123
+principal,Scotland,2033,18,237
+principal,Scotland,2033,19,417
+principal,Scotland,2033,20,628
+principal,Scotland,2033,21,740
+principal,Scotland,2033,22,886
+principal,Scotland,2033,23,996
+principal,Scotland,2033,24,1200
+principal,Scotland,2033,25,1476
+principal,Scotland,2033,26,1754
+principal,Scotland,2033,27,1950
+principal,Scotland,2033,28,2221
+principal,Scotland,2033,29,2576
+principal,Scotland,2033,30,3143
+principal,Scotland,2033,31,3358
+principal,Scotland,2033,32,3443
+principal,Scotland,2033,33,3277
+principal,Scotland,2033,34,3126
+principal,Scotland,2033,35,2738
+principal,Scotland,2033,36,2293
+principal,Scotland,2033,37,1874
+principal,Scotland,2033,38,1503
+principal,Scotland,2033,39,1249
+principal,Scotland,2033,40,1018
+principal,Scotland,2033,41,790
+principal,Scotland,2033,42,505
+principal,Scotland,2033,43,255
+principal,Scotland,2033,44,157
+principal,Scotland,2033,45,76
+principal,Scotland,2033,46,124
+principal,Scotland,2034,15,19
+principal,Scotland,2034,16,48
+principal,Scotland,2034,17,117
+principal,Scotland,2034,18,229
+principal,Scotland,2034,19,400
+principal,Scotland,2034,20,613
+principal,Scotland,2034,21,727
+principal,Scotland,2034,22,872
+principal,Scotland,2034,23,990
+principal,Scotland,2034,24,1193
+principal,Scotland,2034,25,1486
+principal,Scotland,2034,26,1775
+principal,Scotland,2034,27,1965
+principal,Scotland,2034,28,2231
+principal,Scotland,2034,29,2499
+principal,Scotland,2034,30,3104
+principal,Scotland,2034,31,3291
+principal,Scotland,2034,32,3301
+principal,Scotland,2034,33,3269
+principal,Scotland,2034,34,3229
+principal,Scotland,2034,35,2771
+principal,Scotland,2034,36,2310
+principal,Scotland,2034,37,1913
+principal,Scotland,2034,38,1500
+principal,Scotland,2034,39,1230
+principal,Scotland,2034,40,1025
+principal,Scotland,2034,41,797
+principal,Scotland,2034,42,523
+principal,Scotland,2034,43,266
+principal,Scotland,2034,44,160
+principal,Scotland,2034,45,79
+principal,Scotland,2034,46,130
+principal,Scotland,2035,15,18
+principal,Scotland,2035,16,46
+principal,Scotland,2035,17,110
+principal,Scotland,2035,18,218
+principal,Scotland,2035,19,387
+principal,Scotland,2035,20,600
+principal,Scotland,2035,21,710
+principal,Scotland,2035,22,857
+principal,Scotland,2035,23,974
+principal,Scotland,2035,24,1186
+principal,Scotland,2035,25,1480
+principal,Scotland,2035,26,1790
+principal,Scotland,2035,27,1992
+principal,Scotland,2035,28,2251
+principal,Scotland,2035,29,2513
+principal,Scotland,2035,30,3056
+principal,Scotland,2035,31,3250
+principal,Scotland,2035,32,3235
+principal,Scotland,2035,33,3135
+principal,Scotland,2035,34,3221
+principal,Scotland,2035,35,2861
+principal,Scotland,2035,36,2338
+principal,Scotland,2035,37,1927
+principal,Scotland,2035,38,1531
+principal,Scotland,2035,39,1228
+principal,Scotland,2035,40,1029
+principal,Scotland,2035,41,802
+principal,Scotland,2035,42,529
+principal,Scotland,2035,43,276
+principal,Scotland,2035,44,166
+principal,Scotland,2035,45,81
+principal,Scotland,2035,46,135
+principal,Scotland,2036,15,17
+principal,Scotland,2036,16,44
+principal,Scotland,2036,17,107
+principal,Scotland,2036,18,206
+principal,Scotland,2036,19,369
+principal,Scotland,2036,20,591
+principal,Scotland,2036,21,695
+principal,Scotland,2036,22,837
+principal,Scotland,2036,23,957
+principal,Scotland,2036,24,1167
+principal,Scotland,2036,25,1475
+principal,Scotland,2036,26,1785
+principal,Scotland,2036,27,2011
+principal,Scotland,2036,28,2284
+principal,Scotland,2036,29,2539
+principal,Scotland,2036,30,3115
+principal,Scotland,2036,31,3200
+principal,Scotland,2036,32,3195
+principal,Scotland,2036,33,3072
+principal,Scotland,2036,34,3089
+principal,Scotland,2036,35,2855
+principal,Scotland,2036,36,2414
+principal,Scotland,2036,37,1950
+principal,Scotland,2036,38,1543
+principal,Scotland,2036,39,1253
+principal,Scotland,2036,40,1048
+principal,Scotland,2036,41,806
+principal,Scotland,2036,42,532
+principal,Scotland,2036,43,278
+principal,Scotland,2036,44,172
+principal,Scotland,2036,45,84
+principal,Scotland,2036,46,138
+principal,Wales,2027,15,12
+principal,Wales,2027,16,41
+principal,Wales,2027,17,107
+principal,Wales,2027,18,221
+principal,Wales,2027,19,379
+principal,Wales,2027,20,488
+principal,Wales,2027,21,619
+principal,Wales,2027,22,747
+principal,Wales,2027,23,837
+principal,Wales,2027,24,948
+principal,Wales,2027,25,1025
+principal,Wales,2027,26,1102
+principal,Wales,2027,27,1291
+principal,Wales,2027,28,1592
+principal,Wales,2027,29,1729
+principal,Wales,2027,30,1801
+principal,Wales,2027,31,1894
+principal,Wales,2027,32,1804
+principal,Wales,2027,33,1762
+principal,Wales,2027,34,1577
+principal,Wales,2027,35,1435
+principal,Wales,2027,36,1199
+principal,Wales,2027,37,908
+principal,Wales,2027,38,829
+principal,Wales,2027,39,630
+principal,Wales,2027,40,446
+principal,Wales,2027,41,269
+principal,Wales,2027,42,185
+principal,Wales,2027,43,108
+principal,Wales,2027,44,50
+principal,Wales,2027,45,39
+principal,Wales,2027,46,54
+principal,Wales,2028,15,12
+principal,Wales,2028,16,40
+principal,Wales,2028,17,105
+principal,Wales,2028,18,213
+principal,Wales,2028,19,371
+principal,Wales,2028,20,497
+principal,Wales,2028,21,601
+principal,Wales,2028,22,732
+principal,Wales,2028,23,856
+principal,Wales,2028,24,954
+principal,Wales,2028,25,1028
+principal,Wales,2028,26,1087
+principal,Wales,2028,27,1210
+principal,Wales,2028,28,1487
+principal,Wales,2028,29,1649
+principal,Wales,2028,30,1807
+principal,Wales,2028,31,1912
+principal,Wales,2028,32,1768
+principal,Wales,2028,33,1754
+principal,Wales,2028,34,1554
+principal,Wales,2028,35,1406
+principal,Wales,2028,36,1222
+principal,Wales,2028,37,928
+principal,Wales,2028,38,825
+principal,Wales,2028,39,640
+principal,Wales,2028,40,469
+principal,Wales,2028,41,278
+principal,Wales,2028,42,195
+principal,Wales,2028,43,113
+principal,Wales,2028,44,51
+principal,Wales,2028,45,40
+principal,Wales,2028,46,55
+principal,Wales,2029,15,11
+principal,Wales,2029,16,38
+principal,Wales,2029,17,102
+principal,Wales,2029,18,209
+principal,Wales,2029,19,358
+principal,Wales,2029,20,495
+principal,Wales,2029,21,612
+principal,Wales,2029,22,711
+principal,Wales,2029,23,839
+principal,Wales,2029,24,976
+principal,Wales,2029,25,1045
+principal,Wales,2029,26,1090
+principal,Wales,2029,27,1193
+principal,Wales,2029,28,1394
+principal,Wales,2029,29,1541
+principal,Wales,2029,30,1746
+principal,Wales,2029,31,1918
+principal,Wales,2029,32,1784
+principal,Wales,2029,33,1720
+principal,Wales,2029,34,1547
+principal,Wales,2029,35,1389
+principal,Wales,2029,36,1197
+principal,Wales,2029,37,945
+principal,Wales,2029,38,842
+principal,Wales,2029,39,637
+principal,Wales,2029,40,483
+principal,Wales,2029,41,293
+principal,Wales,2029,42,202
+principal,Wales,2029,43,119
+principal,Wales,2029,44,54
+principal,Wales,2029,45,41
+principal,Wales,2029,46,57
+principal,Wales,2030,15,11
+principal,Wales,2030,16,36
+principal,Wales,2030,17,98
+principal,Wales,2030,18,203
+principal,Wales,2030,19,352
+principal,Wales,2030,20,488
+principal,Wales,2030,21,614
+principal,Wales,2030,22,730
+principal,Wales,2030,23,820
+principal,Wales,2030,24,963
+principal,Wales,2030,25,1082
+principal,Wales,2030,26,1110
+principal,Wales,2030,27,1198
+principal,Wales,2030,28,1376
+principal,Wales,2030,29,1447
+principal,Wales,2030,30,1655
+principal,Wales,2030,31,1856
+principal,Wales,2030,32,1792
+principal,Wales,2030,33,1737
+principal,Wales,2030,34,1519
+principal,Wales,2030,35,1387
+principal,Wales,2030,36,1183
+principal,Wales,2030,37,926
+principal,Wales,2030,38,858
+principal,Wales,2030,39,650
+principal,Wales,2030,40,489
+principal,Wales,2030,41,302
+principal,Wales,2030,42,214
+principal,Wales,2030,43,124
+principal,Wales,2030,44,57
+principal,Wales,2030,45,43
+principal,Wales,2030,46,58
+principal,Wales,2031,15,10
+principal,Wales,2031,16,34
+principal,Wales,2031,17,93
+principal,Wales,2031,18,195
+principal,Wales,2031,19,344
+principal,Wales,2031,20,494
+principal,Wales,2031,21,610
+principal,Wales,2031,22,738
+principal,Wales,2031,23,849
+principal,Wales,2031,24,949
+principal,Wales,2031,25,1072
+principal,Wales,2031,26,1150
+principal,Wales,2031,27,1221
+principal,Wales,2031,28,1383
+principal,Wales,2031,29,1431
+principal,Wales,2031,30,1576
+principal,Wales,2031,31,1762
+principal,Wales,2031,32,1737
+principal,Wales,2031,33,1748
+principal,Wales,2031,34,1537
+principal,Wales,2031,35,1363
+principal,Wales,2031,36,1181
+principal,Wales,2031,37,915
+principal,Wales,2031,38,841
+principal,Wales,2031,39,662
+principal,Wales,2031,40,509
+principal,Wales,2031,41,307
+principal,Wales,2031,42,221
+principal,Wales,2031,43,131
+principal,Wales,2031,44,59
+principal,Wales,2031,45,46
+principal,Wales,2031,46,61
+principal,Wales,2032,15,10
+principal,Wales,2032,16,34
+principal,Wales,2032,17,88
+principal,Wales,2032,18,184
+principal,Wales,2032,19,330
+principal,Wales,2032,20,495
+principal,Wales,2032,21,618
+principal,Wales,2032,22,733
+principal,Wales,2032,23,858
+principal,Wales,2032,24,983
+principal,Wales,2032,25,1054
+principal,Wales,2032,26,1140
+principal,Wales,2032,27,1265
+principal,Wales,2032,28,1409
+principal,Wales,2032,29,1438
+principal,Wales,2032,30,1577
+principal,Wales,2032,31,1678
+principal,Wales,2032,32,1649
+principal,Wales,2032,33,1694
+principal,Wales,2032,34,1546
+principal,Wales,2032,35,1379
+principal,Wales,2032,36,1161
+principal,Wales,2032,37,914
+principal,Wales,2032,38,831
+principal,Wales,2032,39,649
+principal,Wales,2032,40,529
+principal,Wales,2032,41,320
+principal,Wales,2032,42,224
+principal,Wales,2032,43,136
+principal,Wales,2032,44,62
+principal,Wales,2032,45,48
+principal,Wales,2032,46,65
+principal,Wales,2033,15,9
+principal,Wales,2033,16,32
+principal,Wales,2033,17,87
+principal,Wales,2033,18,176
+principal,Wales,2033,19,312
+principal,Wales,2033,20,487
+principal,Wales,2033,21,619
+principal,Wales,2033,22,742
+principal,Wales,2033,23,852
+principal,Wales,2033,24,993
+principal,Wales,2033,25,1089
+principal,Wales,2033,26,1121
+principal,Wales,2033,27,1254
+principal,Wales,2033,28,1460
+principal,Wales,2033,29,1465
+principal,Wales,2033,30,1605
+principal,Wales,2033,31,1680
+principal,Wales,2033,32,1571
+principal,Wales,2033,33,1609
+principal,Wales,2033,34,1498
+principal,Wales,2033,35,1387
+principal,Wales,2033,36,1174
+principal,Wales,2033,37,898
+principal,Wales,2033,38,830
+principal,Wales,2033,39,641
+principal,Wales,2033,40,529
+principal,Wales,2033,41,332
+principal,Wales,2033,42,234
+principal,Wales,2033,43,138
+principal,Wales,2033,44,65
+principal,Wales,2033,45,51
+principal,Wales,2033,46,68
+principal,Wales,2034,15,9
+principal,Wales,2034,16,31
+principal,Wales,2034,17,83
+principal,Wales,2034,18,173
+principal,Wales,2034,19,298
+principal,Wales,2034,20,473
+principal,Wales,2034,21,609
+principal,Wales,2034,22,743
+principal,Wales,2034,23,863
+principal,Wales,2034,24,986
+principal,Wales,2034,25,1098
+principal,Wales,2034,26,1158
+principal,Wales,2034,27,1233
+principal,Wales,2034,28,1447
+principal,Wales,2034,29,1518
+principal,Wales,2034,30,1655
+principal,Wales,2034,31,1709
+principal,Wales,2034,32,1573
+principal,Wales,2034,33,1533
+principal,Wales,2034,34,1423
+principal,Wales,2034,35,1345
+principal,Wales,2034,36,1181
+principal,Wales,2034,37,908
+principal,Wales,2034,38,816
+principal,Wales,2034,39,640
+principal,Wales,2034,40,534
+principal,Wales,2034,41,332
+principal,Wales,2034,42,243
+principal,Wales,2034,43,144
+principal,Wales,2034,44,66
+principal,Wales,2034,45,52
+principal,Wales,2034,46,72
+principal,Wales,2035,15,8
+principal,Wales,2035,16,29
+principal,Wales,2035,17,79
+principal,Wales,2035,18,166
+principal,Wales,2035,19,293
+principal,Wales,2035,20,464
+principal,Wales,2035,21,591
+principal,Wales,2035,22,732
+principal,Wales,2035,23,864
+principal,Wales,2035,24,999
+principal,Wales,2035,25,1089
+principal,Wales,2035,26,1168
+principal,Wales,2035,27,1275
+principal,Wales,2035,28,1425
+principal,Wales,2035,29,1506
+principal,Wales,2035,30,1736
+principal,Wales,2035,31,1763
+principal,Wales,2035,32,1600
+principal,Wales,2035,33,1535
+principal,Wales,2035,34,1357
+principal,Wales,2035,35,1278
+principal,Wales,2035,36,1146
+principal,Wales,2035,37,914
+principal,Wales,2035,38,825
+principal,Wales,2035,39,630
+principal,Wales,2035,40,543
+principal,Wales,2035,41,335
+principal,Wales,2035,42,243
+principal,Wales,2035,43,149
+principal,Wales,2035,44,68
+principal,Wales,2035,45,53
+principal,Wales,2035,46,74
+principal,Wales,2036,15,8
+principal,Wales,2036,16,27
+principal,Wales,2036,17,75
+principal,Wales,2036,18,158
+principal,Wales,2036,19,283
+principal,Wales,2036,20,466
+principal,Wales,2036,21,580
+principal,Wales,2036,22,710
+principal,Wales,2036,23,851
+principal,Wales,2036,24,1000
+principal,Wales,2036,25,1103
+principal,Wales,2036,26,1160
+principal,Wales,2036,27,1288
+principal,Wales,2036,28,1476
+principal,Wales,2036,29,1484
+principal,Wales,2036,30,1742
+principal,Wales,2036,31,1848
+principal,Wales,2036,32,1650
+principal,Wales,2036,33,1561
+principal,Wales,2036,34,1358
+principal,Wales,2036,35,1218
+principal,Wales,2036,36,1089
+principal,Wales,2036,37,886
+principal,Wales,2036,38,830
+principal,Wales,2036,39,637
+principal,Wales,2036,40,545
+principal,Wales,2036,41,341
+principal,Wales,2036,42,245
+principal,Wales,2036,43,149
+principal,Wales,2036,44,71
+principal,Wales,2036,45,55
+principal,Wales,2036,46,75

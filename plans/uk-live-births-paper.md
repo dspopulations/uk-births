@@ -64,3 +64,7 @@ Use the English linkage evidence for the historical register and the Scottish va
 | Supplement                         | National series, original releases, coverage and missing outcomes, validation evidence, assumption ranges, and code and input versions for every exhibit.                                                                             |
 
 **Work before drafting.** The nation-by-period evidence table identifies two comparisons of testing before and after a change in offer, in Wales and Scotland. England also supplies uptake of the new test and register outcomes after prenatal confirmation. The evidence reviewed does not establish how UK live births would have changed had the previous policies continued. The period analysis reproduces the existing birth and prevalence estimates and checks that the contributions add to the change for each comparison. Draft the birth estimates first, then compare the age-based shortfall with the evidence on screening, diagnoses and pregnancy outcomes. [Nation-by-period evidence and policy comparisons](../notes/202612071350-screening-diagnoses-and-outcomes.md).
+
+## Revision of 8 December 2026
+
+The [manuscript](../docs/paper/index.qmd) now includes the Discussion and direct comparisons with published estimates. The [technical report](../docs/report/index.qmd) gives the modern model fits and projections separately. The [review map](../docs/paper/reporting.md) records the external review and access tasks that remain. Journal and authorship decisions are deferred.

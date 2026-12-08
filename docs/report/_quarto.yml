@@ -4,11 +4,14 @@ project:
 
 book:
   title: "Live births with Down syndrome in the UK"
-  author: "Down Syndrome Education International"
   date: last-modified
   date-format: "YYYY-MM-DD"
   chapters:
     - index.qmd
+    - sources.qmd
+    - historical.qmd
+    - models.qmd
+    - projections.qmd
 
 format:
   html:

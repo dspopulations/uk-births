@@ -1,0 +1,29 @@
+# Projections from births by maternal age
+
+::: {.callout-note title="AI-assisted"}
+AI-assisted draft by Codex (GPT-6).
+:::
+
+## Population and assumptions
+
+ONS release 3436 gives projected births by mother's age from 15 to 46 in each UK nation. We used its 2024-based principal, low fertility and high fertility variants for the ten years ending in June 2027 to June 2036. Within each nation and year we multiplied the projected births at each age by the corrected Morris probability, then summed. ONS supplies the projected population inputs. The Down syndrome estimates are ours. [ONS release, 21 May 2026](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/adhocs/34362024basednationalpopulationprojectionslongformatdataset).
+
+For each model draw, we held the ratio of estimated to age-expected births at its last fitted value for England and Scotland (2023) and Wales (2020). For Northern Ireland we used the three covered nations' projected total divided by their age-expected total in that year. This assumes comparable ratios after allowing for maternal age. We added the four national means within each draw before taking the UK median and interval. The median UK total can therefore differ from the sum of the four national medians.
+
+The interval for the mean reflects uncertainty in the fitted ratios under the reference recording model. To illustrate variation in annual counts, we also drew a Poisson count in each nation around its projected mean and summed across nations. This calculation assumes future count variation conditional on fixed ratios. It excludes unforeseen changes in screening, pregnancy outcomes and the age-specific risk curve. Each fertility variant is a separate scenario. We assign no probabilities to them.
+
+## Results
+
+{{< include _projections.qmd >}}
+
+![UK projected live births with Down syndrome by year ending in June. The left panel shows the reference model median and its central 95% interval for the mean under principal fertility. The right panel shows the separate medians under each fertility assumption.](projection.png){fig-alt="Under principal fertility the projected mean rises between 2027 and 2036. The high fertility path ends above the principal projection. The low fertility path ends below its 2027 value."}
+
+The ONS principal projection has fewer UK births in 2036 than in 2027. The maternal-age distribution nevertheless gives more expected births with Down syndrome, about 1,995 compared with 1,853. The age calculation explains why the projected number can rise with fewer births overall. The historical comparison and the projection cover different periods and use different assumptions about the ratio.
+
+Under principal fertility in 2036, the model with fixed recording gives a median of 958 births and an interval for the mean of 905 to 1,012. Allowing wider uncertainty in recording gives 940, with an interval of 853 to 1,197. The reference result is 961, with an interval of 873 to 1,158. Carrying each nation's fitted slope forward for three years after its last observation and then holding the ratio fixed gives 926 (794 to 1,211) under reference recording. This tests a short continuation of recent trends. The data do not measure how long those trends will last.
+
+As a check on ages at the ends of the ONS range, we treated ages 15 and 46 as open bands and used the 2022–2025 Scottish single-age birth distribution as weights. The UK age-based expectation under principal fertility in 2036 rose from 1,995 to 2,003. The main calculation uses the ONS ages as labelled.
+
+## Reproduction
+
+The reviewer archive contains the age extract, inputs for the historical comparison, all three selected run directories, the annual national and UK projections and their manifests. Start with the instructions in `docs/paper/README.md`. To refit, run `uv run python scripts/fit_modern_models.py`. Pass each resulting scenario directory to `uv run python scripts/project_live_births.py`, then pass the common run identifier to `uv run python scripts/build_technical_results.py`. Render the book with `quarto render docs/report`. Every number in the projection table comes from the reference model's unrounded output.

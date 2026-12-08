@@ -87,3 +87,7 @@ These need more than one source, so they live in analysis scripts and notes rath
 ## Figures from PDF text
 
 Some figures appear only in a report's text, for example where a table is published as an image. A parser may read such a figure from the PDF's extracted text. Its `location` names the page and quotes enough of the sentence to find it. A test pins the value.
+
+## Projection inputs
+
+The [ONS projection source record](../data/sources/ons-npp.md) identifies the release, checksum, selected variants and timing. The selection retains every UK country and maternal-age cell in the ten projection years. The historical comparison uses the study's original age inputs. [Projection calculations and sensitivity checks](report/projections.qmd).
