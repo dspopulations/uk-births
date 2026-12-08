@@ -7,7 +7,7 @@ Edit the [working paper](index.qmd) and [supplementary materials](supplement.qmd
 
 Run `quarto render docs/paper` to build the HTML, Word and PDF editions of both documents in `output/paper/`. The main files are named `index` and the supplementary files are named `supplement`, each with the appropriate format extension. To render HTML alone, run `quarto render docs/paper --to html`. The PDF edition needs a TeX installation such as [TinyTeX](https://quarto.org/docs/output-formats/pdf-engine.html).
 
-Quarto reads the main summary table, both figures and the nine supplementary tables from this directory, so you can render a fresh checkout before running the analysis. When the data change, use the steps below to rebuild the exhibits. The table script writes `_table-main-periods.qmd` for the working paper and `_table-coverage.qmd`, `_table-births.qmd`, `_table-nations.qmd`, `_table-historical-sensitivity.qmd`, `_table-birth-year-check.qmd`, `_table-northern-ireland.qmd`, `_table-scotland.qmd`, `_table-joint-nations.qmd` and `_table-pooled-joint.qmd`. The documents include the tables by filename.
+Quarto reads the main summary table, all three figures and the ten supplementary tables from this directory, so you can render a fresh checkout before running the analysis. When the data change, use the steps below to rebuild the exhibits. The table script writes `_table-main-periods.qmd` for the working paper and `_table-coverage.qmd`, `_table-births.qmd`, `_table-nations.qmd`, `_table-historical-sensitivity.qmd`, `_table-birth-year-check.qmd`, `_table-northern-ireland.qmd`, `_table-scotland.qmd`, `_table-joint-nations.qmd` and `_table-pooled-joint.qmd`. The documents include the tables by filename.
 
 ## Reproducing the exhibits
 
@@ -17,7 +17,7 @@ The first script builds the earlier comparison based on pooled diagnosis years. 
 
 The table script also writes unrounded annual national contributions and the effects of varying the Scottish and Northern Irish ratios in `historical-nation-sensitivity.csv`. Its `historical-birth-year-check.csv` compares the same diagnosis-year method with the later English, Scottish and UK birth-year series. The file `northern-ireland-scenarios.csv` gives the annual inputs and unrounded totals for the two checks based on the Devlin and Morrison neonatal count in `data/register-observations.csv`. It includes 1998 to 2001 so the five-year comparison can be reproduced. The Scottish checks write annual UK totals to `scottish-scenarios.csv` and the pooled Scottish counts, predictions and ratios for both comparison periods to `scottish-comparisons.csv`. The file `joint-nation-scenarios.csv` gives the reference and four unrounded joint UK estimates for each diagnosis year from 1989 to 1997 and Scottish comparison period. The file `pooled-joint-comparison.csv` gives the unrounded UK birth totals, denominators, annual averages and prevalence in the two pooled periods for the reference and each of the eight joint scenarios. These files sit under `uk-reductions/`.
 
-Run the commands below from the repository root. The last two scripts rebuild the main summary table, Supplementary Tables 1 to 9 and Figures 1 and 2. They write their input checksums under `uk-reductions/` in the selected output directory (`output/` by default, or the directory set by `DSPOP_UK_BIRTHS_OUTPUT_ROOT`). In `paper-results-inputs.json`, paths inside the checkout are relative to the repository root and paths outside it are absolute. In `paper-figure-2-inputs.json`, paths are relative to the directory containing the manifest.
+Run the commands below from the repository root. The fifth and sixth scripts rebuild the main summary table, Supplementary Tables 1 to 9 and Figures 1 and 2. Those two scripts write their input checksums under `uk-reductions/` in the selected output directory (`output/` by default, or the directory set by `DSPOP_UK_BIRTHS_OUTPUT_ROOT`). In `paper-results-inputs.json`, paths inside the checkout are relative to the repository root and paths outside it are absolute. In `paper-figure-2-inputs.json`, paths are relative to the directory containing the manifest.
 
 ```sh
 uv run python scripts/estimate_uk_reductions.py
@@ -26,4 +26,7 @@ uv run python scripts/estimate_births_at_2015_ages.py
 uv run python scripts/estimate_period_contrasts.py
 uv run python scripts/build_paper_results.py
 uv run python scripts/build_paper_figure_2.py
+uv run python scripts/build_paper_figure_3.py
 ```
+
+The final script builds Figure 3 and Supplementary Table 10 directly from the [England and Wales table 13 extract](../../data/extracted/ndscr-2013.json), [English prenatal outcome counts](../../data/extracted/ncardrs-prenatal-outcomes.csv) and [Scottish booking cohorts, sheet 7.5](../../data/sources/phs-screening.md). To refresh the English counts, place the 2015 report and 2021 workbook beside the other workbooks in `data/raw/ncardrs/`, check the files against the [release checksums](../../data/sources/ncardrs.md#releases) and run `uv run python scripts/extract_prenatal_outcomes.py`.

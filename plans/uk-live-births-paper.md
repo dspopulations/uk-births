@@ -7,7 +7,7 @@
 
 Plan dated 7 December 2026. The paper will estimate how many babies with Down syndrome were born alive and how many were born per 10,000 live births. It will quantify how changing maternal ages and total births contributed to those trends. It will then ask how much of the remaining change the evidence can link to prenatal diagnosis and termination, and whether a particular policy changed outcomes compared with the previous policy.
 
-The [draft Results section](../docs/paper/index.qmd#results) gives the pooled UK summary and Figures 1 and 2. The [supplementary materials](../docs/paper/supplement.qmd) give the detailed tables. They show UK live births and prevalence, estimates at 2015 maternal ages, and the contributions to both period contrasts.
+The [draft Results section](../docs/paper/index.qmd#results) gives the pooled UK summary and Figures 1 to 3. Figure 3 compares register evidence on prenatal diagnoses and pregnancy outcomes. The [supplementary materials](../docs/paper/supplement.qmd) give the detailed tables. They show UK live births and prevalence, estimates at 2015 maternal ages, and the contributions to both period contrasts.
 
 Morris and Alberman studied prenatal diagnoses and live births in England and Wales from 1989 to 2008. De Graaf and colleagues published estimates across Europe, including the UK. This paper will show how the UK estimates change over time, where each nation contributes direct evidence, and how much the conclusions depend on missed births. Shared source registers limit the independence of comparisons with earlier work. [Morris and Alberman (2009)](https://www.bmj.com/content/339/bmj.b3794) and [de Graaf et al. (2021)](https://doi.org/10.1038/s41431-020-00748-y).
 

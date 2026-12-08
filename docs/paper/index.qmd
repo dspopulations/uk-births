@@ -58,7 +58,13 @@ In @fig-age the open triangles mark early annual diagnosis-year estimates and th
 
 ## Prenatal diagnoses and pregnancy outcomes
 
-[Add Figure 3 and describe the screening offers, diagnoses and outcomes that can be compared within each nation.]
+In England and Wales, the share of registered Down syndrome diagnoses made before birth rose from 318 of 1,066 (30%) in 1989 to 1,232 of 1,886 (65%) in 2013. In 2013 the register recorded 925 terminations, 82 live births and 20 pregnancy losses after prenatal diagnosis. Outcomes were unknown for 205. Terminations accounted for 90% of the 1,027 known outcomes and 75% of all 1,232 prenatal diagnoses. The register marked 2013 provisional. [England and Wales register, tables 1 and 13](https://www.binocar.org/content/annrep2013_FINAL.pdf#page=19).
+
+England reported outcomes for 1,091 prenatal diagnoses made in 2014. Its later series follows pregnancies by delivery year (@fig-prenatal, panel B). In 2015 to 2017, 785 of 3,420 prenatal diagnoses had an unknown outcome. By 2022 the register accounted for all 1,024 cases classified as prenatal, including 114 live births, 901 terminations and nine losses. Changes in follow-up, geography and which cases the register included limit comparisons across those years. The 2023 tables combine diagnoses made before and after birth. [English register, 2017 tables](https://assets.publishing.service.gov.uk/media/5d3ecd9eed915d0d112b48b7/NCARDRS_congenital_anomaly_statistics_2017_tables.ods) and [2022 tables](https://files.digital.nhs.uk/8A/2FEF33/NCARDRS%20Congenital%20Condition%20Official%20Statistics%202022%20Data%20Tables.xlsx).
+
+![Prenatal diagnoses and recorded pregnancy outcomes by register and cohort](figure-3.png){#fig-prenatal fig-alt="In England and Wales the share diagnosed before birth rose from 30% to 65% between 1989 and 2013. The share of known prenatal outcomes ending in termination stayed near 90%. English bars show outcomes after prenatal confirmation, with many unknowns in 2014 to 2017. Scottish bars show outcomes among all confirmed cases by booking cohort, including confirmations after birth or loss."}
+
+Scotland linked singleton pregnancies booked from April 2019 to March 2023. In 2022/23 it recorded 33 live births, 72 terminations and 13 losses among 118 pregnancies with confirmed Down syndrome. Confirmation could follow birth or loss. In Wales, a separate study followed women with a higher-chance screening result during the 2018 to 2020 rollout of non-invasive prenatal testing. Northern Ireland's available data lack a comparable annual series linking prenatal diagnosis and outcome for residents. These sources cannot establish how many UK live births would have occurred under the previous screening offers. The supplement gives the comparisons each source supports. [Scottish booking cohorts, table 7](https://publichealthscotland.scot/media/38720/t7_babieswith_ds_es_ps.xlsx) and [Welsh rollout study](https://doi.org/10.1002/pd.6131).
 
 # Discussion
 
@@ -66,7 +72,7 @@ In @fig-age the open triangles mark early annual diagnosis-year estimates and th
 
 # Supplementary materials and data
 
-The supplement gives register coverage, annual counts and denominators, national estimates, and the full sensitivity analyses. Its final table compares both pooled periods under the reference and all eight joint assumptions.
+The supplement gives register coverage, annual counts and denominators, national estimates, and the full sensitivity analyses. It also gives the counts behind the pregnancy outcome comparisons.
 
 ::: {.content-visible when-format="html"}
 [Supplementary materials](supplement.html)
