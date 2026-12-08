@@ -38,3 +38,5 @@ For current practice, use the [study plan](../plans/readme.md), the [data guide]
 | [202612071515](202612071515-period-contrasts.md)                          | Changes in UK live births and prevalence attributed to maternal age, total births and the remaining ratio | Analysis                  |
 | [202612081015](202612081015-modern-models-and-projections.md)             | Recent trends, uncertainty about recording and UK projections under three fertility assumptions           | Model fit and projections |
 | [202612081048](202612081048-scottish-overlap.md)                          | Scottish trend and UK projection when the validation-period annual counts are omitted                     | Sensitivity analysis      |
+| [202612081131](202612081131-uk-prevalence-comparison.md)                  | Why the UK live birth prevalence estimates differ from de Graaf and colleagues in 2011 to 2015            | Source and analysis       |
+| [202612081341](202612081341-eurocat-running-averages.md)                  | Regional EUROCAT running averages and UK prevalence estimates for 2014 and 2015                           | Sensitivity analysis      |

@@ -32,6 +32,7 @@ HISTORICAL = {
         "paper-results-inputs.json",
         "paper-figure-2-inputs.json",
         "annual-coverage.csv",
+        "eurocat-running-averages.csv",
         "historical-birth-year-check.csv",
         "historical-nation-sensitivity.csv",
         "joint-nation-scenarios.csv",

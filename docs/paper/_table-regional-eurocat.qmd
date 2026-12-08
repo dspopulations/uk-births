@@ -1,0 +1,5 @@
+| Year       | Regional live births with Down syndrome | Regional birth denominator | Regional rate | Great Britain rate |
+| ---------- | --------------------------------------: | -------------------------: | ------------: | -----------------: |
+| 2014       |                                     202 |                    175,053 |         11.54 |              10.07 |
+| 2015       |                                     179 |                    174,909 |         10.23 |              10.87 |
+| Both years |                                     381 |                    349,962 |         10.89 |              10.47 |

@@ -39,7 +39,7 @@ BIRTH_PERIODS = [*POOLED, *((year, year) for year in ANNUAL_YEARS)]
 
 
 def english_evidence():
-    """Read NDSCR and fully adjusted totals from table S3 on PDF page 12."""
+    """Read the register count and the last two estimates in table S3 on PDF page 12."""
     if (
         sha256_file(SUPPLEMENT)
         != "faf14d690e5863d48bf75342c1993210126798a1a3fdda4d092e695ae66ef03c"
@@ -51,10 +51,17 @@ def english_evidence():
     records = []
     for line in page.splitlines():
         if re.fullmatch(r"\s*\d{4}(?:\s+\d+){7}\s*", line):
-            year, recorded, *_, total = map(int, line.split())
-            records.append((year, recorded, total, recorded / total))
+            year, recorded, *_, linked, total = map(int, line.split())
+            records.append((year, recorded, total, recorded / total, linked))
     result = pd.DataFrame(
-        records, columns=["year", "ndscr_recorded", "estimated_total", "completeness"]
+        records,
+        columns=[
+            "year",
+            "ndscr_recorded",
+            "estimated_total",
+            "completeness",
+            "linked_before_undetected",
+        ],
     )
     if result.year.tolist() != list(LINKED_YEARS):
         raise ValueError("Incomplete English validation series")

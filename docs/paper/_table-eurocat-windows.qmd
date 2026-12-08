@@ -1,0 +1,8 @@
+| Years used                                            | 2014 window | Area rate | UK rate | 2015 window | Area rate | UK rate |
+| ----------------------------------------------------- | ----------: | --------: | ------: | ----------: | --------: | ------: |
+| Target year alone                                     |        2014 |     11.54 |   11.73 |        2015 |     10.23 |   10.48 |
+| Five years ending in target year                      |     2010–14 |      9.96 |   10.19 |     2011–15 |     10.00 |   10.26 |
+| Last five years for both                              |     2011–15 |     10.00 |   10.24 |     2011–15 |     10.00 |   10.26 |
+| Centred, ending at 2015                               |     2012–15 |      9.94 |   10.17 |     2013–15 |     10.44 |   10.67 |
+| Centred, including later years                        |     2012–16 |     10.46 |   10.68 |     2013–17 |     10.75 |   10.98 |
+| Five years ending in target year, five registers only |     2010–14 |     10.07 |   10.30 |     2011–15 |     10.12 |   10.37 |

@@ -32,6 +32,8 @@ SUMMARIES = [(2015, 2020), (2021, 2023)]
 SERIES = BIRTH_PERIODS
 PERIODS = [*SERIES, *SUMMARIES]
 KEY = ["start_year", "end_year"]
+# De Graaf et al., corrected supplement, p. 249, UK live births per 10,000.
+DE_GRAAF_UK_2011_2015 = 10.32
 # The text under Table 1 describes the definition and date rule for each label.
 RELEASES = {
     (
@@ -577,6 +579,350 @@ def results_rows(table):
     return rows
 
 
+def english_comparison_inputs(populations, components, table):
+    """Get English estimates and the pooled UK reference totals for 2011 to 2015."""
+    years = range(2011, 2016)
+    annual = (
+        table.loc[table.start_year.eq(table.end_year) & table.scenario.eq("reference")]
+        .set_index("start_year")
+        .loc[years]
+    )
+    reference = components.loc[
+        components.start_year.eq(components.end_year) & components.path.eq("reference")
+    ].rename(columns={"start_year": "year"})
+    england = (
+        populations.loc[populations.nation.eq("England") & populations.year.isin(years)]
+        .merge(reference, on=["year", "source"], validate="one_to_one")
+        .set_index("year")
+        .loc[years]
+    )
+    # For these English years, the register and national populations are the same.
+    np.testing.assert_allclose(england.register_expected, england.expected)
+    # Keep the annual allowance for missing nations when replacing the English input.
+    england["uk_weight"] = england.uk_contribution / england.covered_actual
+    return england, annual.uk_estimated_actual.sum(), annual.uk_live_births.sum()
+
+
+def english_recording_table(england, births, denominator):
+    """Replace English estimates with recorded counts in the five-year UK comparison."""
+    uk_fall = (
+        england.covered_actual - england.recorded_live_births
+    ) * england.uk_weight
+    rows = [
+        [
+            "Reference estimate",
+            "·",
+            "·",
+            f"{births:,.1f}",
+            f"{10000 * births / denominator:.2f}",
+        ]
+    ]
+    for start, end in [(2011, 2013), (2014, 2014), (2015, 2015)]:
+        period = england.loc[start:end]
+        births -= uk_fall.loc[start:end].sum()
+        rows.append(
+            [
+                str(start) if start == end else f"{start}–{end}",
+                f"{period.covered_actual.sum():,.1f}",
+                f"{period.recorded_live_births.sum():,.0f}",
+                f"{births:,.1f}",
+                f"{10000 * births / denominator:.2f}",
+            ]
+        )
+    return markdown_table(
+        [
+            "Years replaced at this step",
+            "English estimate",
+            "English recorded",
+            "Estimated UK births",
+            "UK per 10,000",
+        ],
+        rows,
+        1,
+    )
+
+
+def english_capture_estimates(england_2015, uk_births, outcomes):
+    """Return 2015 English births and five-year UK totals at each recording share."""
+    unknowns = outcomes.loc[outcomes.year.eq(2015)].set_index("stage")
+    registered_births = (
+        england_2015.recorded_live_births
+        + unknowns.loc[["antenatal", "postnatal"], "imputed_live"].sum()
+    )
+    np.testing.assert_allclose(registered_births / 0.90, england_2015.covered_actual)
+    rows = []
+    for percent in (80, 85, 90, 95, 100):
+        english_births = registered_births / (percent / 100)
+        uk_change = (
+            english_births - england_2015.covered_actual
+        ) * england_2015.uk_weight
+        rows.append((percent, english_births, uk_births + uk_change))
+    return pd.DataFrame(rows, columns=["percent", "english_births", "uk_births"])
+
+
+def english_capture_table(estimates, uk_births, denominator):
+    rows = []
+    for row in estimates.itertuples():
+        change_in_rate = 10000 * (row.uk_births - uk_births) / denominator
+        rows.append(
+            [
+                "90% (reference)" if row.percent == 90 else f"{row.percent}%",
+                f"{row.english_births:,.0f}",
+                f"{row.uk_births:,.0f}",
+                f"{10000 * row.uk_births / denominator:.2f}",
+                "0.00" if row.percent == 90 else f"{change_in_rate:+.2f}",
+            ]
+        )
+    return markdown_table(
+        [
+            "Assumed capture",
+            "England births, 2015",
+            "UK births, 2011–2015",
+            "UK per 10,000",
+            "Change from 90% per 10,000",
+        ],
+        rows,
+        1,
+    )
+
+
+def english_combined_totals(england_2014, estimates):
+    """Cross the 2014 English inputs with the 90% and 100% capture totals for 2015."""
+    adjusted = estimates.set_index("percent").loc[[90, 100], "uk_births"]
+    change = england_2014.recorded_live_births - england_2014.covered_actual
+    return pd.DataFrame(
+        {"adjusted": adjusted, "recorded": adjusted + change * england_2014.uk_weight}
+    )
+
+
+def english_combined_table(england_2014, totals, denominator):
+    reference_gap = (
+        10000 * totals.at[90, "adjusted"] / denominator - DE_GRAAF_UK_2011_2015
+    )
+    rows = []
+    for percent in (90, 100):
+        for label, births in [
+            ("adjusted", england_2014.covered_actual),
+            ("recorded", england_2014.recorded_live_births),
+        ]:
+            rate = 10000 * totals.at[percent, label] / denominator
+            gap = rate - DE_GRAAF_UK_2011_2015
+            rows.append(
+                [
+                    f"{births:,.0f} ({label})",
+                    f"{percent}%",
+                    f"{rate:.2f}",
+                    f"{gap:.2f}",
+                    f"{gap / reference_gap:.0%}",
+                ]
+            )
+    return markdown_table(
+        [
+            "English births, 2014",
+            "English capture, 2015",
+            "UK per 10,000",
+            "Gap per 10,000",
+            "Share of original gap",
+        ],
+        rows,
+        1,
+    )
+
+
+def english_linkage_table(england, linkage, uk_births, denominator):
+    """Compare the three English birth-year series against the remaining UK gap."""
+    years = range(2011, 2014)
+    published = linkage.set_index("year").loc[years]
+    england = england.loc[years]
+    np.testing.assert_allclose(published.estimated_total, england.covered_actual)
+    np.testing.assert_allclose(published.ndscr_recorded, england.recorded_live_births)
+    remaining_gap = 10000 * uk_births / denominator - DE_GRAAF_UK_2011_2015
+    rows = []
+    for label, births in [
+        ("Final linkage estimate", published.estimated_total),
+        (
+            "Linked, before allowance for births missed by both sources",
+            published.linked_before_undetected,
+        ),
+        ("Register count", published.ndscr_recorded),
+    ]:
+        uk_change = ((births - england.covered_actual) * england.uk_weight).sum()
+        rate = 10000 * (uk_births + uk_change) / denominator
+        gap = rate - DE_GRAAF_UK_2011_2015
+        rows.append(
+            [
+                label,
+                f"{births.sum():,}",
+                f"{rate:.2f}",
+                f"{gap:.2f}",
+                f"{gap / remaining_gap:.0%}",
+            ]
+        )
+    return markdown_table(
+        [
+            "English evidence",
+            "English births, 2011–2013",
+            "UK per 10,000",
+            "Gap per 10,000",
+            "Share of remaining gap",
+        ],
+        rows,
+        1,
+    )
+
+
+def remaining_gap_table(recorded, england, registered_2015, denominator):
+    """Use recorded English counts and vary outcome follow-up and national capture."""
+    # The UK weight also updates births assigned to nations without a count that year.
+    uk_at_full_capture = recorded.mul(england.uk_weight, axis="index").sum()
+    recorded_2015 = england.at[2015, "recorded_live_births"]
+    rows = []
+    for births_2015, scottish_capture, welsh_capture in [
+        (registered_2015, 0.9, 0.9),
+        (recorded_2015, 0.9, 0.9),
+        (recorded_2015, 1.0, 0.9),
+        (recorded_2015, 0.9, 1.0),
+        (recorded_2015, 1.0, 1.0),
+    ]:
+        allowance = (births_2015 - recorded_2015) * england.at[2015, "uk_weight"]
+        total = (
+            uk_at_full_capture.at["England"]
+            + allowance
+            + uk_at_full_capture.at["Scotland"] / scottish_capture
+            + uk_at_full_capture.at["Wales"] / welsh_capture
+        )
+        rate = 10000 * total / denominator
+        rows.append(
+            [
+                f"{births_2015:.1f}",
+                f"{scottish_capture:.0%}",
+                f"{welsh_capture:.0%}",
+                f"{total:,.1f}",
+                f"{rate:.2f}",
+                f"{rate - DE_GRAAF_UK_2011_2015:.2f}",
+            ]
+        )
+    return markdown_table(
+        [
+            "England births, 2015",
+            "Scottish capture",
+            "Welsh capture",
+            "UK births",
+            "UK per 10,000",
+            "Gap per 10,000",
+        ],
+        rows,
+        0,
+    )
+
+
+def eurocat_counts(workbook, years):
+    """Read the annual birth populations and live birth counts from Data!C:E."""
+    regional = (
+        pd.read_excel(
+            workbook,
+            sheet_name="Data",
+            engine="calamine",
+            header=2,
+            usecols=["Years", "Population", "LB N"],
+            nrows=len(years),
+        )
+        .astype(int)
+        .set_index("Years")
+    )
+    if regional.index.tolist() != list(years):
+        raise ValueError(f"Unexpected EUROCAT years in {workbook}")
+    return regional
+
+
+def regional_eurocat_table(counts, estimates, gb_births):
+    """Compare pooled EUROCAT live births with Great Britain under complete capture."""
+    regional = counts.copy()
+    gb_nations = ["England", "Scotland", "Wales"]
+    regional["gb_estimate"] = estimates[gb_nations].sum(axis=1, min_count=3)
+    regional["gb_births"] = gb_births
+    regional.loc["Both years"] = regional.sum()
+    rows = [
+        [
+            str(year),
+            f"{r['LB N']:,.0f}",
+            f"{r.Population:,.0f}",
+            f"{10000 * r['LB N'] / r.Population:.2f}",
+            f"{10000 * r.gb_estimate / r.gb_births:.2f}",
+        ]
+        for year, r in regional.iterrows()
+    ]
+    return markdown_table(
+        [
+            "Year",
+            "Regional live births with Down syndrome",
+            "Regional birth denominator",
+            "Regional rate",
+            "Great Britain rate",
+        ],
+        rows,
+        1,
+    )
+
+
+def eurocat_running_averages(five, six, gb_births, ni_births, ni_affected):
+    """Pool the chosen years, then apply the regional rate to the target year's GB births."""
+    # The six-register pool already includes the five. Use it through 2012 only.
+    listed = pd.concat([six, five.loc[2013:]])
+    scenarios = [
+        ("Target year alone", listed, [(2014, 2014), (2015, 2015)]),
+        ("Five years ending in target year", listed, [(2010, 2014), (2011, 2015)]),
+        ("Last five years for both", listed, [(2011, 2015), (2011, 2015)]),
+        ("Centred, ending at 2015", listed, [(2012, 2015), (2013, 2015)]),
+        ("Centred, including later years", listed, [(2012, 2016), (2013, 2017)]),
+        (
+            "Five years ending in target year, five registers only",
+            five,
+            [(2010, 2014), (2011, 2015)],
+        ),
+    ]
+    results = []
+    rows = []
+    for label, counts, windows in scenarios:
+        row = [label]
+        for year, (start, end) in zip((2014, 2015), windows, strict=True):
+            pooled = counts.loc[start:end].sum()
+            share = pooled["LB N"] / pooled.Population
+            gb_affected = share * gb_births.at[year]
+            uk_total = gb_births.at[year] + ni_births.at[year]
+            uk_rate = 10000 * (gb_affected + ni_affected.at[year]) / uk_total
+            results.append(
+                {
+                    "scenario": label,
+                    "target_year": year,
+                    "start_year": start,
+                    "end_year": end,
+                    "regional_affected": pooled["LB N"],
+                    "regional_births": pooled.Population,
+                    "regional_per_10000": 10000 * share,
+                    "gb_live_births": gb_births.at[year],
+                    "gb_estimated_affected": gb_affected,
+                    "ni_live_births": ni_births.at[year],
+                    "ni_estimated_affected": ni_affected.at[year],
+                    "uk_live_births": uk_total,
+                    "uk_per_10000": uk_rate,
+                }
+            )
+            period = str(start) if start == end else f"{start}–{str(end)[2:]}"
+            row.extend([period, f"{10000 * share:.2f}", f"{uk_rate:.2f}"])
+        rows.append(row)
+    header = [
+        "Years used",
+        "2014 window",
+        "Area rate",
+        "UK rate",
+        "2015 window",
+        "Area rate",
+        "UK rate",
+    ]
+    return markdown_table(header, rows, 1), pd.DataFrame(results)
+
+
 def markdown_table(header, rows, numeric_from):
     widths = [
         max(3, *(len(cell) for cell in col)) for col in zip(header, *rows, strict=True)
@@ -728,10 +1074,18 @@ def main():
         root / "register-completeness/period-contributions.csv",
         root / "register-completeness/english-linkage.csv",
         DATA_DIR / "register-observations.csv",
+        root / "register-completeness/english-unknown-outcomes.csv",
     ]
-    populations, scenarios, comparisons, births, components, linkage, observations = [
-        pd.read_csv(path) for path in files
-    ]
+    (
+        populations,
+        scenarios,
+        comparisons,
+        births,
+        components,
+        linkage,
+        observations,
+        outcomes,
+    ) = [pd.read_csv(path) for path in files]
     populations = populations.loc[populations.year.isin(YEARS)]
     if (
         populations.duplicated(["nation", "year"]).any()
@@ -866,10 +1220,80 @@ def main():
     write_text_atomically(PAPER / "_table-nations.qmd", nations + "\n")
     write_text_atomically(PAPER / "_table-coverage.qmd", coverage + "\n")
     write_text_atomically(PAPER / "_table-births.qmd", results + "\n")
+    england, uk_births, denominator = english_comparison_inputs(
+        populations, components, table
+    )
+    write_text_atomically(
+        PAPER / "_table-english-recording.qmd",
+        english_recording_table(england, uk_births, denominator) + "\n",
+    )
+    capture_estimates = english_capture_estimates(
+        england.loc[2015], uk_births, outcomes
+    )
+    write_text_atomically(
+        PAPER / "_table-english-capture.qmd",
+        english_capture_table(capture_estimates, uk_births, denominator) + "\n",
+    )
+    combined_totals = english_combined_totals(england.loc[2014], capture_estimates)
+    write_text_atomically(
+        PAPER / "_table-english-combined.qmd",
+        english_combined_table(england.loc[2014], combined_totals, denominator) + "\n",
+    )
+    write_text_atomically(
+        PAPER / "_table-english-linkage.qmd",
+        english_linkage_table(
+            england, linkage, combined_totals.at[100, "recorded"], denominator
+        )
+        + "\n",
+    )
+    registered_2015 = capture_estimates.set_index("percent").at[100, "english_births"]
+    period = populations.loc[populations.year.isin(england.index)].set_index(
+        ["year", "nation"]
+    )
+    expected = period.expected.unstack()
+    # Retain the adjustment for the difference between register and national populations.
+    recorded = (
+        period.recorded_live_births * period.expected / period.register_expected
+    ).unstack()
+    write_text_atomically(
+        PAPER / "_table-remaining-gap.qmd",
+        remaining_gap_table(recorded, england, registered_2015, denominator) + "\n",
+    )
+    covered_ratio = recorded.sum(axis=1) / expected.where(recorded.notna()).sum(axis=1)
+    estimates = recorded.fillna(expected.mul(covered_ratio, axis="index"))
+    eurocat = DATA_DIR / "raw/eurocat"
+    annual_file = eurocat / "five-registers-2014-2015-2026-08.xlsx"
+    five_file = eurocat / "five-registers-2008-2017-2026-08.xlsx"
+    six_file = eurocat / "six-registers-2008-2012-2026-08.xlsx"
+    annual = eurocat_counts(annual_file, range(2014, 2016))
+    five = eurocat_counts(five_file, range(2008, 2018))
+    six = eurocat_counts(six_file, range(2008, 2013))
+    pd.testing.assert_frame_equal(annual, five.loc[2014:2015])
+    live_births = births.pivot(index="year", columns="nation", values="live_births")
+    gb_births = live_births[["England", "Scotland", "Wales"]].sum(axis=1, min_count=3)
+    write_text_atomically(
+        PAPER / "_table-regional-eurocat.qmd",
+        regional_eurocat_table(annual, estimates, gb_births) + "\n",
+    )
+    # De Graaf et al., corrected supplement, p. 16: about 23% below age expectation.
+    estimates["NI at 77% of age expectation"] = 0.77 * expected["Northern Ireland"]
+    save_table(estimates.reset_index(), root / "complete-capture-national-births.csv")
+    windows, window_inputs = eurocat_running_averages(
+        five,
+        six,
+        gb_births,
+        live_births["Northern Ireland"],
+        estimates["NI at 77% of age expectation"],
+    )
+    write_text_atomically(PAPER / "_table-eurocat-windows.qmd", windows + "\n")
+    save_table(window_inputs, root / "eurocat-running-averages.csv")
     figure(table, PAPER / "figure-1.png")
     write_text_atomically(
         root / "paper-results-inputs.json",
-        json.dumps(input_checksums(files), indent=2) + "\n",
+        json.dumps(
+            input_checksums([*files, annual_file, five_file, six_file]), indent=2
+        )
+        + "\n",
     )
 
 
