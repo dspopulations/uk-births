@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # Data preparation
 
@@ -13,7 +13,7 @@ For Northern Ireland the build reads the "All Births" sheet and Registrar Genera
 
 To refresh the NDSCR extract, save the [archived PDF](https://web.archive.org/web/20210226234608id_/http://www.binocar.org/content/annrep2013_FINAL.pdf) as `data/raw/ndscr/annrep2013_FINAL.pdf`. Run `uv run python scripts/extract_ndscr_2013.py` before the build. The script checks the published file against the checksum in the source record. It writes the figures to `data/extracted/ndscr-2013.json`. Git ignores the local PDF.
 
-To refresh the NCARDRS extracts, download the 2015 report, 2016 tables PDF, 2020 release page and 2021 workbook from the [source record](../data/sources/ncardrs.md#releases). Save them under the listed filenames in `data/raw/ncardrs/`. Run `uv run python scripts/extract_ncardrs.py`, then rebuild. The other six workbooks are in the repository.
+To refresh the NCARDRS extracts, download the 2015 report, 2016 tables PDF, 2020 release page and 2021 workbook from the [source record](../data/sources/ncardrs.md#releases). Save them under the listed filenames in `data/raw/ncardrs/`. Run `uv run python scripts/extract_ncardrs.py`, then rebuild. The script checks each file against the checksum in the source record before reading it. The other six workbooks are in the repository. To refresh the [English prenatal outcome counts](../data/extracted/ncardrs-prenatal-outcomes.csv), also save the 2015 report and 2021 workbook there and run `uv run python scripts/extract_prenatal_outcomes.py`. It makes the same checks.
 
 To refresh the CARIS extract, save the locally held originals listed in the [Welsh source record](../data/sources/caris.md#releases) under their listed filenames in `data/raw/caris/`. The recent data workbooks are included in the repository. The 2022 screening slide contains an image of a table. For this extract only, set `TESSDATA_PREFIX` to a directory containing the [English OCR data file](https://github.com/tesseract-ocr/tessdata_fast/blob/main/eng.traineddata), then run `uv run --with pillow --with tesserocr==2.13.0 python scripts/extract_caris.py`. The script checks the source files before reading the tables. The ordinary offline build reads the resulting numerical extract.
 
@@ -57,7 +57,7 @@ Each single-age count enters the calculation directly. For a band, the build dis
 
 For England and Wales separately, the reference is the combined ONS age distribution for the same year. To divide the youngest and oldest bands in that combined series, the build uses Scottish single-age counts within two calendar years either side of the target year, including the target year where available. It uses the same Scottish reference for grouped ages in Scotland and Northern Ireland. The window stays within the study period. It excludes 2019 and 2021 from the Scottish reference because their single ages do not account for every birth of known age. If the reference has no births in a band with a positive target count, the build uses Scottish single-age counts pooled over the full study period, with the same two years excluded. These weights assume that mothers within a published band have a similar age distribution in the target and reference populations.
 
-For unstated ages, the build applies the average probability among births of known age in the same geography and year. The file gives the expected count before and after this allowance. The all-age totals come from the "All" row in NRS table BT.02 and the "All ages" maternal and paternal rows for all registrations in ONS 2025 table 6, column G. Before 2018 the English and Welsh resident district age counts sum to their published totals. NISRA age counts reconcile to all births in every study year. [Source workbooks and their checks](../data/readme.md#sources).
+For unstated ages, the build applies the average probability among births of known age in the same geography and year. The file gives the expected count before and after this allowance. The all-age totals come from the "All" row in NRS table BT.02 and the "All ages" maternal and paternal rows for all registrations in ONS 2025 table 6, column G. Before 2018 the English and Welsh resident district age counts sum to their published totals. The build checks this, and checks that later age counts do not exceed their totals. The original district workbook's 2013 figures for England are the one exception, described in the [ONS source record](../data/sources/ons.md). NISRA age counts reconcile to all births in every study year. [Source workbooks and their checks](../data/readme.md#sources).
 
 ## Recorded-to-expected ratios
 

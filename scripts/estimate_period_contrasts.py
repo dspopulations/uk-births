@@ -42,7 +42,6 @@ PERIODS = ((1989, 1994), (2015, 2020), (2021, 2023))
 CONTRASTS = (("long", PERIODS[0], PERIODS[1]), ("recent", PERIODS[1], PERIODS[2]))
 COMPONENTS = ("total births", "maternal age", "remaining ratio")
 UNITS = ("births per year", "per 10000 live births")
-FIGURE = REPO_ROOT / "notes/figures/202612071515-period-contrasts.png"
 DRAWS = 20000
 SEED = 19892023
 
@@ -289,7 +288,7 @@ def alternative_ages(births, annual, cells):
             yield name, updated
 
 
-def plot(results):
+def plot(results, path):
     fig, axes = plt.subplots(
         2, 2, figsize=(10.4, 5.8), sharey=True, layout="constrained"
     )
@@ -357,7 +356,7 @@ def plot(results):
         frameon=False,
     )
     write_atomically(
-        FIGURE, lambda p: fig.savefig(p, format="png", dpi=170, facecolor="white")
+        path, lambda p: fig.savefig(p, format="png", dpi=170, facecolor="white")
     )
     plt.close(fig)
 
@@ -562,7 +561,8 @@ def main():
         .reset_index()
     )
     save_table(span, out / "recording-ranges.csv")
-    plot(results)
+    # The note keeps its committed figure as a dated record. Write new figures here.
+    plot(results, out / "period-contrasts.png")
     files = [
         pop_file,
         path_file,

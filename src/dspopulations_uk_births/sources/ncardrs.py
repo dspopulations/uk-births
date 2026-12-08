@@ -3,6 +3,7 @@
 
 """Read NCARDRS counts by the event and period used in each publication."""
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pandas as pd
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
+from dspopulations_uk_births.paths import SOURCES_DIR
 from dspopulations_uk_births.schema import REGISTER_COLUMNS, read_table
 from dspopulations_uk_births.sources import excel_column_name
 
@@ -27,6 +29,23 @@ FILES = {
 LOCAL_ONLY = (2015, 2016, 2021)
 OUTCOMES = ("live_birth", "stillbirth", "late_miscarriage", "termination", "total")
 SEVEN_REGIONS = "Seven NCARDRS reporting regions"
+# A file link in the releases table, followed by its SHA-256 in the same row.
+CHECKSUM_ROW = re.compile(r"\[([\w.-]+)\]\(https?://[^)]+\)[^|]*\|\s*`([\da-f]{64})`")
+
+
+def recorded_checksums(sources: Path = SOURCES_DIR) -> dict[str, str]:
+    """Return the SHA-256 that the source record gives for each NCARDRS file."""
+    record = (sources / "ncardrs.md").read_text(encoding="utf-8")
+    return dict(CHECKSUM_ROW.findall(record))
+
+
+def check_file(path: Path, sources: Path = SOURCES_DIR) -> None:
+    """Stop unless a file matches the checksum in the NCARDRS source record."""
+    expected = recorded_checksums(sources).get(path.name)
+    if expected is None:
+        raise ValueError(f"The NCARDRS source record gives no checksum for {path.name}")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError(f"NCARDRS checksum mismatch for {path.name}")
 
 
 def _observation(release, year, outcome, definition, location, **fields):

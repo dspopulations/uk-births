@@ -1,9 +1,11 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # UK live birth prevalence of Down syndrome under changing register completeness
 
 **Update, 7 December 2026.** The [working paper](../docs/paper/index.qmd#results) now gives annual estimates for 1998 to 2013 using English birth-year estimates from Doidge and Scottish counts from 2000. This note records the earlier analysis of pooled diagnosis years.
+
+**Update, 8 December 2026.** The [supplement to the working paper](../docs/paper/supplement.qmd#estimating-births-in-2014) now estimates UK births in 2014 from the English diagnosis-year count. Where this note says 2014 has no UK estimate, it describes the earlier analysis.
 
 Under the reference recording assumptions, an estimated **1 in 782 UK live births** was a baby with Down syndrome in 2015 to 2020. This is 5,669 estimated births among 4,431,592 live births, or **12.79 per 10,000**. In 2021 to 2023 the estimate was **1 in 776**, or **12.89 per 10,000** (2,609 among 2,024,556). Although the estimated annual number of babies with Down syndrome fell from 945 to 870, all UK live births also fell, from an average of 738,599 to 674,852 per year. [Register-adjusted counts and evidence](202612070948-register-adjusted-births.md) and [national birth totals](../data/expected-live-births.csv).
 

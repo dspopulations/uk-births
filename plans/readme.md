@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # Study aims and plan
 
@@ -8,7 +8,7 @@ The [paper plan](uk-live-births-paper.md) sets out the UK birth and prevalence e
 ## Aims
 
 1. Build a yearly series of live births with Down syndrome for each UK nation from 1989, where sources give annual counts. Keep every published version of each figure.
-2. Separate the three drivers of that series: the number of births, mothers' ages, and the reduction in live births that follows prenatal screening and termination.
+2. Separate the three drivers of that series: the number of births, mothers' ages, and the remaining change in estimated births relative to age-expected births. The remaining change can reflect prenatal screening and termination, other pregnancy outcomes and changes in recording.
 3. Model the trends with PyMC, with stated uncertainty, and project them from official projections of births.
 4. Later, and only if the data review supports it, model the factors behind the trends, such as changes in prenatal screening.
 
@@ -22,11 +22,13 @@ Use observations whose published period starts in 1989 or later for trends and m
 
 Live births with Down syndrome in a year can be written as:
 
-> live births = Σ over mother's age (births × chance of Down syndrome at that age) × (1 − reduction)
+> live births = Σ over mother's age (births × chance of Down syndrome at that age) × ratio
+
+The ratio is estimated actual live births divided by age-expected births.
 
 The chance of Down syndrome at each maternal age comes from the Morris curve, which was fitted to NDSCR diagnoses in England and Wales from 1989 to 1998, against births from 1990 to 1998 ([Morris, Mutton and Alberman 2002](https://doi.org/10.1136/jms.9.1.2), with the [2005 correction](https://doi.org/10.1258/096914105775220679)). The sum gives expected births: the live births with Down syndrome that mothers' ages alone would produce without prenatal screening and selective termination. The curve counts live births, so it already leaves out affected pregnancies that would end in miscarriage or stillbirth. Its authors counted each terminated pregnancy at the chance it would have ended in a live birth: 57% for terminations before 14 weeks, and 77% for later ones.
 
-The estimated reduction is the difference between expected and estimated actual live births, divided by expected births. If the case definition and population match, and recorded cases are correctly classified, the recorded-to-expected ratio equals the actual-to-expected ratio multiplied by the share of eligible births recorded.
+The estimated reduction is the difference between expected and estimated actual live births, divided by expected births. It equals one minus the ratio. It measures a shortfall relative to the age-based expectation, not a count of terminations. If the case definition and population match, and recorded cases are correctly classified, the recorded-to-expected ratio equals the actual-to-expected ratio multiplied by the share of eligible births recorded.
 
 This calculation can quantify the contribution of total births and mothers' ages. Attributing the remaining change to screening and termination policy requires evidence on prenatal diagnoses, pregnancy outcomes and what would have happened under the previous policy. Earlier studies used age-based expectations for England and Wales and for Europe. [Wu and Morris (2013)](https://doi.org/10.1038/ejhg.2012.288), [de Graaf, Buckley and Skotko (2021)](https://www.nature.com/articles/s41431-020-00748-y) and the [related US births study](https://github.com/dspopulations/us-birth-certificates).
 
@@ -65,15 +67,15 @@ The DHSC abortion statistics under ground E are excluded. The Department of Heal
 - Register denominators agree with ONS, NRS and NISRA births.
 - NCARDRS agrees with EUROCAT for England, and CARIS with EUROCAT for Wales.
 - Every revision between releases is listed.
-- [Check whether NDSCR and NCARDRS overlap in any year.]
-- [Check whether any register gives live births by maternal age.]
+- NDSCR and NCARDRS overlap. The NCARDRS 2015 report gives live birth outcomes for English diagnoses from 2005 to 2014. The NDSCR 2013 report gives England and Wales combined to 2013. Both series are dated by diagnosis. [NCARDRS source record](../data/sources/ncardrs.md) and [NDSCR source record](../data/sources/ndscr.md).
+- On 8 December 2026, no register release in the [register table](../data/register-observations.csv) gave live births with Down syndrome by maternal age. NDSCR table 5 gives all diagnoses by mother's age band. The Dean study gives live births by age band for one Northern Ireland district. [NDSCR source record](../data/sources/ndscr.md#2013-annual-report) and [Northern Ireland studies](../data/sources/ni-studies.md).
 
 ## Analysis
 
-1. **Descriptive trends.** Expected births, the ratio of recorded to expected live births, and Poisson trends with births as the offset, allowing breaks at each change of method. No PyMC. The first note will cover England and Wales, 1989 to 2023.
-2. **UKB01.** Live births in each nation and year are negative binomial around expected births times a smooth ratio, a random walk or Gaussian process over years.
+1. **Descriptive trends.** Expected births and the ratio of recorded to expected live births. The [first note](../notes/202612061552-recorded-and-expected-live-births.md) compared them by nation and period.
+2. **UKB01.** Recent register counts in each nation and year are negative binomial around age-expected births times the ratio, with recording fixed at reference values. The log ratio follows two straight segments joined in 2019. [Technical report](../docs/report/models.qmd).
 3. **UKB02.** A shared trend with a deviation for each nation. The [first fit](../notes/202612061614-shared-ratio-trend.md) covers England, Wales and Scotland over their observed years and allows for changes of method.
-4. **UKB03.** A measurement model. Where several sources cover the same nation and year, each is a noisy reading of one latent count, with a completeness factor for each source and a step at each change of register.
+4. **UKB03.** UKB01 with recording estimated for each register definition, and the Scottish validation study informing capture in 2019 and 2020. Recording is identified mainly by its priors where no validation data exist. [Technical report](../docs/report/models.qmd#how-completeness-enters-the-fit).
 5. **UKB04.** Model all affected pregnancies, then the share born alive within them. This separates rising prenatal diagnosis from rising maternal age, and needs counts by outcome.
 6. **Projections.** Posterior predictions from projected births by mother's age.
 7. **Factors.** Only if the data review supports it: screening changes as covariates, such as non-invasive prenatal testing from 30 April 2018 in Wales and 1 June 2021 in England, and regional differences.

@@ -1,7 +1,9 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # How completely did NCARDRS record live births with Down syndrome in England?
+
+**Update, 8 December 2026.** The percentages in this note assume the same recording share in every register and year. The [register-specific recording estimates](202612070948-register-adjusted-births.md) replaced that assumption as the reference.
 
 On 7 December 2026 we found no published estimate of the share of all eligible English live births with Down syndrome that NCARDRS recorded as live births. We checked annual releases through the 2023 birth cohort, technical appendices, the register team's 2024 cohort profile and published linkage studies. The annual tables answer a narrower question: for how many registered cases did NCARDRS know the pregnancy outcome? [NCARDRS source record and search scope](../data/sources/ncardrs.md#what-ncardrs-reports-about-completeness) and [register team's cohort profile](https://doi.org/10.1136/bmjopen-2023-077743).
 

@@ -130,7 +130,7 @@ REGISTER_COLUMNS: tuple[Column, ...] = (
     ),
     Column(
         "definition",
-        "The case definition, described in the source record, such as ncardrs-2020.",
+        "The case definition, described in the source record, such as ncardrs-full.",
     ),
     Column(
         "figure_type",
@@ -155,7 +155,11 @@ BIRTHS_COLUMNS: tuple[Column, ...] = (
         "Publication date as YYYY-MM-DD, YYYY-MM or YYYY, to the precision known.",
     ),
     Column("nation", "The nation covered."),
-    Column("year", "Calendar year of birth."),
+    Column(
+        "year",
+        "Calendar year of birth for ONS, or of registration for NRS and NISRA. "
+        "The source record gives the residence basis.",
+    ),
     Column(
         "mother_age_low",
         "Lowest age in the band, or empty for an open band such as under 20.",

@@ -12,7 +12,7 @@ from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.file_io import write_atomically
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
-from dspopulations_uk_births.sources.ncardrs import FILES
+from dspopulations_uk_births.sources.ncardrs import FILES, check_file
 
 COLUMNS = [
     "year",
@@ -35,6 +35,8 @@ def reported_count(value: object) -> int:
 
 
 def extract(folder):
+    for release in (2015, 2017, 2018, 2019, 2020, 2021, 2022):
+        check_file(folder / FILES[release][0])
     # Table 5.1, printed page 38. The first six outcome rows are prenatal.
     page = (
         PdfReader(folder / FILES[2015][0])
@@ -107,7 +109,7 @@ def main():
     counts = extract(RAW_DIR / "ncardrs")
     write_atomically(
         DATA_DIR / "extracted/ncardrs-prenatal-outcomes.csv",
-        lambda path: counts.to_csv(path, index=False),
+        lambda path: counts.to_csv(path, index=False, lineterminator="\n"),
     )
 
 

@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # Reporting and independent review
 
@@ -7,7 +7,7 @@ The [GATHER checklist](https://www.who.int/publications/m/item/gather-checklist)
 
 | Topic                                         | Where to check it                                                                                                                                                                                                            |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Indicator, geography, population and years    | Paper objectives and methods. Supplementary Tables 1 to 3 distinguish delivery, diagnosis and booking cohorts.                                                                                                               |
+| Indicator, geography, population and years    | Paper objectives and methods. Supplementary Tables 1 to 3 distinguish delivery and diagnosis cohorts. The prenatal outcome section and Supplementary Table 10 describe the Scottish booking cohorts.                         |
 | Sources, eligibility, access and extraction   | `data/readme.md`, `docs/data-preparation.md` and the individual records in `data/sources/`. The records identify publishers, definitions, dates, licences and release files.                                                 |
 | Source quality and bias                       | Supplement sections on register coverage, recording assumptions, the change of Scottish register, historical comparisons and unknown outcomes.                                                                               |
 | Estimation, adjustments and alternatives      | Paper methods, supplement, and the technical report chapters on historical estimates and the modern models. The unrounded projection table identifies each separate scenario.                                                |
@@ -30,3 +30,7 @@ A rebuild in a fresh Python environment from the unpacked reviewer archive repro
 ## Scottish overlap check, 8 December 2026
 
 Codex refitted the three models and recording scenarios described above and added a fourth fit with the two overlapping Scottish counts omitted. All four passed the sampler checks. The simulated-data tests recovered a decline before 2019 and a rise afterwards. The [dated analysis note](../../notes/202612081048-scottish-overlap.md) gives the comparison. The projection tables in the report now read the intervals from the unrounded outputs for each scenario.
+
+## Coverage of the rebuild check, 8 December 2026
+
+The fresh rebuild of the first three fits covered the main summary table and Supplementary Tables 1 to 10. Commit `31d9182` later added Supplementary Tables 11 to 17. No independent rebuild has yet covered them. [Repeat the fresh rebuild and record whether Supplementary Tables 11 to 17 match.]

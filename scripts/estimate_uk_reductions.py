@@ -401,7 +401,8 @@ def main():
     result = pd.concat(tables, ignore_index=True)
     save_table(result, out / "uk-reduction-scenarios.csv")
     save_table(recent_periods(result), out / "uk-reduction-periods.csv")
-    plot_reductions(result, REPO_ROOT / "notes/figures/202612070920-uk-reductions.png")
+    # The note keeps its committed figure as a dated record. Write new figures here.
+    plot_reductions(result, out / "uk-reductions.png")
     inputs = [
         births_file,
         limits_file,

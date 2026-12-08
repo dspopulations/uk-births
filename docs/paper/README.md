@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # Render the paper and supplementary materials
 
@@ -13,7 +13,7 @@ Table 17 varies the years and register coverage used to estimate UK rates for 20
 
 ## Reproducing the exhibits
 
-The manuscript uses the register releases in Supplementary Table 1 and the UK analyses of 7 December 2026. On a fresh checkout, create `data/raw/ncchd/` and save the Welsh Government's 2020 maternity workbook there as `maternity-and-birth-statistics-2020.ods`. The first script verifies the workbook's SHA-256 checksum before it reads the maternal-age table. [Download the workbook](https://www.gov.wales/sites/default/files/statistics-and-research/2021-05/maternity-and-birth-statistics-2020.ods) and [check the expected SHA-256 in the source record](../../data/sources/ncchd.md#release).
+The manuscript uses the register releases in Supplementary Table 1, the UK analyses of 7 December 2026 and the EUROCAT exports of 8 December 2026. On a fresh checkout, create `data/raw/ncchd/` and save the Welsh Government's 2020 maternity workbook there as `maternity-and-birth-statistics-2020.ods`. The first script verifies the workbook's SHA-256 checksum before it reads the maternal-age table. [Download the workbook](https://www.gov.wales/sites/default/files/statistics-and-research/2021-05/maternity-and-birth-statistics-2020.ods) and [check the expected SHA-256 in the source record](../../data/sources/ncchd.md#release).
 
 The first script builds the earlier comparison based on pooled diagnosis years. The second writes the population inputs for the paper under `uk-reductions/register-completeness/`. Before 1998 they support both single diagnosis years and the two pooled periods. In 1998 to 2013 those inputs use the English birth-year estimates from [Doidge table S3](../../data/sources/doidge.md), separate national maternal-age expectations and Scottish counts from 2000. For 2014 it reads English diagnosis-year counts from the PHE 2015 release in `data/recorded-to-expected.csv`. The file `english-2014-adjustments.csv` beside the population inputs gives both overlap periods, their totals, the two multipliers and the resulting English estimates.
 
