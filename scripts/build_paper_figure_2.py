@@ -8,11 +8,11 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from build_paper_results import GAP, KEY, PAPER, PERIODS, SERIES
+from build_paper_results import KEY, PAPER, PERIODS, SERIES
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS
-from estimate_register_adjusted_births import PATHS, SOURCES
+from estimate_register_adjusted_births import LINKED_YEARS, LONG_OVERLAP, PATHS, SOURCES
 from matplotlib.ticker import MaxNLocator
 
 from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
@@ -29,7 +29,7 @@ def figure_data(ages, contrasts):
         ages.end_year - ages.start_year + 1
     )
     ref = ages.loc[ages.scenario.eq("reference")].set_index(KEY)
-    if not ref.index.is_unique or set(ref.index) != set(PERIODS) - {GAP}:
+    if not ref.index.is_unique or set(ref.index) != set(PERIODS):
         raise ValueError("Unexpected periods for the fixed-age UK estimates")
     np.testing.assert_allclose(
         ref.loc[(2015, 2015), "fixed_per_year"], ref.loc[(2015, 2015), "uk_per_year"]
@@ -66,13 +66,30 @@ def figure_data(ages, contrasts):
                 target = endpoints.loc[period, column].sort_index()
                 pd.testing.assert_index_equal(group.index, target.index)
                 np.testing.assert_allclose(group[measure], target)
-    timeline = ref.loc[[p for p in SERIES if p != GAP]].reset_index()
+    sensitivity = ages.loc[ages.scenario.eq(LONG_OVERLAP)]
+    if list(zip(sensitivity.start_year, sensitivity.end_year, strict=True)) != [
+        (2014, 2014)
+    ]:
+        raise ValueError("Missing fixed-age 2014 sensitivity")
+    timeline = pd.concat(
+        [ref.loc[SERIES].reset_index(), sensitivity], ignore_index=True
+    )
     return timeline, paired
 
 
 def plot_age_series(ax, periods, actual, fixed):
-    early = periods.loc[periods.end_year.le(2013)]
-    recent = periods.loc[periods.start_year.eq(periods.end_year)]
+    early = periods.loc[periods.start_year.ne(periods.end_year)]
+    adjusted = periods.loc[periods.start_year.eq(2014)].set_index("scenario")
+    diagnosis = periods.loc[
+        periods.start_year.eq(periods.end_year)
+        & periods.end_year.lt(LINKED_YEARS.start)
+    ]
+    recent = periods.loc[
+        periods.start_year.eq(periods.end_year)
+        & periods.start_year.ge(LINKED_YEARS.start)
+        & periods.start_year.ne(2014)
+    ].set_index("start_year")
+    recent = recent.reindex(range(recent.index.min(), recent.index.max() + 1))
     for column, label, colour, style, marker in [
         (actual, "Actual maternal ages", ESTIMATED_COLOUR, "-", "o"),
         (fixed, "Maternal ages fixed at 2015", REFERENCE_COLOUR, "--", "s"),
@@ -85,8 +102,18 @@ def plot_age_series(ax, periods, actual, fixed):
             linestyles=style,
             linewidth=2,
         )
+        ax.scatter(
+            diagnosis.start_year,
+            diagnosis[column],
+            marker="^",
+            facecolors="white",
+            edgecolors=colour,
+            s=24,
+            zorder=4,
+            label="1989–97: diagnosis year" if column == actual else "_nolegend_",
+        )
         ax.plot(
-            recent.start_year,
+            recent.index,
             recent[column],
             color=colour,
             linestyle=style,
@@ -96,7 +123,26 @@ def plot_age_series(ax, periods, actual, fixed):
             linewidth=1.8,
             label=label,
         )
-    ax.set(xticks=[1989, 1999, 2009, 2015, 2023], xlabel="Year")
+        ax.scatter(
+            2014,
+            adjusted.at["reference", column],
+            edgecolors=colour,
+            facecolors="white",
+            marker="D",
+            s=32,
+            zorder=4,
+            label="2014: 2011–13 adjustment" if column == actual else "_nolegend_",
+        )
+        ax.scatter(
+            2014,
+            adjusted.at[LONG_OVERLAP, column],
+            color=colour,
+            marker="x",
+            s=30,
+            zorder=4,
+            label="2014: 2005–13 sensitivity" if column == actual else "_nolegend_",
+        )
+    ax.set(xticks=[1989, 1999, 2009, 2014, 2023], xlabel="Year")
     ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
 
 

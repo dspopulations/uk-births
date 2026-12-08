@@ -3,6 +3,8 @@
 
 # UK live births when recording changes by register and year
 
+**Update, 7 December 2026.** The [working paper](../docs/paper/index.qmd#results) now gives annual estimates for 1998 to 2013 using English birth-year estimates from Doidge and Scottish counts from 2000. This note records the earlier analysis of pooled diagnosis years.
+
 For 2015 to 2020, our reference assumptions give **5,669 UK live births of babies with Down syndrome**, or **945 per year**. Assuming fixed 90% recording gave 920 per year. England, Wales and Scotland recorded 4,811 births over those six years. The published evidence accounts for part of the gap between the recorded and estimated counts. The rest depends on the share of eligible births each register missed and on the allowance for Northern Ireland. [Recorded counts, expected births and population coverage](202612070920-uk-reductions.md).
 
 ## Estimates over time

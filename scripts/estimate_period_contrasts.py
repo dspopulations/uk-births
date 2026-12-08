@@ -406,6 +406,9 @@ def main():
     corrected = cells.register_estimated_actual.fillna(0).to_numpy()[:, None]
     rows = []
     endpoints = pd.read_csv(national_file)
+    endpoints = endpoints.loc[
+        endpoints.set_index(["start_year", "end_year"]).index.isin(PERIODS)
+    ]
 
     def add(c, counts, label, family, scope="UK", **kwargs):
         result = calculate(c, counts, scope=scope, **kwargs)

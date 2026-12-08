@@ -1,0 +1,162 @@
+# Copyright (c) 2026 Down Syndrome Education International and contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""Draw the register comparisons, retaining each cohort's own denominator."""
+
+import json
+import re
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from build_paper_results import PAPER, markdown_table
+from dse_research_utils.environment.setup import init_script
+from python_calamine import CalamineWorkbook
+
+from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.plot_colours import (
+    EXPECTED_COLOUR,
+    RECORDED_COLOUR,
+    REDUCTION_COLOUR,
+    REFERENCE_COLOUR,
+)
+
+OUTCOMES = ["live_birth", "termination", "loss", "unknown"]
+SCOTTISH_COHORTS = [
+    "2019/20",
+    "Apr–Sep 2020",
+    "Sep 2020–Mar 2021",
+    "2021/22",
+    "2022/23",
+]
+
+
+def figure_data():
+    extract = json.loads((DATA_DIR / "extracted/ndscr-2013.json").read_text())
+    # Table 13 gives exact counts for diagnoses and whole percentages for known outcomes.
+    history = []
+    for row in extract["table_13"][:-1]:
+        year, total, prenatal, _, _, _, _, termination_pct, _, _ = map(
+            int, re.findall(r"\d+", row)
+        )
+        history.append((year, total, prenatal, termination_pct))
+    early = pd.DataFrame(
+        history, columns=["year", "total", "prenatal", "termination_pct"]
+    )
+    england = pd.read_csv(DATA_DIR / "extracted/ncardrs-prenatal-outcomes.csv")
+    with CalamineWorkbook.from_path(
+        RAW_DIR / "phs-screening/2026-05-12/t7_babieswith_ds_es_ps.xlsx"
+    ) as book:
+        # Sheet 7.5, rows 11–14, columns B–F. All confirmations, including after birth or loss.
+        sheet = book.get_sheet_by_name("7.5").to_python(skip_empty_area=False)
+    if sheet[5][1:6] != ["2019/20", "2020/21a[1]", "2020/21b[1]", "2021/22", "2022/23"]:
+        raise ValueError("Unexpected Scottish booking cohorts")
+    scotland = pd.DataFrame(
+        [row[1:6] for row in sheet[10:14]],
+        index=["total", "live_birth", "loss", "termination"],
+    ).T.astype(int)
+    scotland["unknown"] = 0
+    for frame in (england, scotland):
+        if not frame.total.eq(frame[OUTCOMES].sum(axis=1)).all():
+            raise ValueError("Outcomes do not account for all cases in each cohort")
+    return early, england, scotland
+
+
+def outcome_bars(ax, frame, labels, positions):
+    bottom = np.zeros(len(frame))
+    for col, label, colour, hatch in zip(
+        OUTCOMES,
+        ["Live birth", "Termination", "Pregnancy loss", "Unknown"],
+        [RECORDED_COLOUR, REDUCTION_COLOUR, EXPECTED_COLOUR, "0.83"],
+        ["", "", "//", ".."],
+        strict=True,
+    ):
+        share = 100 * frame[col] / frame.total
+        ax.bar(
+            positions,
+            share,
+            bottom=bottom,
+            color=colour,
+            edgecolor="white",
+            lw=0.6,
+            width=0.74,
+            hatch=hatch,
+            label=label,
+        )
+        bottom += share.to_numpy()
+    ax.set_xticks(positions, labels)
+    ax.set_ylabel("% of cases")
+
+
+def main():
+    init_script()
+    early, england, scotland = figure_data()
+    fig, (a, b, c) = plt.subplots(3, figsize=(8, 8.5), layout="constrained")
+    a.set_title("A   England and Wales by year of diagnosis", loc="left")
+    a.plot(
+        early.year,
+        100 * early.prenatal / early.total,
+        color=RECORDED_COLOUR,
+        marker="o",
+        ms=3,
+        label="Prenatal diagnoses / all diagnoses",
+    )
+    a.plot(
+        early.year,
+        early.termination_pct,
+        color=REFERENCE_COLOUR,
+        marker="s",
+        ms=3,
+        ls="--",
+        label="Terminations / prenatal diagnoses with known outcome",
+    )
+    a.set(xticks=[1989, 1994, 1999, 2004, 2009, 2013], ylabel="Percentage")
+    a.legend(loc="lower right", frameon=False, fontsize=9)
+    b.set_title("B   England: outcomes after prenatal confirmation", loc="left")
+    outcome_bars(
+        b, england, england.year.astype(str), [0, 1.7, 2.7, 3.7, 5, 6, 7.2, 8.2, 9.2]
+    )
+    b.set_xlabel("2014 by diagnosis year  |  2015–2022 by delivery year")
+    c.set_title("C   Scotland: outcomes after confirmation at any time", loc="left")
+    outcome_bars(c, scotland, SCOTTISH_COHORTS, range(len(scotland)))
+    c.tick_params(axis="x", labelsize=9)
+    c.set_xlabel(
+        "Singleton pregnancies by date of booking; offer changed on 28 September 2020"
+    )
+    for ax in (a, b, c):
+        ax.spines[["right", "top"]].set_visible(False)
+        ax.set(ylim=(0, 102), yticks=[0, 25, 50, 75, 100])
+    fig.legend(
+        *b.get_legend_handles_labels(),
+        loc="outside lower center",
+        ncol=4,
+        frameon=False,
+    )
+    write_atomically(
+        PAPER / "figure-3.png",
+        lambda path: fig.savefig(path, format="png", dpi=200, facecolor="white"),
+    )
+    plt.close(fig)
+
+    rows = []
+    for name, labels, frame in [
+        ("England", england.year.astype(str), england),
+        ("Scotland", SCOTTISH_COHORTS, scotland),
+    ]:
+        for label, values in zip(
+            labels,
+            frame[["total", *OUTCOMES]].itertuples(index=False, name=None),
+            strict=True,
+        ):
+            rows.append([name, label, *[f"{value:,}" for value in values]])
+    table = markdown_table(
+        ["Register", "Cohort", "Total", "Live birth", "Termination", "Loss", "Unknown"],
+        rows,
+        2,
+    )
+    write_text_atomically(PAPER / "_table-prenatal-outcomes.qmd", table + "\n")
+
+
+if __name__ == "__main__":
+    main()

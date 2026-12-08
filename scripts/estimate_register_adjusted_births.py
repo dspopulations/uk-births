@@ -31,7 +31,11 @@ SOURCES = ("ndscr", "ncardrs", "sliccd", "caris", "cardriss")
 PATHS = ("improving", "declining")
 SUPPLEMENT = RAW_DIR / "doidge/2020-supplement.pdf"
 NCARDRS = RAW_DIR / "ncardrs/2017-tables.ods"
-FIGURE = REPO_ROOT / "notes/figures/202612070948-register-adjusted-births.png"
+POOLED = [(1989, 1994), (1995, 1997)]
+LINKED_YEARS = range(1998, 2014)
+ANNUAL_YEARS = range(1989, 2024)
+LONG_OVERLAP = "diagnosis-2005-2013"
+BIRTH_PERIODS = [*POOLED, *((year, year) for year in ANNUAL_YEARS)]
 
 
 def english_evidence():
@@ -52,9 +56,116 @@ def english_evidence():
     result = pd.DataFrame(
         records, columns=["year", "ndscr_recorded", "estimated_total", "completeness"]
     )
-    if result.year.tolist() != list(range(1998, 2014)):
+    if result.year.tolist() != list(LINKED_YEARS):
         raise ValueError("Incomplete English validation series")
     return result.set_index("year")
+
+
+def linked_population_inputs(base, births, evidence):
+    """Replace the overlapping England and Wales series with separate resident populations."""
+    linked = (
+        births.loc[
+            births.year.isin(LINKED_YEARS) & births.nation.isin(["England", "Wales"]),
+            ["year", "nation", "expected_live_births"],
+        ]
+        .rename(columns={"expected_live_births": "expected"})
+        .assign(curve="central")
+    )
+    england = linked.loc[linked.nation.eq("England")].merge(
+        evidence[["ndscr_recorded", "estimated_total"]],
+        on="year",
+        validate="one_to_one",
+    )
+    england = england.rename(
+        columns={
+            "ndscr_recorded": "recorded_live_births",
+            "estimated_total": "published_estimate",
+        }
+    )
+    england = england.assign(
+        source="ndscr",
+        release="doidge-2020",
+        definition="doidge-ndscr",
+        dated_by="birth",
+        register_expected=england.expected,
+    )
+    old = base.year.isin(LINKED_YEARS) & base.nation.eq("England and Wales")
+    result = pd.concat(
+        [base.loc[~old], england, linked.loc[linked.nation.eq("Wales")]],
+        ignore_index=True,
+    ).sort_values(["year", "nation"])
+    # Every year needs four national expectations. Scottish live birth counts
+    # enter from 2000, so dropping one must not silently impute that nation.
+    years = result.loc[result.year.isin(LINKED_YEARS)]
+    expected = years.pivot(index="year", columns="nation", values="expected")
+    if (
+        set(expected.columns) != {"England", "Wales", "Scotland", "Northern Ireland"}
+        or not expected.reindex(LINKED_YEARS).gt(0).all().all()
+    ):
+        raise ValueError("Incomplete national expectations in the linkage period")
+    covered = years.nation.eq("England") | (
+        years.nation.eq("Scotland") & years.year.ge(2000)
+    )
+    if (
+        not years.recorded_live_births.notna().equals(covered)
+        or not years.loc[covered, "register_expected"].gt(0).all()
+    ):
+        raise ValueError("Missing or unexpected register input in the linkage period")
+    return result
+
+
+def english_diagnosis_adjustments(comparisons, evidence):
+    """Calibrate the PHE table 5.2 diagnosis-year series against Doidge birth years."""
+    series = comparisons.loc[
+        comparisons.nation.eq("England")
+        & comparisons.release.eq("ncardrs-2015")
+        & comparisons.definition.eq("ncardrs-cytogenetic-diagnosis")
+        & comparisons.period_type.eq("annual")
+        & comparisons.dated_by.eq("diagnosis")
+    ].copy()
+    series["year"] = series.period_start.str[:4].astype(int)
+    series = series.set_index("year").sort_index()
+    if (
+        series.index.tolist() != list(range(2005, 2015))
+        or not series.recorded_live_births.gt(0).all()
+    ):
+        raise ValueError(
+            "Expected one positive English diagnosis-year count per year, 2005 to 2014"
+        )
+    rows = []
+    for start, path in [(2011, "reference"), (2005, LONG_OVERLAP)]:
+        years = range(start, 2014)
+        diagnosed = series.loc[years, "recorded_live_births"].sum()
+        birth_estimate = evidence.loc[years, "estimated_total"]
+        if not birth_estimate.gt(0).all():
+            raise ValueError(
+                "Missing English birth-year estimate in calibration period"
+            )
+        factor = birth_estimate.sum() / diagnosed
+        rows.append(
+            (
+                path,
+                start,
+                2013,
+                diagnosed,
+                birth_estimate.sum(),
+                factor,
+                factor * series.at[2014, "recorded_live_births"],
+            )
+        )
+    adjustments = pd.DataFrame(
+        rows,
+        columns=[
+            "path",
+            "start_year",
+            "end_year",
+            "diagnosis_year_count",
+            "birth_year_estimate",
+            "factor",
+            "england_2014",
+        ],
+    )
+    return series.loc[2014], adjustments
 
 
 def unknown_live_births():
@@ -121,18 +232,46 @@ def recording(source, year, path, historical, late_sensitivity):
     return 0.90 + direction * np.interp(year, [start, end], [-0.05, 0.05]), 1.0
 
 
-def make_paths(covered, historical, outcomes):
+def make_paths(covered, historical, outcomes, adjustments=None):
     extras = outcomes.groupby("year").imputed_live.sum()
     rows = []
     for r in covered.itertuples():
-        for path in (
+        paths = (
             "reference",
             *PATHS,
-            "fixed90",
             "no-outcome-imputation",
             "scottish-65",
             "scottish-84",
-        ):
+        )
+        # A fixed recording share alone cannot convert English diagnosis years to birth years.
+        # Omit the whole UK comparison so Scotland cannot appear as a partial UK total.
+        if r.year != 2014:
+            paths += ("fixed90",)
+        calibrated = r.definition == "ncardrs-cytogenetic-diagnosis" and r.year == 2014
+        if calibrated:
+            if adjustments is None:
+                raise ValueError("Missing English 2014 diagnosis-year adjustments")
+            estimates = adjustments.set_index("path").england_2014
+            for path in (*paths, LONG_OVERLAP):
+                # This is one empirical adjustment, not a measured capture fraction.
+                corrected = estimates.at[
+                    LONG_OVERLAP if path == LONG_OVERLAP else "reference"
+                ]
+                rows.append(
+                    (
+                        r.source,
+                        r.definition,
+                        r.year,
+                        path,
+                        r.recorded_live_births,
+                        0.0,
+                        np.nan,
+                        np.nan,
+                        corrected,
+                    )
+                )
+            continue
+        for path in paths:
             main = path if path in PATHS else "reference"
             late = {"scottish-65": 0.65, "scottish-84": 0.84}.get(path, 70 / 93)
             sensitivity, confirmed = recording(r.source, r.year, main, historical, late)
@@ -141,7 +280,10 @@ def make_paths(covered, historical, outcomes):
                 sensitivity, confirmed = 0.90, 1.0
             if path in ("fixed90", "no-outcome-imputation"):
                 extra = 0.0
-            corrected = (r.recorded_live_births + extra) * confirmed / sensitivity
+            if pd.notna(r.published_estimate) and path != "fixed90":
+                corrected = r.published_estimate
+            else:
+                corrected = (r.recorded_live_births + extra) * confirmed / sensitivity
             rows.append(
                 (
                     r.source,
@@ -210,11 +352,18 @@ def summaries(contributions):
     for combo in itertools.product(PATHS, repeat=len(SOURCES)):
         label = "/".join(combo) if len(set(combo)) > 1 else combo[0]
         scenarios[label] = dict(zip(SOURCES, combo, strict=True))
+    scenarios[LONG_OVERLAP] = {**scenarios["reference"], "ncardrs": LONG_OVERLAP}
     tables = []
     for label, choices in scenarios.items():
         selected = contributions.loc[
             contributions.path.eq(contributions.source.map(choices))
         ]
+        recent_periods = ((2015, 2020), (2021, 2023))
+        if label == LONG_OVERLAP:
+            selected = selected.loc[
+                selected.start_year.eq(2014) & selected.end_year.eq(2014)
+            ]
+            recent_periods = ()
         counts = (
             selected.groupby(["start_year", "end_year"])[
                 ["covered_actual", "uk_contribution"]
@@ -223,7 +372,7 @@ def summaries(contributions):
             .reset_index()
         )
         recent = []
-        for start, end in ((2015, 2020), (2021, 2023)):
+        for start, end in recent_periods:
             annual = counts.loc[
                 counts.start_year.eq(counts.end_year)
                 & counts.start_year.between(start, end)
@@ -279,7 +428,7 @@ def with_prevalence(result, births):
     return result
 
 
-def plot_results(result, *, prevalence=False):
+def plot_results(result, destination, *, prevalence=False):
     value = "uk_prevalence_per_10000" if prevalence else "uk_per_year"
     series = result.loc[
         ~(result.start_year.ge(2015) & result.start_year.ne(result.end_year))
@@ -287,10 +436,10 @@ def plot_results(result, *, prevalence=False):
     fig, axes = plt.subplots(
         1,
         2,
-        figsize=(10, 4.9),
+        figsize=(14, 4.9),
         layout="none",
         sharey=True,
-        gridspec_kw={"width_ratios": [1, 1.8]},
+        gridspec_kw={"width_ratios": [1, 6]},
     )
     fig.subplots_adjust(top=0.72, bottom=0.21, left=0.10, right=0.98, wspace=0.12)
     fig.text(
@@ -326,7 +475,7 @@ def plot_results(result, *, prevalence=False):
                 ("reference", "o", ESTIMATED_COLOUR, "Reference assumptions"),
                 ("improving", "^", ESTIMATED_COLOUR, "Improving where unmeasured"),
                 ("declining", "v", ESTIMATED_COLOUR, "Declining where unmeasured"),
-                ("fixed90", "x", REFERENCE_COLOUR, "Fixed 90%"),
+                ("fixed90", "x", REFERENCE_COLOUR, "Fixed 90% (2014 omitted)"),
             ]
         ):
             ax.scatter(
@@ -338,7 +487,10 @@ def plot_results(result, *, prevalence=False):
                 label=label,
             )
         ax.set_xticks(
-            x, [str(s) if annual else f"{s}–\n{e}" for s, e in subset.index], fontsize=9
+            x,
+            [str(s) if annual else f"{s}–\n{e}" for s, e in subset.index],
+            fontsize=8,
+            rotation=45 if annual else 0,
         )
         ax.set_xlim(-0.5, len(x) - 0.5)
         ax.set_title(title, loc="left", fontsize=11)
@@ -358,13 +510,11 @@ def plot_results(result, *, prevalence=False):
     fig.text(
         0.10,
         0.05,
-        "Early counts use pooled diagnosis years. Missing nations take the covered populations' actual-to-expected ratio.",
+        "1989–97 uses diagnosis years, shown annually and pooled. Missing nations take the covered populations' actual-to-expected ratio.",
         fontsize=9,
     )
     write_atomically(
-        FIGURE.with_name("202612070958-register-adjusted-prevalence.png")
-        if prevalence
-        else FIGURE,
+        destination,
         lambda path: fig.savefig(path, format="png", dpi=160, facecolor="white"),
     )
     plt.close(fig)
@@ -384,26 +534,56 @@ def main():
         & previous.missing_population_assumption.eq(TRANSFER)
     ]
     historical = english_evidence()
+    births_file = DATA_DIR / "expected-live-births.csv"
+    births = pd.read_csv(births_file)
+    base = linked_population_inputs(base, births, historical)
+    comparison_file = DATA_DIR / "recorded-to-expected.csv"
+    english, adjustments = english_diagnosis_adjustments(
+        pd.read_csv(comparison_file), historical
+    )
+    target = base.nation.eq("England") & base.year.eq(2014)
+    scottish = base.loc[base.nation.eq("Scotland") & base.year.eq(2014)]
+    if (
+        target.sum() != 1
+        or base.loc[target, "source"].notna().any()
+        or len(scottish) != 1
+        or not scottish.recorded_live_births.gt(0).all()
+    ):
+        raise ValueError("Unexpected register coverage for the 2014 adjustment")
+    for column in [
+        "source",
+        "release",
+        "definition",
+        "dated_by",
+        "recorded_live_births",
+    ]:
+        base.loc[target, column] = english[column]
+    base.loc[target, "register_expected"] = base.loc[target, "expected"]
     outcomes = unknown_live_births()
     paths = make_paths(
-        base.dropna(subset=["recorded_live_births"]), historical, outcomes
+        base.dropna(subset=["recorded_live_births"]), historical, outcomes, adjustments
     )
-    components = period_contributions(base, reference, paths)
-    births_file = DATA_DIR / "expected-live-births.csv"
-    result = with_prevalence(summaries(components), pd.read_csv(births_file))
+    periods = pd.DataFrame(BIRTH_PERIODS, columns=["start_year", "end_year"])
+    components = period_contributions(base, periods, paths)
+    result = with_prevalence(summaries(components), births)
     check = reference.merge(
         result.loc[result.scenario.eq("fixed90")],
         on=["start_year", "end_year"],
         validate="one_to_one",
         suffixes=("_old", "_new"),
     )
-    if len(check) != len(reference):
+    if set(zip(check.start_year, check.end_year, strict=True)) != {
+        POOLED[0],
+        *((y, y) for y in range(2015, 2024)),
+    }:
         raise ValueError("Missing comparison periods")
     np.testing.assert_allclose(
         check.uk_estimated_actual_old, check.uk_estimated_actual_new, rtol=1e-12
     )
     out.mkdir(parents=True, exist_ok=True)
     for name, frame in [
+        ("population-inputs", base),
+        ("english-2014-adjustments", adjustments),
         ("english-linkage", historical.reset_index()),
         ("english-unknown-outcomes", outcomes),
         ("recording-paths", paths),
@@ -414,6 +594,7 @@ def main():
     inputs = [
         SUPPLEMENT,
         NCARDRS,
+        comparison_file,
         base_file,
         births_file,
         previous_file,
@@ -424,8 +605,8 @@ def main():
         out / "manifest.json",
         json.dumps({str(p): sha256_file(p) for p in inputs}, indent=2) + "\n",
     )
-    plot_results(result)
-    plot_results(result, prevalence=True)
+    plot_results(result, out / "uk-births.png")
+    plot_results(result, out / "uk-prevalence.png", prevalence=True)
 
 
 if __name__ == "__main__":
