@@ -2,7 +2,7 @@
 title: "Live births and live birth prevalence of Down syndrome in the UK, 1989 to 2023: maternal age, prenatal screening and pregnancy outcomes"
 subtitle: "Working paper"
 abstract: |
-  We estimated UK live births of babies with Down syndrome from 1989 to 2023 using national register counts and births by mother's age. From 1989–1994 to 1995–1997, estimated births fell from 920 to 820 per year and prevalence fell from 11.85 to 11.24 per 10,000 live births. Both declines held under all eight combinations of assumptions for Scotland and Northern Ireland. From 2015–2020 to 2021–2023, estimated births fell from 945 to 870 per year. Total UK births also fell. The reference prevalence rose from 12.79 to 12.89 per 10,000, but the direction of change depended on assumptions about register recording.
+  We estimated UK live births of babies with Down syndrome from 1989 to 2023 using national register counts and births by mother's age. From 1989–1994 to 1995–1997, estimated births fell from 920 to 820 per year and prevalence fell from 11.85 to 11.24 per 10,000 live births. Both declines held across all eight combinations of Scottish and Northern Irish assumptions when we kept England and Wales recording at its reference level. When we assumed the share of births recorded in England and Wales fell over time, estimated births per year still fell but prevalence rose slightly. From 2015–2020 to 2021–2023, estimated births fell from 945 to 870 per year. Total UK births also fell. The reference prevalence rose from 12.79 to 12.89 per 10,000, but the direction of change depended on assumptions about register recording.
 keywords:
   - Down syndrome
   - live births
@@ -32,7 +32,7 @@ We calculated annual averages and prevalence from unrounded period totals. To co
 
 ## UK births and prevalence
 
-From 1989–1994 to 1995–1997, estimated UK births fell by 99.8 per year and prevalence fell by 0.61 per 10,000 live births (@tbl-main-periods). Both declined under all eight combinations of the Scottish and Northern Irish assumptions. The decline ranged from 83.1 to 101.2 births per year and from 0.40 to 0.63 per 10,000.
+From 1989–1994 to 1995–1997, estimated UK births fell by 99.8 per year and prevalence fell by 0.61 per 10,000 live births (@tbl-main-periods). Both declined under all eight combinations of the Scottish and Northern Irish assumptions when England and Wales recording was held at 84.6%. The decline ranged from 83.1 to 101.2 births per year and from 0.40 to 0.63 per 10,000. In a separate check, we still assigned the England and Wales ratio to both missing nations, but assumed that England and Wales recording fell from 95% in 1989 to 84.6% in 1998. Annual births still fell from 844 to 799, while prevalence rose from 10.87 to 10.94 per 10,000.
 
 {{< include _table-main-periods.qmd >}}
 

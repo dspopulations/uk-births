@@ -1,10 +1,10 @@
-year,dated_by,release,table,total,live_birth,termination,loss,unknown
-2014,diagnosis,2015,5.1,1091,97,800,23,171
-2015,delivery,2017,Table_11,1175,93,852,35,195
-2016,delivery,2017,Table_11,1168,120,783,29,236
-2017,delivery,2017,Table_11,1077,112,597,14,354
-2018,delivery,2018,Table_10,877,114,747,16,0
-2019,delivery,2019,Table_10,913,97,803,13,0
-2020,delivery,2020,Data table 6,929,129,783,17,0
-2021,delivery,2021,Data table 5,1115,130,973,12,0
-2022,delivery,2022,Data table 6,1024,114,901,9,0
+year,dated_by,release,table,definition,total,live_birth,termination,loss,unknown
+2014,diagnosis,2015,5.1,ncardrs-cytogenetic-diagnosis,1091,97,800,23,171
+2015,delivery,2017,Table_11,ncardrs-full-2015-17,1175,93,852,35,195
+2016,delivery,2017,Table_11,ncardrs-full-2015-17,1168,120,783,29,236
+2017,delivery,2017,Table_11,ncardrs-full-2015-17,1077,112,597,14,354
+2018,delivery,2018,Table_10,ncardrs-full,877,114,747,16,0
+2019,delivery,2019,Table_10,ncardrs-full,913,97,803,13,0
+2020,delivery,2020,Data table 6,ncardrs-including-partial,929,129,783,17,0
+2021,delivery,2021,Data table 5,ncardrs-including-partial,1115,130,973,12,0
+2022,delivery,2022,Data table 6,ncardrs-including-partial,1024,114,901,9,0

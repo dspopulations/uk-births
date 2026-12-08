@@ -15,6 +15,12 @@ def test_figure_3_keeps_each_case_population(monkeypatch):
     assert tuple(early[["prenatal", "total"]].sum()) == (21134, 37379)
     assert early.iloc[-1].termination_pct == 90
     assert england.year.tolist() == list(range(2014, 2023))
+    assert england.definition.tolist() == [
+        "ncardrs-cytogenetic-diagnosis",
+        *(["ncardrs-full-2015-17"] * 3),
+        *(["ncardrs-full"] * 2),
+        *(["ncardrs-including-partial"] * 3),
+    ]
     assert england.dated_by.tolist() == ["diagnosis", *(["delivery"] * 8)]
     assert england.loc[
         england.year.between(2015, 2017), ["total", "unknown"]

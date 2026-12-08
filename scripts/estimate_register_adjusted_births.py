@@ -239,11 +239,14 @@ def make_paths(covered, historical, outcomes, adjustments=None):
         paths = (
             "reference",
             *PATHS,
-            "fixed90",
             "no-outcome-imputation",
             "scottish-65",
             "scottish-84",
         )
+        # A fixed recording share alone cannot convert English diagnosis years to birth years.
+        # Omit the whole UK comparison so Scotland cannot appear as a partial UK total.
+        if r.year != 2014:
+            paths += ("fixed90",)
         calibrated = r.definition == "ncardrs-cytogenetic-diagnosis" and r.year == 2014
         if calibrated:
             if adjustments is None:
@@ -472,7 +475,7 @@ def plot_results(result, destination, *, prevalence=False):
                 ("reference", "o", ESTIMATED_COLOUR, "Reference assumptions"),
                 ("improving", "^", ESTIMATED_COLOUR, "Improving where unmeasured"),
                 ("declining", "v", ESTIMATED_COLOUR, "Declining where unmeasured"),
-                ("fixed90", "x", REFERENCE_COLOUR, "Fixed 90%"),
+                ("fixed90", "x", REFERENCE_COLOUR, "Fixed 90% (2014 omitted)"),
             ]
         ):
             ax.scatter(

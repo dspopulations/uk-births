@@ -19,6 +19,7 @@ COLUMNS = [
     "dated_by",
     "release",
     "table",
+    "definition",
     "total",
     "live_birth",
     "termination",
@@ -51,6 +52,7 @@ def extract(folder):
             "diagnosis",
             2015,
             "5.1",
+            "ncardrs-cytogenetic-diagnosis",
             total,
             live,
             termination,
@@ -58,13 +60,13 @@ def extract(folder):
             unknown,
         ]
     ]
-    for release, sheet in [
-        (2017, "Table_11"),
-        (2018, "Table_10"),
-        (2019, "Table_10"),
-        (2020, "Data table 6"),
-        (2021, "Data table 5"),
-        (2022, "Data table 6"),
+    for release, sheet, definition in [
+        (2017, "Table_11", "ncardrs-full-2015-17"),
+        (2018, "Table_10", "ncardrs-full"),
+        (2019, "Table_10", "ncardrs-full"),
+        (2020, "Data table 6", "ncardrs-including-partial"),
+        (2021, "Data table 5", "ncardrs-including-partial"),
+        (2022, "Data table 6", "ncardrs-including-partial"),
     ]:
         with CalamineWorkbook.from_path(folder / FILES[release][0]) as book:
             rows = book.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
@@ -84,6 +86,7 @@ def extract(folder):
                     "delivery",
                     release,
                     sheet,
+                    definition,
                     total,
                     live,
                     termination,

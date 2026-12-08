@@ -145,3 +145,37 @@ def test_english_diagnosis_year_adjustment_uses_pooled_totals(monkeypatch):
     ]
     with pytest.raises(ValueError, match="diagnosis-year count"):
         english_diagnosis_adjustments(missing, evidence)
+
+
+def test_fixed_recording_comparison_omits_all_of_2014(monkeypatch):
+    import pandas as pd
+
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
+    from estimate_register_adjusted_births import LONG_OVERLAP, make_paths
+
+    covered = pd.DataFrame(
+        [
+            ("ncardrs", "ncardrs-cytogenetic-diagnosis", 2014, 671),
+            ("sliccd", "sliccd-q90", 2014, 56),
+            ("sliccd", "sliccd-q90", 2015, 60),
+        ],
+        columns=["source", "definition", "year", "recorded_live_births"],
+    ).assign(published_estimate=None)
+    adjustments = pd.DataFrame(
+        {"path": ["reference", LONG_OVERLAP], "england_2014": [784.34, 762.9]}
+    )
+    paths = make_paths(
+        covered,
+        pd.DataFrame(),
+        pd.DataFrame(columns=["year", "imputed_live"]),
+        adjustments,
+    )
+    fixed = paths.loc[paths.path.eq("fixed90")]
+    assert fixed.year.tolist() == [2015]
+    assert fixed.register_estimated_actual.item() == pytest.approx(60 / 0.9)
+    reference = paths.loc[paths.year.eq(2014) & paths.path.eq("reference")]
+    assert set(reference.source) == {"ncardrs", "sliccd"}
+    assert (
+        paths.loc[paths.path.eq(LONG_OVERLAP), "register_estimated_actual"].item()
+        == 762.9
+    )

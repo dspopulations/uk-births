@@ -38,7 +38,7 @@ The main tables follow babies with Down syndrome by delivery year. A total inclu
 
 ## Outcomes following prenatal diagnosis
 
-The [prenatal outcome extract](../extracted/ncardrs-prenatal-outcomes.csv) uses the Down syndrome column on page 38, table 5.1, of the 2015 report for the 2014 diagnosis cohort. For the delivery cohorts it uses the prenatal rows of table 11 (2017 release, annual columns for 2015 to 2017), table 10 (2018 and 2019), data table 6 (2020 and 2022) and data table 5 (2021). Loss sums miscarriage and stillbirth. The unknown column includes only unknown outcomes among prenatal diagnoses. Each row retains its release and table. The [extraction script](../../scripts/extract_prenatal_outcomes.py) checks the outcome sum against the prenatal total.
+The [prenatal outcome extract](../extracted/ncardrs-prenatal-outcomes.csv) uses the Down syndrome column on page 38, table 5.1, of the 2015 report for the 2014 diagnosis cohort. For the delivery cohorts it uses the prenatal rows of table 11 (2017 release, annual columns for 2015 to 2017), table 10 (2018 and 2019), data table 6 (2020 and 2022) and data table 5 (2021). Loss sums miscarriage and stillbirth. The unknown column includes only unknown outcomes among prenatal diagnoses. Each row retains its release, table and case definition. The [extraction script](../../scripts/extract_prenatal_outcomes.py) checks the outcome sum against the prenatal total.
 
 ## Original and restated live birth counts
 
