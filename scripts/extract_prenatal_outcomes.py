@@ -76,6 +76,8 @@ def timing_groups(rows: list[list], column: int) -> dict[str, dict[str, int]]:
         if row[0]:
             if row[0] not in TIMINGS:
                 break
+            if row[0] != timing and row[0] in groups:
+                raise ValueError(f"{row[0]} rows appear in two places")
             timing = row[0]
         elif not row[1]:
             break
@@ -83,10 +85,10 @@ def timing_groups(rows: list[list], column: int) -> dict[str, dict[str, int]]:
         counts[OUTCOME_LABELS[row[1]]] += reported_count(row[column])
     if list(groups)[:2] != ["Antenatal", "Postnatal"]:
         raise ValueError("Expected antenatal rows followed by postnatal rows")
-    for counts in groups.values():
-        if counts["total"] and not any(counts[o] for o in OUTCOMES):
-            # The 2018 table gives only a total for cases with unknown timing.
-            counts["unknown"] = counts["total"]
+    unknown = groups.get("Unknown")
+    if unknown and unknown["total"] and not any(unknown[o] for o in OUTCOMES):
+        # The 2018 table gives only a total for cases with unknown timing.
+        unknown["unknown"] = unknown["total"]
     check_sums(groups)
     # Where a table prints an overall total above the timing rows, check against it.
     above = rows[start - 1]
@@ -157,7 +159,7 @@ def extract(folder) -> tuple[pd.DataFrame, pd.DataFrame]:
         years = range(2015, 2018) if release == 2017 else [release]
         for index, year in enumerate(years):
             groups = timing_groups(rows, 2 + 2 * index)
-            cohorts.append((year, "delivery", release, sheet, definition, groups))
+            cohorts.append((year, "pregnancy_end", release, sheet, definition, groups))
     frames = []
     for select in (lambda groups: groups["Antenatal"], combined):
         frames.append(
