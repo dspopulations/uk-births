@@ -45,6 +45,15 @@ def figure_data():
         history, columns=["year", "total", "prenatal", "termination_pct"]
     )
     england = pd.read_csv(DATA_DIR / "extracted/ncardrs-prenatal-outcomes.csv")
+    # The same English cohorts with diagnoses before and after birth, as in Scotland.
+    england_all = pd.read_csv(DATA_DIR / "extracted/ncardrs-all-timing-outcomes.csv")
+    if (
+        not england_all[["year", "release", "definition"]].equals(
+            england[["year", "release", "definition"]]
+        )
+        or not england_all.total.ge(england.total).all()
+    ):
+        raise ValueError("English cohorts differ between the two extracts")
     with CalamineWorkbook.from_path(
         RAW_DIR / "phs-screening/2026-05-12/t7_babieswith_ds_es_ps.xlsx"
     ) as book:
@@ -57,10 +66,10 @@ def figure_data():
         index=["total", "live_birth", "loss", "termination"],
     ).T.astype(int)
     scotland["unknown"] = 0
-    for frame in (england, scotland):
+    for frame in (england, england_all, scotland):
         if not frame.total.eq(frame[OUTCOMES].sum(axis=1)).all():
             raise ValueError("Outcomes do not account for all cases in each cohort")
-    return early, england, scotland
+    return early, england, england_all, scotland
 
 
 def outcome_bars(ax, frame, labels, positions):
@@ -91,7 +100,7 @@ def outcome_bars(ax, frame, labels, positions):
 
 def main():
     init_script()
-    early, england, scotland = figure_data()
+    early, england, england_all, scotland = figure_data()
     fig, (a, b, c) = plt.subplots(3, figsize=(8, 8.5), layout="constrained")
     a.set_title("A   England and Wales by year of diagnosis", loc="left")
     a.plot(
@@ -114,8 +123,19 @@ def main():
     a.set(xticks=[1989, 1994, 1999, 2004, 2009, 2013], ylabel="Percentage")
     a.legend(loc="lower right", frameon=False, fontsize=9)
     b.set_title("B   England: outcomes after prenatal confirmation", loc="left")
-    outcome_bars(
-        b, england, england.year.astype(str), [0, 1.7, 2.7, 3.7, 5, 6, 7.2, 8.2, 9.2]
+    english_positions = [0, 1.7, 2.7, 3.7, 5, 6, 7.2, 8.2, 9.2]
+    outcome_bars(b, england, england.year.astype(str), english_positions)
+    b.plot(
+        english_positions,
+        100 * england_all.live_birth / england_all.total,
+        ls="",
+        marker="D",
+        ms=5,
+        color="black",
+        mec="white",
+        mew=0.8,
+        zorder=3,
+        label="Live births among all English cases",
     )
     b.set_xlabel("2014 by diagnosis year  |  2015–2022 by delivery year")
     c.set_title("C   Scotland: outcomes after confirmation at any time", loc="left")
@@ -127,10 +147,20 @@ def main():
     for ax in (a, b, c):
         ax.spines[["right", "top"]].set_visible(False)
         ax.set(ylim=(0, 102), yticks=[0, 25, 50, 75, 100])
+    handles = dict(zip(*reversed(b.get_legend_handles_labels()), strict=True))
+    # Legends fill by column. This order reads across two rows of three and two.
+    order = [
+        "Live birth",
+        "Unknown",
+        "Termination",
+        "Live births among all English cases",
+        "Pregnancy loss",
+    ]
     fig.legend(
-        *b.get_legend_handles_labels(),
+        [handles[label] for label in order],
+        order,
         loc="outside lower center",
-        ncol=4,
+        ncol=3,
         frameon=False,
     )
     write_atomically(
@@ -141,8 +171,9 @@ def main():
 
     rows = []
     for name, labels, frame in [
-        ("England", england.year.astype(str), england),
-        ("Scotland", SCOTTISH_COHORTS, scotland),
+        ("England, prenatal", england.year.astype(str), england),
+        ("England, all", england_all.year.astype(str), england_all),
+        ("Scotland, all", SCOTTISH_COHORTS, scotland),
     ]:
         for label, values in zip(
             labels,

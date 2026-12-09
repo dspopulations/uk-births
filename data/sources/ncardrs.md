@@ -1,9 +1,9 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
 
 # National Congenital Anomaly and Rare Disease Registration Service (NCARDRS)
 
-Record updated 7 December 2026. The releases cover the 2015 to 2023 birth cohorts and a separate series of English diagnoses from 2005 to 2014. Public Health England, NHS Digital and NHS England published the reports in succession. NHS England now calls the service the National Congenital Condition and Rare Disease Registration Service. [PHE release history](https://www.gov.uk/government/publications/ncardrs-congenital-anomaly-annual-data), [NHS England release history](https://digital.nhs.uk/ndrs/data/data-outputs/ncardrs-annual-data).
+Record updated 9 December 2026. The releases cover the 2015 to 2023 birth cohorts and a separate series of English diagnoses from 2005 to 2014. Public Health England, NHS Digital and NHS England published the reports in succession. NHS England now calls the service the National Congenital Condition and Rare Disease Registration Service. [PHE release history](https://www.gov.uk/government/publications/ncardrs-congenital-anomaly-annual-data), [NHS England release history](https://digital.nhs.uk/ndrs/data/data-outputs/ncardrs-annual-data).
 
 ## Terms
 
@@ -39,6 +39,8 @@ The main tables follow babies with Down syndrome by delivery year. A total inclu
 ## Outcomes following prenatal diagnosis
 
 The [prenatal outcome extract](../extracted/ncardrs-prenatal-outcomes.csv) uses the Down syndrome column on page 38, table 5.1, of the 2015 report for the 2014 diagnosis cohort. For the delivery cohorts it uses the prenatal rows of table 11 (2017 release, annual columns for 2015 to 2017), table 10 (2018 and 2019), data table 6 (2020 and 2022) and data table 5 (2021). Loss sums miscarriage and stillbirth. The unknown column includes only unknown outcomes among prenatal diagnoses. Each row retains its release, table and case definition. The [extraction script](../../scripts/extract_prenatal_outcomes.py) checks the outcome sum against the prenatal total.
+
+The [all-timing outcome extract](../extracted/ncardrs-all-timing-outcomes.csv) uses the same tables and columns. It sums the prenatal and postnatal rows and, where published, the rows for unknown timing. Table 5.1 gives no terminations after a postnatal diagnosis. The 2018 table gives only a total for eight cases with unknown timing, which the extract counts as unknown outcomes. The script checks each timing group against its printed total and, where a table prints one, the groups against the overall total. The live birth counts agree with the national figures of 720, 741 and 704 for 2015 to 2017 and 700 for 2021. In the English tables, losses include miscarriages only from 20 weeks.
 
 ## Original and restated live birth counts
 
