@@ -31,7 +31,7 @@ uv run python scripts/build_paper_figure_2.py
 uv run python scripts/build_paper_figure_3.py
 ```
 
-The final script builds Figure 3 and Supplementary Table 10 directly from the [England and Wales table 13 extract](../../data/extracted/ndscr-2013.json), [English prenatal outcome counts](../../data/extracted/ncardrs-prenatal-outcomes.csv) and [Scottish booking cohorts, sheet 7.5](../../data/sources/phs-screening.md). To refresh the English counts, place the 2015 report and 2021 workbook beside the other workbooks in `data/raw/ncardrs/`, check the files against the [release checksums](../../data/sources/ncardrs.md#releases) and run `uv run python scripts/extract_prenatal_outcomes.py`.
+The final script builds Figure 3 and Supplementary Table 10 directly from the [England and Wales table 13 extract](../../data/extracted/ndscr-2013.json), [English prenatal outcome counts](../../data/extracted/ncardrs-prenatal-outcomes.csv), [English outcome counts across all timings](../../data/extracted/ncardrs-all-timing-outcomes.csv) and [Scottish booking cohorts, sheet 7.5](../../data/sources/phs-screening.md). To refresh the English counts, place the 2015 report and 2021 workbook beside the other workbooks in `data/raw/ncardrs/`, check the files against the [release checksums](../../data/sources/ncardrs.md#releases) and run `uv run python scripts/extract_prenatal_outcomes.py`.
 
 ## Reviewer materials
 
