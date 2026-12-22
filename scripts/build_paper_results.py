@@ -485,12 +485,12 @@ def pooled_joint_table(pooled):
     return markdown_table(
         [
             *keys,
-            "Births/year 1989–94",
-            "Births/year 1995–97",
-            "Change/year",
+            "Births per year 1989–94",
+            "Births per year 1995–97",
+            "Change per year",
             "Per 10,000 1989–94",
             "Per 10,000 1995–97",
-            "Change/10,000",
+            "Change per 10,000",
         ],
         rows,
         3,
