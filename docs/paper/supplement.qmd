@@ -109,7 +109,7 @@ In Figure 2 of the working paper, panels A and B show reference estimates and th
 
 {{< include _table-nations.qmd >}}
 
-: Contributions to estimated UK live births at actual maternal ages {#tbl-nations tbl-colwidths="[21,12,13,13,12,17,12]"}
+: Contributions to estimated UK live births at actual maternal ages {#tbl-nations tbl-colwidths="[19,13,14,14,13,14,13]"}
 
 England contributes the published Doidge estimate from 1998 to 2013. The two 2014 rows use the English diagnosis-year count with the main and sensitivity adjustments respectively. Scotland takes England's ratio in 1998 and 1999, then contributes its adjusted register count. A dot marks the years without a Scottish count. Wales and Northern Ireland each take the covered nations' ratio in each year. The rounded national estimates can differ by one birth from the rounded UK total when added together.
 
