@@ -59,9 +59,9 @@ ANNUAL = [
 ]
 
 
-def us_counts(path: Path = US_COUNTS) -> pd.DataFrame:
+def us_counts() -> pd.DataFrame:
     """Read the US counts and check that they use the UK Morris curve."""
-    counts = pd.read_csv(check_raw_file(path, "us-birth-certificates"))
+    counts = pd.read_csv(check_raw_file(US_COUNTS, "us-birth-certificates"))
     keys = counts[["year", "group_code", "age"]]
     if (
         keys.duplicated().any()
