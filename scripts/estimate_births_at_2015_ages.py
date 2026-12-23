@@ -3,16 +3,13 @@
 
 """Estimate UK live births at each nation's 2015 maternal-age distribution."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import LINKED_YEARS, summaries
 
-from dspopulations_uk_births.annual_expected import annual_age_profiles
+from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.paths import (
@@ -22,6 +19,7 @@ from dspopulations_uk_births.paths import (
     resolve_output_root,
 )
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 BASE_YEAR = 2015
 EW = "England and Wales"
@@ -262,15 +260,11 @@ def main():
         pop_file,
         contributions_file,
         original_file,
-        RAW_DIR / "ons/ons-registrations-2025-v2.xlsx",
-        RAW_DIR / "nrs/nrs-births-2025.xlsx",
-        Path(__file__),
-        REPO_ROOT / "scripts/estimate_register_adjusted_births.py",
-        REPO_ROOT / "src/dspopulations_uk_births/annual_expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
+        *workbooks(RAW_DIR),
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-    save_json({str(p): sha256_file(p) for p in inputs}, out / "manifest.json")
+    save_json(file_hashes(inputs), out / "manifest.json")
 
 
 if __name__ == "__main__":

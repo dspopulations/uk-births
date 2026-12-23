@@ -4,9 +4,7 @@
 """Cross register maternal ages with recording, age risks, allocations and revisions."""
 
 import argparse
-import json
 from concurrent.futures import ProcessPoolExecutor
-from datetime import UTC, datetime
 from functools import cache
 from itertools import combinations, product
 from pathlib import Path
@@ -14,11 +12,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import xarray as xr
-from check_joint_sensitivity import CHECKS, checked_observations
+from check_joint_sensitivity import CHECKS
 from check_register_completeness import adjusted_changes, register_periods
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_shared_ratio_trend import fit
+from fit_shared_ratio_trend import checked_observations, fit
 from summarise_ratio_revisions import changes, log_count_weights
 
 from dspopulations_uk_births import (
@@ -33,13 +31,14 @@ from dspopulations_uk_births.joint_register_age import (
     translated_log_weights,
 )
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
-from dspopulations_uk_births.paths import (
-    DATA_DIR,
-    RAW_DIR,
-    REPO_ROOT,
-    resolve_output_root,
-)
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
 from dspopulations_uk_births.register_age import PATHS, SHAPES
+from dspopulations_uk_births.runs import (
+    create_run,
+    file_hashes,
+    read_json,
+    verify_hashes,
+)
 
 QUANTITIES = ("Shared", *(f"{a} minus {b}" for a, b in combinations(NATIONS, 2)))
 DIRECT = Scenario(
@@ -271,7 +270,7 @@ def process_recording(
                     f"{recording}: refitting {worst} for {len(failed)} scenarios",
                     flush=True,
                 )
-                fit(source, folder, 0.03, target=0.995)
+                fit(source, folder, target=0.995)
                 save_table(pd.DataFrame([worst._asdict()]), folder / "scenario.csv")
                 files[str(folder)] = sha256_file(folder / "fit.nc")
                 todo = [s for _, s in failed]
@@ -306,7 +305,6 @@ def process_recording(
         fit(
             scenario_rows(scaled, lookup, DIRECT, versions, relative),
             folder,
-            0.03,
             target=0.995,
         )
         with xr.open_dataset(
@@ -335,23 +333,11 @@ def main():
     args = parser.parse_args()
     age_run = args.age_run.resolve()
     completeness = args.completeness_run.resolve()
-    age_manifest = json.loads((age_run / "manifest.json").read_text())
-    inputs = age_manifest["sha256"] | json.loads(
-        (completeness / "analysis-inputs.json").read_text()
-    )
-    for filename, checksum in inputs.items():
-        if sha256_file(REPO_ROOT / filename) != checksum:
-            raise ValueError(f"Source fit uses different inputs: {filename}")
-    for filename, checksum in age_manifest["fit_manifests_sha256"].items():
-        if sha256_file(age_run / filename) != checksum:
-            raise ValueError(f"Changed age-fit manifest: {filename}")
-    run = (
-        resolve_output_root()
-        / "joint-register-age"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
+    age_manifest = read_json(age_run / "manifest.json")
+    inputs = age_manifest["sha256"] | read_json(completeness / "analysis-inputs.json")
+    verify_hashes(inputs)
+    verify_hashes(age_manifest["fit_manifests_sha256"], base=age_run)
+    run = create_run("joint-register-age")
     latest = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     scaled = comparison.rescale_register_totals(latest)
     original, audit = revisions.original_counts(
@@ -387,15 +373,16 @@ def main():
         ]
         for task in tasks:
             files.update(task.result())
-    for path in [
-        Path(__file__),
-        Path(joint_register_age.__file__),
-        Path(revisions.__file__),
-        REPO_ROOT / "scripts/check_joint_sensitivity.py",
-        DATA_DIR / "extracted/morris-2005.csv",
-        DATA_DIR / "register-observations.csv",
-    ]:
-        inputs[str(path.relative_to(REPO_ROOT))] = sha256_file(path)
+    inputs |= file_hashes(
+        [
+            Path(__file__),
+            Path(joint_register_age.__file__),
+            Path(revisions.__file__),
+            REPO_ROOT / "scripts/check_joint_sensitivity.py",
+            DATA_DIR / "extracted/morris-2005.csv",
+            DATA_DIR / "register-observations.csv",
+        ]
+    )
     save_json(
         {
             "inputs_sha256": inputs,

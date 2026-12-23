@@ -3,14 +3,12 @@
 
 """Check UKB02 under alternative Morris curves and empirical age-band allocations."""
 
-from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import changes, paired_mean
 
@@ -18,12 +16,8 @@ from dspopulations_uk_births import annual_expected, maternal_age_sensitivity
 from dspopulations_uk_births.annual_expected import Allocation, annual_age_profiles
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import annual_counts
-from dspopulations_uk_births.paths import (
-    DATA_DIR,
-    RAW_DIR,
-    REPO_ROOT,
-    resolve_output_root,
-)
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.runs import create_run, file_hashes
 
 
 def exposures(rows: pd.DataFrame, run: Path) -> pd.DataFrame:
@@ -69,13 +63,7 @@ def exposures(rows: pd.DataFrame, run: Path) -> pd.DataFrame:
 
 def main() -> None:
     init_script()
-    run = (
-        resolve_output_root()
-        / "UKB02-maternal-age"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
+    run = create_run("UKB02-maternal-age")
     rows = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     table = exposures(rows, run)
     index = pd.MultiIndex.from_frame(rows[["nation", "year"]])
@@ -90,7 +78,7 @@ def main() -> None:
     np.testing.assert_allclose(
         scenarios["standard", "central"], rows.expected_live_births, rtol=0, atol=1e-8
     )
-    fit(rows, run / "baseline", 0.03)
+    fit(rows, run / "baseline")
     results = []
     checks = []
     with xr.open_dataset(
@@ -146,7 +134,7 @@ def main() -> None:
         expected_live_births=expected,
         recorded_to_expected=rows.recorded_live_births / expected,
     )
-    fit(other, run / "direct-check", 0.03)
+    fit(other, run / "direct-check")
     with xr.open_dataset(
         run / "direct-check/fit.nc", group="posterior", engine="h5netcdf"
     ) as p:
@@ -164,13 +152,9 @@ def main() -> None:
         REPO_ROOT / "src/dspopulations_uk_births/expected.py",
         DATA_DIR / "births-by-mother-age.csv",
         DATA_DIR / "extracted/morris-2005.csv",
-        RAW_DIR / "ons" / f"{annual_expected.ONS}.xlsx",
-        RAW_DIR / "nrs" / f"{annual_expected.NRS}.xlsx",
+        *annual_expected.workbooks(RAW_DIR),
     ]
-    save_json(
-        {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in paths},
-        run / "sensitivity-inputs.json",
-    )
+    save_json(file_hashes(paths), run / "sensitivity-inputs.json")
 
 
 if __name__ == "__main__":

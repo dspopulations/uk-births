@@ -6,48 +6,9 @@
 import check_threshold_age_evidence as evidence
 import fit_recording_thresholds as recording
 import numpy as np
-import pandas as pd
 import pytest
 from check_trend_thresholds import thresholds
 from summarise_ratio_revisions import batch_mean_se
-
-
-@pytest.mark.parametrize("posterior_written", [False, True])
-def test_resume_partial_threshold_fit(tmp_path, monkeypatch, posterior_written):
-    rows = pd.DataFrame({"year": [2018]})
-    folder = tmp_path / "fit-2.00-784"
-    folder.mkdir()
-    rows.to_csv(folder / "observations.csv", index=False)
-    if posterior_written:
-        (folder / "fit.nc").touch()  # Older run stopped before its final summary.
-
-    attempts = []
-
-    def fit(data, directory, scale, target):
-        attempts.append(directory)
-        directory.mkdir()
-        data.to_csv(directory / "observations.csv", index=False)
-        if len(attempts) == 1:
-            raise KeyboardInterrupt
-        (directory / "fit.nc").touch()
-        (directory / "annual-fit.csv").touch()
-
-    def validate(directory, expected):
-        pd.testing.assert_frame_equal(
-            pd.read_csv(directory / "observations.csv"), expected
-        )
-
-    monkeypatch.setattr(recording, "fit", fit)
-    monkeypatch.setattr(recording, "checked_observations", validate)
-    with pytest.raises(KeyboardInterrupt):
-        recording.resume_threshold_fit(rows, folder)
-    assert not folder.exists()
-    assert len(list(tmp_path.glob(".incomplete-*/*/observations.csv"))) == 1
-    recording.resume_threshold_fit(rows, folder)
-    recording.resume_threshold_fit(rows, folder)
-    with pytest.raises(AssertionError):
-        recording.resume_threshold_fit(rows.assign(year=2019), folder)
-    assert len(attempts) == 2
 
 
 def test_recording_thresholds_on_opposed_national_rates():

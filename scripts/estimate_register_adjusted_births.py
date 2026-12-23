@@ -5,7 +5,6 @@
 
 import itertools
 import re
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,6 +27,7 @@ from dspopulations_uk_births.paths import (
     resolve_output_root,
 )
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 SOURCES = ("ndscr", "ncardrs", "sliccd", "caris", "cardriss")
 PATHS = ("improving", "declining")
@@ -607,10 +607,10 @@ def main():
         base_file,
         births_file,
         previous_file,
-        Path(__file__),
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-    save_json({str(p): sha256_file(p) for p in inputs}, out / "manifest.json")
+    save_json(file_hashes(inputs), out / "manifest.json")
     plot_results(result, out / "uk-births.png")
     plot_results(result, out / "uk-prevalence.png", prevalence=True)
 

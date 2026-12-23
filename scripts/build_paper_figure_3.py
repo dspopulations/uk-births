@@ -3,7 +3,6 @@
 
 """Draw the register comparisons, retaining each cohort's own denominator."""
 
-import json
 import re
 
 import matplotlib.pyplot as plt
@@ -13,14 +12,24 @@ from build_paper_results import PAPER, markdown_table
 from dse_research_utils.environment.setup import init_script
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
-from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.file_io import (
+    save_json,
+    write_atomically,
+    write_text_atomically,
+)
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, resolve_output_root
 from dspopulations_uk_births.plot_colours import (
     EXPECTED_COLOUR,
     RECORDED_COLOUR,
     REDUCTION_COLOUR,
     REFERENCE_COLOUR,
 )
+from dspopulations_uk_births.runs import file_hashes, project_code, read_json
+
+NDSCR = DATA_DIR / "extracted/ndscr-2013.json"
+ENGLISH_PRENATAL = DATA_DIR / "extracted/ncardrs-prenatal-outcomes.csv"
+ENGLISH_ALL = DATA_DIR / "extracted/ncardrs-all-timing-outcomes.csv"
+SCREENING = RAW_DIR / "phs-screening/2026-05-12/t7_babieswith_ds_es_ps.xlsx"
 
 OUTCOMES = ["live_birth", "termination", "loss", "unknown"]
 SCOTTISH_COHORTS = [
@@ -33,7 +42,7 @@ SCOTTISH_COHORTS = [
 
 
 def figure_data():
-    extract = json.loads((DATA_DIR / "extracted/ndscr-2013.json").read_text())
+    extract = read_json(NDSCR)
     # Table 13 gives exact counts for diagnoses and whole percentages for known outcomes.
     history = []
     for row in extract["table_13"][:-1]:
@@ -44,9 +53,9 @@ def figure_data():
     early = pd.DataFrame(
         history, columns=["year", "total", "prenatal", "termination_pct"]
     )
-    england = pd.read_csv(DATA_DIR / "extracted/ncardrs-prenatal-outcomes.csv")
+    england = pd.read_csv(ENGLISH_PRENATAL)
     # The same English cohorts with diagnoses before and after birth, as in Scotland.
-    england_all = pd.read_csv(DATA_DIR / "extracted/ncardrs-all-timing-outcomes.csv")
+    england_all = pd.read_csv(ENGLISH_ALL)
     if (
         not england_all[["year", "release", "definition"]].equals(
             england[["year", "release", "definition"]]
@@ -54,9 +63,7 @@ def figure_data():
         or not england_all.total.ge(england.total).all()
     ):
         raise ValueError("English cohorts differ between the two extracts")
-    with CalamineWorkbook.from_path(
-        RAW_DIR / "phs-screening/2026-05-12/t7_babieswith_ds_es_ps.xlsx"
-    ) as book:
+    with CalamineWorkbook.from_path(SCREENING) as book:
         # Sheet 7.5, rows 11–14, columns B–F. All confirmations, including after birth or loss.
         sheet = book.get_sheet_by_name("7.5").to_python(skip_empty_area=False)
     if sheet[5][1:6] != ["2019/20", "2020/21a[1]", "2020/21b[1]", "2021/22", "2022/23"]:
@@ -187,6 +194,12 @@ def main():
         2,
     )
     write_text_atomically(PAPER / "_table-prenatal-outcomes.qmd", table + "\n")
+    root = resolve_output_root() / "uk-reductions"
+    root.mkdir(parents=True, exist_ok=True)
+    save_json(
+        file_hashes([NDSCR, ENGLISH_PRENATAL, ENGLISH_ALL, SCREENING, *project_code()]),
+        root / "paper-figure-3-inputs.json",
+    )
 
 
 if __name__ == "__main__":

@@ -4,7 +4,6 @@
 """Check age scenarios against published counts of births to mothers aged 35 or over."""
 
 import argparse
-import json
 from itertools import product
 from pathlib import Path
 
@@ -12,20 +11,26 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from check_joint_register_age import likelihood_for_nation
-from check_joint_sensitivity import checked_observations
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
+from fit_shared_ratio_trend import checked_observations
 from scipy.optimize import brentq, linprog
 
 from dspopulations_uk_births import revisions
-from dspopulations_uk_births.annual_expected import annual_age_profiles
+from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 from dspopulations_uk_births.register_age import SHAPES, age_shares
+from dspopulations_uk_births.runs import (
+    file_hashes,
+    project_code,
+    read_json,
+    verify_hashes,
+)
 
 WELSH = RAW_DIR / "ncchd/maternity-and-birth-statistics-2020.ods"
 EARLY_AGES = RAW_DIR / "sliccd/2025-02-25-maternal-age.xlsx"
@@ -123,13 +128,10 @@ FRACTIONS = ((0.0, 0.0), (0.5, 0.5), (1.0, 1.0), (0.0, 1.0), (1.0, 0.0))
 def adjusted_pair_check(run, manifest, latest, lookup):
     """Fit the recording assumption inside the likelihood for the closest national contrast."""
     anchor = Path(manifest["completeness_run"]) / "england-up-scotland-down"
-    if (
-        sha256_file(anchor / "fit.nc")
-        != manifest["posterior_files_sha256"][str(anchor)]
-    ):
-        raise ValueError("Changed recording fit")
-    source = pd.read_csv(anchor / "observations.csv")
-    checked_observations(anchor, source)
+    verify_hashes(
+        {"fit.nc": manifest["posterior_files_sha256"][str(anchor)]}, base=anchor
+    )
+    source = checked_observations(anchor)
     pd.testing.assert_frame_equal(
         source[["nation", "year", "definition"]],
         latest[["nation", "year", "definition"]],
@@ -219,14 +221,12 @@ def evidence_exposures(evidence, births, latest):
 
 def evidence_profiles(run, evidence, births, latest):
     """Let observed annual shares anchor both shapes, including changes at the Scottish break."""
-    joint = json.loads((run / "manifest.json").read_text())["joint_run"]
-    manifest = json.loads((Path(joint) / "manifest.json").read_text())
+    joint = read_json(run / "manifest.json")["joint_run"]
+    manifest = read_json(Path(joint) / "manifest.json")
     anchor = Path(manifest["age_run"]) / "reference"
-    if (
-        sha256_file(anchor / "fit.nc")
-        != manifest["posterior_files_sha256"][str(anchor)]
-    ):
-        raise ValueError("Reference draws differ from the joint analysis")
+    verify_hashes(
+        {"fit.nc": manifest["posterior_files_sha256"][str(anchor)]}, base=anchor
+    )
     original, _ = revisions.original_counts(
         latest, pd.read_csv(DATA_DIR / "register-observations.csv")
     )
@@ -272,6 +272,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     args = parser.parse_args()
+    verify_hashes(read_json(args.run / "manifest.json")["inputs_sha256"])
     source = published_bounds()
     records = []
     births_file = DATA_DIR / "births-by-mother-age.csv"
@@ -381,12 +382,13 @@ def main():
         EARLY_TOTALS,
         births_file,
         comparison_file,
-        Path(__file__),
+        DATA_DIR / "register-observations.csv",
+        DATA_DIR / "extracted/morris-2005.csv",
+        *workbooks(RAW_DIR),
+        *project_code(),
         args.run / "manifest.json",
     ]
-    save_json(
-        {str(p): sha256_file(p) for p in inputs}, args.run / "age-evidence-inputs.json"
-    )
+    save_json(file_hashes(inputs), args.run / "age-evidence-inputs.json")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import (
     BIRTH_PERIODS,
     LINKED_YEARS,
@@ -28,6 +27,7 @@ from dspopulations_uk_births.file_io import (
 )
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 PAPER = REPO_ROOT / "docs/paper"
 YEARS = range(1989, 2024)
@@ -1052,20 +1052,6 @@ def figure(table, destination):
     plt.close(fig)
 
 
-def input_checksums(files):
-    """Use repository-relative paths for local inputs and absolute paths elsewhere."""
-    hashes = {}
-    for path in files:
-        resolved = path.resolve()
-        name = (
-            resolved.relative_to(REPO_ROOT)
-            if resolved.is_relative_to(REPO_ROOT)
-            else resolved
-        )
-        hashes[name.as_posix()] = sha256_file(path)
-    return hashes
-
-
 def main():
     init_script()
     root = resolve_output_root() / "uk-reductions"
@@ -1292,7 +1278,7 @@ def main():
     save_table(window_inputs, root / "eurocat-running-averages.csv")
     figure(table, PAPER / "figure-1.png")
     save_json(
-        input_checksums([*files, annual_file, five_file, six_file]),
+        file_hashes([*files, annual_file, five_file, six_file, *project_code()]),
         root / "paper-results-inputs.json",
     )
 

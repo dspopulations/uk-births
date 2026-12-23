@@ -12,9 +12,8 @@ import xarray as xr
 from check_joint_register_age import expected_array
 from check_register_completeness import adjusted_changes
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_ratio_trends import summaries
-from fit_shared_ratio_trend import fit
+from fit_shared_ratio_trend import resume_fit
 
 from dspopulations_uk_births.comparison import rescale_register_totals
 from dspopulations_uk_births.file_io import save_json, save_table
@@ -22,6 +21,12 @@ from dspopulations_uk_births.joint_register_age import Scenario
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR
 from dspopulations_uk_births.revisions import original_counts
+from dspopulations_uk_births.runs import (
+    file_hashes,
+    project_code,
+    read_json,
+    verify_hashes,
+)
 
 
 def main():
@@ -29,6 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     run = parser.parse_args().run
+    verify_hashes(read_json(run / "manifest.json")["inputs_sha256"])
     table = pd.read_csv(run / "annual-expectations.csv")
     grid = pd.read_csv(run / "stable/results.csv")
     latest = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
@@ -70,7 +76,7 @@ def main():
             recorded_to_expected=source.recorded_live_births / expected,
         )
         folder = run / f"check-{name}"
-        fit(rows, folder, 0.03, target=0.995)
+        resume_fit(rows, folder, target=0.995)
         rates = (
             np.full(len(periods), -1)
             if name == "shared-rise"
@@ -97,15 +103,16 @@ def main():
             )
     save_table(pd.DataFrame(checks), run / "extreme-checks.csv")
     inputs = [
-        Path(__file__),
+        *project_code(),
+        DATA_DIR / "recorded-to-expected.csv",
+        DATA_DIR / "register-observations.csv",
+        run / "manifest.json",
         run / "annual-expectations.csv",
         run / "register-periods.csv",
         run / "stable/results.csv",
-        *(run.glob("check-*/manifest.json")),
+        *sorted(run.glob("check-*/manifest.json")),
     ]
-    save_json(
-        {str(f): sha256_file(f) for f in inputs}, run / "extreme-check-inputs.json"
-    )
+    save_json(file_hashes(inputs), run / "extreme-check-inputs.json")
 
 
 if __name__ == "__main__":

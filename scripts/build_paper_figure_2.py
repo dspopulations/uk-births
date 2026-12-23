@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 from build_paper_results import KEY, PAPER, PERIODS, SERIES
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS
 from estimate_register_adjusted_births import LINKED_YEARS, LONG_OVERLAP, PATHS, SOURCES
 from matplotlib.ticker import MaxNLocator
@@ -16,6 +15,7 @@ from matplotlib.ticker import MaxNLocator
 from dspopulations_uk_births.file_io import save_json, write_atomically
 from dspopulations_uk_births.paths import resolve_output_root
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 MEASURES = ["maternal age", "total births", "remaining ratio", "change"]
 LABELS = ["Maternal age", "Total births", "Remaining change", "Net change"]
@@ -234,12 +234,16 @@ def draw_figure(periods, paired, destination):
 def main():
     init_script()
     root = resolve_output_root() / "uk-reductions"
-    files = ["maternal-ages-2015/uk-births.csv", "period-contrasts/contrasts.csv"]
-    ages, contrasts = [pd.read_csv(root / name) for name in files]
+    files = [
+        root / "maternal-ages-2015/uk-births.csv",
+        root / "period-contrasts/contrasts.csv",
+    ]
+    ages, contrasts = [pd.read_csv(path) for path in files]
     periods, paired = figure_data(ages, contrasts)
     draw_figure(periods, paired, PAPER / "figure-2.png")
-    hashes = {name: sha256_file(root / name) for name in files}
-    save_json(hashes, root / "paper-figure-2-inputs.json")
+    save_json(
+        file_hashes([*files, *project_code()]), root / "paper-figure-2-inputs.json"
+    )
 
 
 if __name__ == "__main__":

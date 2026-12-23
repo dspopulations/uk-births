@@ -10,13 +10,14 @@ import pymc as pm
 from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD, NATIONS
 
 SHARED_SLOPE_SD = 0.10
+SPREAD_SCALE = 0.03  # Prior scale of the spread between national slopes.
 
 PARAMETERS = ["shared", "spread", "deviation_z", "slope", "log_level", "log_extra_cv"]
 
 
 def build_model(
     rows: pd.DataFrame,
-    spread_scale: float = 0.03,
+    spread_scale: float = SPREAD_SCALE,
     *,
     nations: tuple[str, ...] = NATIONS,
 ) -> pm.Model:

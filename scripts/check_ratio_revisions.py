@@ -3,19 +3,18 @@
 
 """Refit UKB02 after changing only matched register vintages."""
 
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import summarise_run
 
 from dspopulations_uk_births import revisions
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import annual_counts
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.paths import DATA_DIR
+from dspopulations_uk_births.runs import create_run, file_hashes
 
 
 def main() -> None:
@@ -23,13 +22,7 @@ def main() -> None:
     register_file = DATA_DIR / "register-observations.csv"
     latest = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     original, audit = revisions.original_counts(latest, pd.read_csv(register_file))
-    run = (
-        resolve_output_root()
-        / "UKB02-revisions"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
+    run = create_run("UKB02-revisions")
     save_table(audit, run / "count-audit.csv")
     keep = audit.status.ne("different_population").to_numpy()
     for scenario, rows in [
@@ -38,17 +31,14 @@ def main() -> None:
         ("restricted-latest", latest.loc[keep]),
         ("restricted-original", original.loc[keep]),
     ]:
-        fit(rows, run / scenario, 0.03)
+        fit(rows, run / scenario)
     paths = [
         register_file,
         DATA_DIR / "recorded-to-expected.csv",
         Path(__file__),
         Path(revisions.__file__),
     ]
-    save_json(
-        {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in paths},
-        run / "revision-inputs.json",
-    )
+    save_json(file_hashes(paths), run / "revision-inputs.json")
 
     summarise_run(run)
 

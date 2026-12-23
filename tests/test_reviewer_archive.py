@@ -14,7 +14,7 @@ from dse_research_utils.metadata.provenance import sha256_file
 from package_reviewer_archive import archive_input_name
 from record_reviewer_render import record
 
-from dspopulations_uk_births.models.modern_runs import SCENARIOS, diagnostics_pass
+from dspopulations_uk_births.models.modern_runs import SCENARIOS
 
 STAMP = "20261208T101010123456Z"
 CHECKS = dict(
@@ -25,30 +25,6 @@ CHECKS = dict(
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data), encoding="utf-8")
-
-
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        ("n_divergences", None),
-        ("n_divergences", 1),
-        ("n_divergences", False),
-        ("n_divergences", 0.0),
-        ("max_rhat", -12),
-        ("max_rhat", 0),
-        ("max_rhat", True),
-        ("min_ess", float("inf")),
-        ("min_bfmi", True),
-        ("max_rhat", float("nan")),
-        ("min_ess", None),
-        ("min_bfmi", 0.1),
-        ("unassessable", ["slope"]),
-    ],
-)
-def test_reject_incomplete_or_failed_sampler_checks(field, value):
-    assert diagnostics_pass(CHECKS)
-    assert diagnostics_pass(dict(CHECKS, unassessable=()))
-    assert not diagnostics_pass(CHECKS | {field: value})
 
 
 @pytest.fixture
@@ -80,14 +56,8 @@ def publication(tmp_path, monkeypatch):
             ]
         ),
     )
-    save(
-        historical / "paper-figure-2-inputs.json",
-        {
-            "period-contrasts/contrasts.csv": sha256_file(
-                historical / "period-contrasts/contrasts.csv"
-            )
-        },
-    )
+    for name in ("paper-figure-2-inputs.json", "paper-figure-3-inputs.json"):
+        save(historical / name, hashes([historical / "period-contrasts/contrasts.csv"]))
     fit_inputs = hashes(
         [
             reg / n

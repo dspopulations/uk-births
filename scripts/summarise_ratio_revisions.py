@@ -11,12 +11,12 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from scipy.special import logsumexp
 from scipy.stats import nbinom
 
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import NATIONS
+from dspopulations_uk_births.runs import file_hashes
 
 
 def log_count_weights(
@@ -144,11 +144,13 @@ def main() -> None:
 def summarise_run(run: Path) -> None:
     for prefix in ("", "restricted-"):
         summarise(run, prefix)
-    manifest = {
-        str(p.relative_to(run)): sha256_file(p) for p in sorted(run.glob("*/fit.nc"))
-    }
-    manifest["summary_script_sha256"] = sha256_file(Path(__file__))
-    save_json(manifest, run / "summary-inputs.json")
+    save_json(
+        {
+            "fits_sha256": file_hashes(sorted(run.glob("*/fit.nc")), base=run),
+            "sha256": file_hashes([Path(__file__)]),
+        },
+        run / "summary-inputs.json",
+    )
 
 
 if __name__ == "__main__":

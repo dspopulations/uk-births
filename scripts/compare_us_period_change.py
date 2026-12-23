@@ -19,6 +19,7 @@ from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS, decompose
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.paths import RAW_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 US_COUNTS = RAW_DIR / "us-birth-certificates/2026-12-10/year_group_age_counts.csv"
 US_SHA256 = "d72b3ad32e4d639773bcebbe4be415a00befc904b5959b6b196ccd09ab63fc60"
@@ -309,14 +310,10 @@ def main():
         root / "register-completeness/uk-births.csv",
         root / "register-completeness/population-inputs.csv",
         root / "register-completeness/manifest.json",
-        Path(__file__),
-        REPO_ROOT / "scripts/estimate_period_contrasts.py",
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-    save_json(
-        {"sha256": {str(p): sha256_file(p) for p in files}}, out / "manifest.json"
-    )
+    save_json({"sha256": file_hashes(files)}, out / "manifest.json")
     print(f"Wrote the comparison to {out}")
 
 

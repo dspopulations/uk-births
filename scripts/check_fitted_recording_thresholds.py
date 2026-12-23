@@ -4,27 +4,25 @@
 """Check the eight reference crossings with fits at the estimated boundary."""
 
 import argparse
-import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import xarray as xr
-from check_joint_sensitivity import checked_observations
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_recording_thresholds import (
     ANCHORS,
     at_rate,
     recording_sign,
-    resume_threshold_fit,
 )
+from fit_shared_ratio_trend import checked_observations, resume_fit
 from scipy.optimize import brentq
 from scipy.special import softmax
 from summarise_ratio_revisions import batch_mean_se
 
 from dspopulations_uk_births.file_io import save_json, save_table
+from dspopulations_uk_births.runs import file_hashes, project_code, read_json
 
 
 def check(run, row, reference):
@@ -35,14 +33,13 @@ def check(run, row, reference):
         / pattern.replace(" ", "-").lower()
         / f"fit-{ANCHORS[pattern]:.2f}-{reference}"
     )
-    rows = pd.read_csv(source / "observations.csv")
-    checked_observations(source, rows)
+    rows = checked_observations(source)
     folder = run / "reference-checks" / name.replace(" ", "-").lower()
     signs = recording_sign(pattern, rows)
     time = (rows.year - rows.groupby("definition").year.transform("mean")).to_numpy()
     rate = (row.inside_lower + row.inside_upper) / 2
     target = rows.assign(relative_recording=at_rate(rate, signs, time))
-    resume_threshold_fit(target, folder)
+    resume_fit(target, folder, target=0.995)
     with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
         mean = p.ratio.values * rows.expected_live_births.to_numpy()
         alpha = np.exp(-2 * p.log_extra_cv.sel(nation=rows.nation.to_numpy()).values)
@@ -100,9 +97,8 @@ def main():
     init_script()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    args = parser.parse_args()
-    run = args.run
-    manifest = json.loads((run / "manifest.json").read_text())
+    run = parser.parse_args().run.resolve()
+    manifest = read_json(run / "manifest.json")
     data = pd.read_csv(run / "threshold-comparison.csv")
     selected = data.loc[data.reference]
     if len(selected) != 8 or selected.target.duplicated().any():
@@ -132,16 +128,13 @@ def main():
         run / "direct-checks.csv",
     )
     inputs = [
-        Path(__file__),
-        Path(__file__).with_name("summarise_ratio_revisions.py"),
+        *project_code(),
         run / "threshold-comparison.csv",
         run / "manifest.json",
-        *run.glob("reference-checks/*/manifest.json"),
-        *run.glob("reference-checks/*/fit.nc"),
+        *sorted(run.glob("reference-checks/*/manifest.json")),
+        *sorted(run.glob("reference-checks/*/fit.nc")),
     ]
-    save_json(
-        {str(f): sha256_file(f) for f in inputs}, run / "direct-check-inputs.json"
-    )
+    save_json(file_hashes(inputs), run / "direct-check-inputs.json")
 
 
 if __name__ == "__main__":

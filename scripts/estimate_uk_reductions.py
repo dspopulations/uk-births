@@ -3,8 +3,6 @@
 
 """Estimate conditional UK live birth reductions and keep an audit of missing populations."""
 
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -17,9 +15,8 @@ from check_threshold_age_evidence import (
     published_bounds,
 )
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 
-from dspopulations_uk_births.annual_expected import annual_age_profiles
+from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
 from dspopulations_uk_births.models.ukb05 import annual_counts
@@ -31,6 +28,7 @@ from dspopulations_uk_births.paths import (
 )
 from dspopulations_uk_births.plot_colours import REDUCTION_COLOUR
 from dspopulations_uk_births.register_age import SHAPES
+from dspopulations_uk_births.runs import file_hashes, project_code
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
 EW = "England and Wales"
@@ -406,30 +404,15 @@ def main():
         limits_file,
         comparison_file,
         DATA_DIR / "expected-live-births.csv",
-        Path(__file__),
-        REPO_ROOT / "scripts/check_threshold_age_evidence.py",
-        REPO_ROOT / "src/dspopulations_uk_births/annual_expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/maternal_age_sensitivity.py",
-        REPO_ROOT / "src/dspopulations_uk_births/register_age.py",
-        REPO_ROOT / "src/dspopulations_uk_births/models/ukb05.py",
+        EARLY_AGES,
+        EARLY_TOTALS,
+        SCOTTISH,
+        WELSH,
+        *workbooks(RAW_DIR),
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-
-    inputs.extend(
-        [
-            EARLY_AGES,
-            EARLY_TOTALS,
-            SCOTTISH,
-            WELSH,
-            RAW_DIR / "ons/ons-registrations-2025-v2.xlsx",
-            RAW_DIR / "nrs/nrs-births-2025.xlsx",
-        ]
-    )
-    save_json(
-        {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in inputs},
-        out / "manifest.json",
-    )
+    save_json(file_hashes(inputs), out / "manifest.json")
     print(out)
 
 

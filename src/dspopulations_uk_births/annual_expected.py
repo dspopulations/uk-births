@@ -30,9 +30,14 @@ def _whole_number(value: object) -> int:
     return whole_number(value, "a published birth table")
 
 
+def workbooks(raw: Path) -> tuple[Path, Path]:
+    """Return the ONS and NRS workbooks that ``annual_age_profiles`` reads."""
+    return raw / "ons" / f"{ONS}.xlsx", raw / "nrs" / f"{NRS}.xlsx"
+
+
 def _ons_summary(raw: Path) -> pd.DataFrame:
     """Table 6, column G. Select all registration types and all ages of father."""
-    path = check_raw_file(raw / "ons" / f"{ONS}.xlsx", "ons")
+    path = check_raw_file(workbooks(raw)[0], "ons")
     with CalamineWorkbook.from_path(path) as book:
         table = read_sheet(book, "Table_6")
     if table[5][6] != "Number of Live births":
@@ -64,7 +69,7 @@ def _ons_summary(raw: Path) -> pd.DataFrame:
 
 
 def _scottish_totals(raw: Path) -> dict[int, int]:
-    path = check_raw_file(raw / "nrs" / f"{NRS}.xlsx", "nrs")
+    path = check_raw_file(workbooks(raw)[1], "nrs")
     with CalamineWorkbook.from_path(path) as book:
         table = read_sheet(book, "Table_BT.02")
     total = next(row for row in table if row[0] == "All")

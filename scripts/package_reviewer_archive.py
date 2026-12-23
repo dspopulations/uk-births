@@ -22,8 +22,9 @@ from pypdf import PdfReader
 from record_reviewer_render import RECEIPT, source_hashes
 
 from dspopulations_uk_births.file_io import write_atomically
-from dspopulations_uk_births.models.modern_runs import SCENARIOS, diagnostics_pass
+from dspopulations_uk_births.models.modern_runs import SCENARIOS
 from dspopulations_uk_births.paths import REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.runs import diagnostics_pass
 
 REPORT_CHAPTERS = ("index", "sources", "historical", "models", "projections")
 HISTORICAL = {
@@ -31,6 +32,7 @@ HISTORICAL = {
         "manifest.json",
         "paper-results-inputs.json",
         "paper-figure-2-inputs.json",
+        "paper-figure-3-inputs.json",
         "annual-coverage.csv",
         "eurocat-running-averages.csv",
         "historical-birth-year-check.csv",
@@ -264,10 +266,6 @@ def collect_files(output: Path, render_root: Path, stamp: str):
 def archive_input_name(label, manifest):
     """Map a recorded checkout or output path to its portable archive member."""
     path = PurePosixPath(posixpath.normpath(label.replace("\\", "/")))
-    if manifest.endswith("/paper-figure-2-inputs.json"):
-        if path.is_absolute() or ".." in path.parts:
-            raise ValueError(f"Expected an input relative to {manifest}: {label}")
-        return (PurePosixPath(manifest).parent / path).as_posix()
     for i in range(len(path.parts) - 1, -1, -1):
         part = path.parts[i]
         suffix = "/".join(path.parts[i:])
@@ -301,6 +299,7 @@ def verify_archive_inputs(archive, digests, stamp):
             "maternal-ages-2015/manifest.json",
             "period-contrasts/manifest.json",
             "paper-figure-2-inputs.json",
+            "paper-figure-3-inputs.json",
         )
     }
     manifests[f"{historical}/paper-results-inputs.json"] = paper_inputs

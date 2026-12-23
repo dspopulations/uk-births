@@ -4,7 +4,6 @@
 """Decompose changes in UK annual births and pooled live birth prevalence."""
 
 import itertools
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,11 +17,10 @@ from check_threshold_age_evidence import (
     published_bounds,
 )
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import PATHS, SOURCES
 from estimate_uk_reductions import EW
 
-from dspopulations_uk_births.annual_expected import annual_age_profiles
+from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.file_io import (
     save_json,
@@ -39,6 +37,7 @@ from dspopulations_uk_births.paths import (
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
 from dspopulations_uk_births.register_age import SHAPES
 from dspopulations_uk_births.revisions import original_counts
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 PERIODS = ((1989, 1994), (2015, 2020), (2021, 2023))
 CONTRASTS = (("long", PERIODS[0], PERIODS[1]), ("recent", PERIODS[1], PERIODS[2]))
@@ -573,19 +572,13 @@ def main():
         age_file,
         comparison_file,
         register_file,
-        Path(__file__),
         DATA_DIR / "extracted/morris-2005.csv",
         WELSH,
         EARLY_TOTALS,
         EARLY_AGES,
         SCOTTISH,
-        RAW_DIR / "ons/ons-registrations-2025-v2.xlsx",
-        RAW_DIR / "nrs/nrs-births-2025.xlsx",
-        REPO_ROOT / "scripts/check_threshold_age_evidence.py",
-        REPO_ROOT / "src/dspopulations_uk_births/annual_expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/register_age.py",
-        REPO_ROOT / "src/dspopulations_uk_births/revisions.py",
+        *workbooks(RAW_DIR),
+        *project_code(),
         REPO_ROOT / "uv.lock",
         root / "manifest.json",
         directory / "manifest.json",
@@ -594,7 +587,7 @@ def main():
         {
             "seed": SEED,
             "replicates": DRAWS,
-            "sha256": {str(p): sha256_file(p) for p in files},
+            "sha256": file_hashes(files),
         },
         out / "manifest.json",
     )

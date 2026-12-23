@@ -4,29 +4,32 @@
 """Compare completeness thresholds with recording in the UKB02 likelihood or after fitting."""
 
 import argparse
-import json
 from concurrent.futures import ProcessPoolExecutor
-from datetime import UTC, datetime
 from pathlib import Path
-from tempfile import TemporaryDirectory, mkdtemp
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 from check_joint_register_age import likelihood_for_nation
-from check_joint_sensitivity import checked_observations
 from check_threshold_age_evidence import evidence_exposures
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
-from fit_shared_ratio_trend import fit
+from fit_shared_ratio_trend import checked_observations, resume_fit
 
 from dspopulations_uk_births import revisions
+from dspopulations_uk_births.annual_expected import workbooks
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.models.ukb02 import SHARED_SLOPE_SD
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.runs import (
+    create_run,
+    file_hashes,
+    project_code,
+    read_json,
+    verify_hashes,
+)
 
 COLUMNS = [
     "welsh_2015",
@@ -128,8 +131,7 @@ def probabilities(
         latest.year - latest.groupby("definition").year.transform("mean")
     ).to_numpy()
     signs = recording_sign(target, latest)
-    source = pd.read_csv(folder / "observations.csv")
-    checked_observations(folder, source)
+    source = checked_observations(folder)
     pd.testing.assert_frame_equal(
         source[["nation", "year", "definition"]],
         latest[["nation", "year", "definition"]],
@@ -168,23 +170,6 @@ def probabilities(
         return probs, effective
 
 
-def resume_threshold_fit(rows, folder):
-    """Reuse a checked fit or publish a fresh one after all summaries are written."""
-    if (folder / "fit.nc").is_file() and (folder / "annual-fit.csv").is_file():
-        checked_observations(folder, rows)
-        return
-    if folder.exists():
-        # Older runs wrote straight to the destination. Keep their partial files
-        # outside the manifest's one-level search for completed fits.
-        backup = Path(mkdtemp(prefix=".incomplete-", dir=folder.parent))
-        folder.rename(backup / folder.name)
-    print("Fitting", folder, flush=True)
-    with TemporaryDirectory(prefix=".sampling-", dir=folder.parent) as work:
-        staged = Path(work) / folder.name
-        fit(rows, staged, 0.03, target=0.995)
-        staged.rename(folder)
-
-
 def analyse(target, out, baseline, old, reference, versions, lookups, keys):
     out = out / target.replace(" ", "-").lower()
     out.mkdir(exist_ok=True)
@@ -206,7 +191,7 @@ def analyse(target, out, baseline, old, reference, versions, lookups, keys):
             recorded_to_expected=y.recorded_live_births / e,
             relative_recording=at_rate(rate, signs, time),
         )
-        resume_threshold_fit(rows, folder)
+        resume_fit(rows, folder, target=0.995)
         fits.append((rate, folder))
 
     anchor(ANCHORS[target], reference)
@@ -339,9 +324,7 @@ def write_results(run, previous, baseline, reference, old):
         raise ValueError("Unverified threshold bracket")
     save_table(result, run / "threshold-comparison.csv")
     files = [
-        Path(__file__),
-        REPO_ROOT / "scripts/check_threshold_age_evidence.py",
-        REPO_ROOT / "scripts/check_joint_register_age.py",
+        *project_code(),
         baseline / "fit.nc",
         previous / "age-informed-thresholds.csv",
         previous / "age-evidence.csv",
@@ -349,15 +332,16 @@ def write_results(run, previous, baseline, reference, old):
         DATA_DIR / "recorded-to-expected.csv",
         DATA_DIR / "births-by-mother-age.csv",
         DATA_DIR / "extracted/morris-2005.csv",
+        *workbooks(RAW_DIR),
         REPO_ROOT / "uv.lock",
-        *[p for folder in folders for p in folder.glob("*/manifest.json")],
-        *[p for folder in folders for p in folder.glob("*/fit.nc")],
+        *[p for folder in folders for p in sorted(folder.glob("*/manifest.json"))],
+        *[p for folder in folders for p in sorted(folder.glob("*/fit.nc"))],
     ]
     save_json(
         {
             "previous": str(previous),
             "reference_scenario": int(reference),
-            "sha256": {str(f): sha256_file(f) for f in files},
+            "sha256": file_hashes(files),
         },
         run / "manifest.json",
     )
@@ -371,23 +355,21 @@ def main():
         "--run", type=Path, help="Resume an interrupted run of the same calculation"
     )
     args = parser.parse_args()
-    prev_manifest = json.loads((args.previous / "manifest.json").read_text())
-    joint = json.loads((Path(prev_manifest["joint_run"]) / "manifest.json").read_text())
+    previous = args.previous.resolve()
+    previous_manifest = read_json(previous / "manifest.json")
+    verify_hashes(previous_manifest["inputs_sha256"])
+    joint = read_json(Path(previous_manifest["joint_run"]) / "manifest.json")
     baseline = Path(joint["age_run"]) / "reference"
-    if (
-        sha256_file(baseline / "fit.nc")
-        != joint["posterior_files_sha256"][str(baseline)]
-    ):
-        raise ValueError("Changed reference posterior")
-    old, reference, versions, lookups, keys = inputs(args.previous, baseline)
-    run = (
-        args.run
-        or resolve_output_root()
-        / "fitted-recording-thresholds"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    verify_hashes(
+        {"fit.nc": joint["posterior_files_sha256"][str(baseline)]}, base=baseline
     )
-    run.mkdir(parents=True, exist_ok=args.run is not None)
-    print(run, flush=True)
+    old, reference, versions, lookups, keys = inputs(previous, baseline)
+    if args.run is None:
+        run = create_run("fitted-recording-thresholds")
+    else:
+        run = args.run.resolve()
+        run.mkdir(parents=True, exist_ok=True)
+        print(run, flush=True)
     with ProcessPoolExecutor(max_workers=3) as pool:
         jobs = [
             pool.submit(
@@ -397,7 +379,7 @@ def main():
         ]
         for job in jobs:
             job.result()
-    write_results(run, args.previous, baseline, reference, old)
+    write_results(run, previous, baseline, reference, old)
 
 
 if __name__ == "__main__":

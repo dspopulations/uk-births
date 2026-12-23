@@ -4,7 +4,6 @@
 """Build the technical report exhibits from one named set of checked fits."""
 
 import argparse
-import json
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,17 +17,14 @@ from dspopulations_uk_births.file_io import (
     write_atomically,
     write_text_atomically,
 )
-from dspopulations_uk_births.models.modern_runs import (
-    OMIT_OVERLAP,
-    SCENARIOS,
-    diagnostics_pass,
-)
+from dspopulations_uk_births.models.modern_runs import OMIT_OVERLAP, SCENARIOS
 from dspopulations_uk_births.paths import REPO_ROOT, resolve_output_root
 from dspopulations_uk_births.plot_colours import (
     ESTIMATED_COLOUR,
     EXPECTED_COLOUR,
     REFERENCE_COLOUR,
 )
+from dspopulations_uk_births.runs import diagnostics_pass, file_hashes, read_json
 
 
 def main():
@@ -49,7 +45,7 @@ def main():
         model_file = directory / "posterior.nc"
         annual_file = directory / "annual.csv"
         manifest_file = directory / "manifest.json"
-        diagnostics = json.loads(manifest_file.read_text())["diagnostics"]
+        diagnostics = read_json(manifest_file)["diagnostics"]
         if not diagnostics_pass(diagnostics):
             raise ValueError(f"Failed sampler checks in {directory}")
         checks.append(diagnostics)
@@ -264,7 +260,7 @@ def main():
     save_json(
         {
             "run": stamp,
-            "sha256": {p.relative_to(root).as_posix(): sha256_file(p) for p in inputs},
+            "sha256": file_hashes(inputs, base=root),
         },
         provenance,
     )

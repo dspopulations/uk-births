@@ -4,8 +4,6 @@
 """Cross UKB02 recording scenarios with the Morris, allocation and revision choices."""
 
 import argparse
-import json
-from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
 
@@ -15,9 +13,8 @@ import xarray as xr
 from check_maternal_age_sensitivity import exposures
 from check_register_completeness import adjusted_changes, register_periods
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_ratio_trends import summaries
-from fit_shared_ratio_trend import fit
+from fit_shared_ratio_trend import checked_observations, fit
 from scipy.special import logsumexp
 from summarise_ratio_revisions import changes, log_count_weights
 
@@ -29,11 +26,12 @@ from dspopulations_uk_births import (
 )
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
-from dspopulations_uk_births.paths import (
-    DATA_DIR,
-    RAW_DIR,
-    REPO_ROOT,
-    resolve_output_root,
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.runs import (
+    create_run,
+    file_hashes,
+    read_json,
+    verify_hashes,
 )
 
 CHECKS = (
@@ -51,37 +49,6 @@ DIRECT = (
     "flatter",
     "scotland-pooled",
 )
-
-
-def checked_observations(folder: Path, latest: pd.DataFrame) -> pd.DataFrame:
-    manifest = json.loads((folder / "manifest.json").read_text())
-    if (
-        manifest["model"] != "UKB02"
-        or manifest["scenario"] != folder.name
-        or manifest["spread_prior_scale"] != 0.03
-    ):
-        raise ValueError(f"Unexpected baseline model in {folder}")
-    q = manifest["diagnostics"]
-    if (
-        q["unassessable"]
-        or q["max_rhat"] > 1.01
-        or q["min_ess"] < 400
-        or q["n_divergences"]
-        or not q["min_bfmi"]
-        or q["min_bfmi"] < 0.3
-    ):
-        raise ValueError(f"Failed sampler checks in {folder}")
-    for name, checksum in manifest["sha256"].items():
-        if sha256_file(REPO_ROOT / name) != checksum:
-            raise ValueError(f"Baseline fit used different code or data: {name}")
-    path = folder / "observations.csv"
-    if sha256_file(path) != manifest["input_observations_sha256"]:
-        raise ValueError(f"Changed observations in {folder}")
-    rows = pd.read_csv(path)
-    pd.testing.assert_frame_equal(
-        rows[latest.columns], latest, check_dtype=False, rtol=1e-12, atol=1e-12
-    )
-    return rows
 
 
 def joint_weights(
@@ -207,7 +174,7 @@ def direct_check(
         recorded_to_expected=original.recorded_live_births / exposure,
         relative_recording=recording,
     )
-    fit(rows, run / "combined-direct-fit", 0.03, target=0.995)
+    fit(rows, run / "combined-direct-fit", target=0.995)
     keys = ["recording", "vintage", "curve", "allocation"]
     weighted = results.set_index(keys).loc[[DIRECT]].reset_index()
     with xr.open_dataset(
@@ -238,19 +205,9 @@ def main() -> None:
         help="Completed output of check_register_completeness.py",
     )
     source = parser.parse_args().completeness_run.resolve()
-    run = (
-        resolve_output_root()
-        / "UKB02-joint"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
-    source_hashes = json.loads((source / "analysis-inputs.json").read_text())
-    if any(
-        sha256_file(REPO_ROOT / name) != checksum
-        for name, checksum in source_hashes.items()
-    ):
-        raise ValueError("Rebuild the completeness fits to match the current inputs")
+    run = create_run("UKB02-joint")
+    source_hashes = read_json(source / "analysis-inputs.json")
+    verify_hashes(source_hashes)
     latest = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     original, audit = revisions.original_counts(
         latest, pd.read_csv(DATA_DIR / "register-observations.csv")
@@ -335,20 +292,14 @@ def main() -> None:
         DATA_DIR / "extracted/morris-2005.csv",
         DATA_DIR / "births-by-mother-age.csv",
         DATA_DIR / "register-observations.csv",
-        RAW_DIR / "ons" / f"{annual_expected.ONS}.xlsx",
-        RAW_DIR / "nrs" / f"{annual_expected.NRS}.xlsx",
+        *annual_expected.workbooks(RAW_DIR),
         REPO_ROOT / "scripts/check_maternal_age_sensitivity.py",
         REPO_ROOT / "scripts/summarise_ratio_revisions.py",
     ]
     manifest = {
-        "sha256": {
-            **source_hashes,
-            **{str(f.relative_to(REPO_ROOT)): sha256_file(f) for f in inputs},
-        },
+        "sha256": source_hashes | file_hashes(inputs),
         "completeness_run": str(source),
-        "fit_inputs_sha256": {
-            str(f.relative_to(source)): sha256_file(f) for f in fit_files
-        },
+        "fit_inputs_sha256": file_hashes(fit_files, base=source),
         "direct_check": list(DIRECT),
     }
     save_json(manifest, run / "manifest.json")

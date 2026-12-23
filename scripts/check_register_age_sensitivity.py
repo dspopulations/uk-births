@@ -3,7 +3,6 @@
 
 """Fit the shared trend under changing register-to-national maternal-age gaps."""
 
-from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
 
@@ -11,7 +10,6 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import changes
 
@@ -19,12 +17,8 @@ from dspopulations_uk_births import annual_expected, comparison, register_age
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.maternal_age_sensitivity import exposure_weights
 from dspopulations_uk_births.models.ukb05 import annual_counts
-from dspopulations_uk_births.paths import (
-    DATA_DIR,
-    RAW_DIR,
-    REPO_ROOT,
-    resolve_output_root,
-)
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.runs import create_run, file_hashes
 
 
 def scenario_rows(rows: pd.DataFrame, expected: np.ndarray) -> pd.DataFrame:
@@ -71,7 +65,7 @@ def analyse_shape(
         if anchor != zero:
             anchor_dir = run / f"{shape}-scotland-ends-{anchor[1]:+.1f}"
             sample = scenario_rows(rows, expected_for(zero, anchor))
-            fit(sample, anchor_dir, 0.03, target=0.995)
+            fit(sample, anchor_dir, target=0.995)
         paths = [
             path
             for path in register_age.PATHS
@@ -125,13 +119,13 @@ def analyse_shape(
                             "upper_95": upper,
                         }
                     )
-    assert hardest is not None
+    if hardest is None:
+        raise ValueError(f"No register age scenario to check for {shape}")
     welsh, scottish, key = hardest
     directory = run / f"direct-{shape}"
     fit(
         scenario_rows(rows, expected_for(welsh, scottish)),
         directory,
-        0.03,
         target=0.995,
     )
     save_table(pd.DataFrame([key]), directory / "scenario.csv")
@@ -157,13 +151,7 @@ def run_scenarios(rows: pd.DataFrame, annual: pd.DataFrame, run: Path) -> None:
 
 def main() -> None:
     init_script()
-    run = (
-        resolve_output_root()
-        / "register-maternal-age"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
+    run = create_run("register-maternal-age")
     rows = comparison.rescale_register_totals(
         annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     )
@@ -171,7 +159,7 @@ def main() -> None:
         rows, pd.read_csv(DATA_DIR / "births-by-mother-age.csv"), RAW_DIR
     )
     save_table(annual, run / "annual-expectations.csv")
-    fit(rows, run / "reference", 0.03)
+    fit(rows, run / "reference")
     run_scenarios(rows, annual, run)
     inputs = [
         Path(__file__),
@@ -183,18 +171,14 @@ def main() -> None:
         REPO_ROOT / "scripts/summarise_ratio_revisions.py",
         DATA_DIR / "recorded-to-expected.csv",
         DATA_DIR / "births-by-mother-age.csv",
-        RAW_DIR / "ons" / f"{annual_expected.ONS}.xlsx",
-        RAW_DIR / "nrs" / f"{annual_expected.NRS}.xlsx",
+        *annual_expected.workbooks(RAW_DIR),
     ]
     save_json(
         {
-            "sha256": {
-                str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in inputs
-            },
-            "fit_manifests_sha256": {
-                str(path.relative_to(run)): sha256_file(path)
-                for path in sorted(run.glob("*/manifest.json"))
-            },
+            "sha256": file_hashes(inputs),
+            "fit_manifests_sha256": file_hashes(
+                sorted(run.glob("*/manifest.json")), base=run
+            ),
         },
         run / "manifest.json",
     )

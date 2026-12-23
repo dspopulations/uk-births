@@ -1,38 +1,13 @@
 # Copyright (c) 2026 Down Syndrome Education International and contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Check the manuscript's coverage, period totals and input checksums."""
+"""Check the manuscript's coverage and period totals."""
 
-from hashlib import sha256
-from pathlib import Path
-
-import build_paper_results
 import pandas as pd
 from estimate_register_adjusted_births import english_evidence
 
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
-
-
-def test_input_checksums_identify_the_selected_run(tmp_path, monkeypatch):
-    checkout = tmp_path / "checkout"
-    checkout.mkdir()
-    monkeypatch.chdir(checkout)
-    monkeypatch.setattr(build_paper_results, "REPO_ROOT", checkout.resolve())
-    inputs = [
-        Path("data/births.csv"),
-        Path("output/uk-reductions/uk-births.csv"),
-        Path("another-run/uk-reductions/uk-births.csv"),
-        tmp_path / "external-run/uk-reductions/uk-births.csv",
-    ]
-    for path in inputs:
-        path.parent.mkdir(parents=True)
-        path.write_bytes(path.as_posix().encode())
-
-    hashes = build_paper_results.input_checksums(inputs)
-    assert set(hashes) == {path.as_posix() for path in inputs}
-    for name, digest in hashes.items():
-        assert sha256((checkout / name).read_bytes()).hexdigest() == digest
 
 
 def table_entries(filename, *, sensitivity=False):

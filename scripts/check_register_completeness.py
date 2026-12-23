@@ -3,7 +3,6 @@
 
 """Quantify how changing live birth ascertainment affects the interpretation of UKB02."""
 
-from datetime import UTC, datetime
 from itertools import combinations, product
 from pathlib import Path
 
@@ -11,13 +10,13 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import fit
 
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
+from dspopulations_uk_births.runs import create_run, file_hashes
 
 
 def register_periods(rows: pd.DataFrame, stable_fit: Path) -> pd.DataFrame:
@@ -71,7 +70,6 @@ def register_periods(rows: pd.DataFrame, stable_fit: Path) -> pd.DataFrame:
             "slope_information",
         ],
     )
-    periods["within_period_years"] = periods["max"] - periods["min"]
     total = periods.groupby("nation").slope_information.transform("sum")
     if not np.isfinite(periods.slope_information).all() or not total.gt(0).all():
         raise ValueError("Each nation needs positive within-period slope information")
@@ -190,7 +188,6 @@ def direct_checks(rows: pd.DataFrame, run: Path) -> None:
         fit(
             rows.assign(relative_recording=np.exp(centred)),
             run / name,
-            0.03,
             target=0.995,
         )
 
@@ -198,14 +195,8 @@ def direct_checks(rows: pd.DataFrame, run: Path) -> None:
 def main() -> None:
     init_script()
     rows = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
-    run = (
-        resolve_output_root()
-        / "UKB02-completeness"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
-    fit(rows, run / "stable", 0.03)
+    run = create_run("UKB02-completeness")
+    fit(rows, run / "stable")
     summarise_scenarios(rows, run)
     direct_checks(rows, run)
     files = [
@@ -214,10 +205,7 @@ def main() -> None:
         REPO_ROOT / "scripts/fit_ratio_trends.py",
         DATA_DIR / "recorded-to-expected.csv",
     ]
-    save_json(
-        {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in files},
-        run / "analysis-inputs.json",
-    )
+    save_json(file_hashes(files), run / "analysis-inputs.json")
 
 
 if __name__ == "__main__":
