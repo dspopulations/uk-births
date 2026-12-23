@@ -9,6 +9,7 @@ import json
 import posixpath
 import re
 import subprocess
+from collections.abc import Callable, Iterable, Mapping
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path, PurePosixPath
@@ -34,6 +35,7 @@ HISTORICAL = {
         "paper-figure-2-inputs.json",
         "paper-figure-3-inputs.json",
         "annual-coverage.csv",
+        "complete-capture-national-births.csv",
         "eurocat-running-averages.csv",
         "historical-birth-year-check.csv",
         "historical-nation-sensitivity.csv",
@@ -45,6 +47,7 @@ HISTORICAL = {
         "scottish-scenarios.csv",
         "uk-reduction-periods.csv",
         "uk-reduction-scenarios.csv",
+        "uk-reductions.png",
     ),
     "register-completeness": (
         "manifest.json",
@@ -65,7 +68,22 @@ HISTORICAL = {
         "uk-births.csv",
         "births-at-2015-ages.png",
     ),
-    "period-contrasts": ("manifest.json", "contrasts.csv", "recording-ranges.csv"),
+    "period-contrasts": (
+        "manifest.json",
+        "contrasts.csv",
+        "period-contrasts.png",
+        "recording-ranges.csv",
+    ),
+}
+WELSH_WORKBOOK = "data/raw/ncchd/maternity-and-birth-statistics-2020.ods"
+# The files beside manifest.json in each selected fit and projection.
+FIT_OUTPUTS = ("observations.csv", "annual.csv", "posterior.nc")
+PROJECTION_OUTPUTS = ("births.csv",)
+EXCLUDED = {
+    # The BMJ XML has a non-commercial licence. START-HERE gives the original link.
+    "data/raw/ndscr/PMC2767483.xml",
+    # The source record still asks whether these counts may be redistributed.
+    "data/raw/us-birth-certificates/2026-12-10/year_group_age_counts.csv",
 }
 
 
@@ -84,6 +102,17 @@ def verify_digest(path, expected):
         raise ValueError(f"Checksum mismatch: {path}")
 
 
+def visible_files(directory: Path) -> dict[str, Path]:
+    """Map relative names to the files in a directory, without hidden ones."""
+    return {
+        rel.as_posix(): path
+        for path in directory.rglob("*")
+        if path.is_file()
+        for rel in [path.relative_to(directory)]
+        if not any(part.startswith(".") for part in rel.parts)
+    }
+
+
 def verify_render(directory, project, editions, assets=()):
     receipt = read_manifest(directory / RECEIPT)
     sources = source_hashes(project)
@@ -100,13 +129,9 @@ def verify_render(directory, project, editions, assets=()):
     for name in assets:
         if name not in files:
             raise ValueError(f"Missing rendered file: {directory / name}")
-    for p in directory.rglob("*"):
-        if (
-            p.is_file()
-            and p.name != RECEIPT
-            and not any(part.startswith(".") for part in p.relative_to(directory).parts)
-        ):
-            verify_digest(p, files.get(p.relative_to(directory).as_posix()))
+    for name, path in visible_files(directory).items():
+        if path.name != RECEIPT:
+            verify_digest(path, files.get(name))
     for name in files:
         require(directory / name)
     return files
@@ -125,6 +150,10 @@ class ReportAssets(HTMLParser):
         if tag == "object":
             keys.append("data")
         self.urls.extend(attributes[key] for key in keys if attributes.get(key))
+        # Other pages need not be packaged, but a link must not name a local file.
+        link = (attributes.get("href") or "").strip()
+        if tag in {"a", "area"} and link.lower().startswith("file:"):
+            self.urls.append(link)
         # In a srcset a data URL can contain commas. A descriptor ends at the
         # next comma; a candidate without a descriptor ends in a trailing comma.
         candidates = attributes.get("srcset") or attributes.get("imagesrcset") or ""
@@ -139,6 +168,8 @@ class ReportAssets(HTMLParser):
 
 def verify_local_asset(directory, page, url, files):
     parsed = urlsplit(url)
+    if parsed.scheme == "file":
+        raise ValueError(f"Link to a file on this computer in {page}: {url}")
     if parsed.scheme or parsed.netloc or not parsed.path:
         return
     asset = (page.parent / unquote(parsed.path)).resolve()
@@ -188,14 +219,33 @@ def verify_paper(directory, project, stamp):
             raise ValueError(f"{p} does not contain selected run {stamp}")
 
 
+def listed_files(
+    directory: Path, prefix: str, listed: Iterable[str]
+) -> dict[str, Path]:
+    """Map archive names to a folder's listed files. Stop if one is missing or unlisted."""
+    if unlisted := sorted(visible_files(directory).keys() - set(listed)):
+        raise ValueError(
+            f"Unlisted files in {directory}: {', '.join(unlisted)}. "
+            "Move them, or add them to the lists in this script."
+        )
+    return {f"{prefix}/{name}": require(directory / name) for name in sorted(listed)}
+
+
+def historical_files(directory: Path) -> dict[str, Path]:
+    """Return the historical outputs."""
+    listed = [
+        (Path(subdir) / name).as_posix()
+        for subdir, names in HISTORICAL.items()
+        for name in names
+    ]
+    return listed_files(directory, "output/uk-reductions", listed)
+
+
 def collect_files(output: Path, render_root: Path, stamp: str):
     if not re.fullmatch(r"\d{8}T\d{12}Z", stamp):
         raise ValueError("Expected a model run timestamp")
-    historical = output / "uk-reductions"
-    for subdir, names in HISTORICAL.items():
-        for name in names:
-            require(historical / subdir / name)
-    directories = [(historical, "uk-reductions")]
+    files = historical_files(output / "uk-reductions")
+    directories = []
     projections = output / "projections" / stamp
     report_inputs = {}
     for model, scenario, sd in SCENARIOS:
@@ -214,7 +264,7 @@ def collect_files(output: Path, render_root: Path, stamp: str):
             fit_manifest.get("diagnostics", {})
         ):
             raise ValueError(f"Invalid fit settings or sampler diagnostics: {fit}")
-        for name in ("observations.csv", "annual.csv", "posterior.nc"):
+        for name in FIT_OUTPUTS:
             verify_digest(fit / name, fit_manifest.get("outputs", {}).get(name))
         verify_digest(fit / "manifest.json", proj_manifest.get("fit_manifest_sha256"))
         verify_digest(projection / "births.csv", proj_manifest.get("births_sha256"))
@@ -226,9 +276,9 @@ def collect_files(output: Path, render_root: Path, stamp: str):
             projection / "manifest.json",
         ]:
             report_inputs[path.relative_to(output).as_posix()] = sha256_file(path)
-        directories.extend(
-            (p, p.relative_to(output).as_posix()) for p in (fit, projection)
-        )
+        for folder, names in ((fit, FIT_OUTPUTS), (projection, PROJECTION_OUTPUTS)):
+            prefix = f"output/{folder.relative_to(output).as_posix()}"
+            files |= listed_files(folder, prefix, ["manifest.json", *names])
     provenance = projections / "report-inputs.json"
     if read_manifest(provenance) != {"run": stamp, "sha256": report_inputs}:
         raise ValueError(
@@ -250,12 +300,10 @@ def collect_files(output: Path, render_root: Path, stamp: str):
     paper = render_root / "paper"
     verify_paper(paper, docs / "paper", stamp)
     directories.extend([(paper, "paper"), (report, "report")])
-    files = {f"output/projections/{stamp}/report-inputs.json": provenance}
+    files[f"output/projections/{stamp}/report-inputs.json"] = provenance
     for directory, prefix in directories:
-        for path in directory.rglob("*"):
-            rel = path.relative_to(directory)
-            if path.is_file() and not any(part.startswith(".") for part in rel.parts):
-                files[f"output/{prefix}/{rel.as_posix()}"] = path
+        for name, path in visible_files(directory).items():
+            files[f"output/{prefix}/{name}"] = path
     # Package the exact document inputs even if a fresh fit regenerated them after HEAD.
     for directory in (report, paper):
         for name in read_manifest(directory / RECEIPT)["sources"]:
@@ -276,7 +324,10 @@ def archive_input_name(label, manifest):
     raise ValueError(f"Unrecognised input in {manifest}: {label}")
 
 
-def verify_archive_inputs(archive, digests, stamp):
+def verify_archive_inputs(
+    read: Callable[[str], bytes], digests: Mapping[str, str], stamp: str
+) -> None:
+    """Check every recorded input against the files chosen for the archive."""
     historical = "output/uk-reductions"
     model_inputs = {
         f"{historical}/register-completeness/{name}"
@@ -311,25 +362,26 @@ def verify_archive_inputs(archive, digests, stamp):
             for name in ("manifest.json", "observations.csv", "posterior.nc")
         }
     for manifest, required in manifests.items():
-        data = json.loads(archive.read(manifest))
+        data = json.loads(read(manifest))
         inputs = data.get("sha256", data)
         seen = set()
         for label, expected in inputs.items():
             name = archive_input_name(label, manifest)
             # This source is retrieved separately under the instructions in START-HERE.
-            if (
-                name == "data/raw/ncchd/maternity-and-birth-statistics-2020.ods"
-                and name not in digests
-            ):
+            if name == WELSH_WORKBOOK and name not in digests:
                 continue
             if name not in digests or digests[name] != expected:
                 raise ValueError(f"Input checksum mismatch for {name} in {manifest}")
             seen.add(name)
         if not seen or not required.issubset(seen):
             raise ValueError(f"Incomplete input hashes in {manifest}")
+    report_inputs = json.loads(read(f"output/projections/{stamp}/report-inputs.json"))
+    for name, expected in report_inputs["sha256"].items():
+        if digests.get("output/" + name) != expected:
+            raise ValueError(f"Archived file differs from the report's input: {name}")
     for project in ("paper", "report"):
         base = f"output/{project}/"
-        receipt = json.loads(archive.read(base + RECEIPT))
+        receipt = json.loads(read(base + RECEIPT))
         for name, expected in receipt["sources"].items():
             if digests.get(name) != expected:
                 raise ValueError(
@@ -350,10 +402,8 @@ def main():
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
     ).strip()
-    # The BMJ XML has a non-commercial licence. Give the original link for separate retrieval.
-    excluded = "data/raw/ndscr/PMC2767483.xml"
     intro = f"""> [!NOTE]
-> AI-assisted reviewer instructions by Codex (GPT-6).
+> AI-assisted reviewer instructions by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.6).
 
 # UK live births reviewer materials
 
@@ -361,35 +411,37 @@ Open `output/paper/index.pdf` for the manuscript, `output/paper/supplement.pdf` 
 
 Read `docs/paper/README.md` for reproduction and `docs/paper/reporting.md` for the reporting checklist. The rendered exhibits and saved model draws are included. Use `SHA256SUMS` to check the contents. Source records describe dates, definitions, licences and downloads. Code and documentation have separate licences.
 
-To regenerate the register input tables, download the BMJ XML separately from the Europe PMC link in `data/sources/ndscr.md` and check its checksum. The Welsh workbook for the historical analysis must also be fetched separately as explained in the paper instructions. The ONS age extract is included. The instructions in `data/sources/ons-npp.md` explain how to verify it against the large original CSV. Any original absolute paths in analytical manifests identify files at analysis time. Locate the matching repository-relative suffix and verify its checksum.
+To regenerate the register input tables, download the BMJ XML separately from the Europe PMC link in `data/sources/ndscr.md` and check its checksum. The Welsh workbook for the historical analysis must also be fetched separately as explained in the paper instructions. The US birth certificate counts are left out until their redistribution terms are confirmed. The paper does not use them, and `data/sources/us-birth-certificates.md` links to the original file. The ONS age extract is included. The instructions in `data/sources/ons-npp.md` explain how to verify it against the large original CSV. Any original absolute paths in analytical manifests identify files at analysis time. Locate the matching repository-relative suffix and verify its checksum.
 
 The archive is prepared for review. Journal choice, authorship, external review and a public archive identifier remain with the research team.
 """
 
-    def build(dest):
-        digests = {}
+    source_zip = subprocess.check_output(
+        ["git", "archive", "--format=zip", commit], cwd=REPO_ROOT
+    )
+    with ZipFile(BytesIO(source_zip)) as snapshot:
+        committed = {
+            entry.filename: snapshot.read(entry)
+            for entry in snapshot.infolist()
+            if not entry.is_dir() and entry.filename not in EXCLUDED | files.keys()
+        }
+
+    def read(name: str) -> bytes:
+        return files[name].read_bytes() if name in files else committed[name]
+
+    committed["START-HERE.md"] = intro.encode()
+    names = [*committed, *sorted(files)]
+    digests = {name: hashlib.sha256(read(name)).hexdigest() for name in names}
+    # Check before compressing, which takes far longer than hashing.
+    verify_archive_inputs(read, digests, stamp)
+
+    def build(dest: Path) -> None:
         with ZipFile(dest, "w", compression=ZIP_DEFLATED, compresslevel=6) as archive:
-            source_zip = subprocess.check_output(
-                ["git", "archive", "--format=zip", commit], cwd=REPO_ROOT
-            )
-            with ZipFile(BytesIO(source_zip)) as snapshot:
-                for entry in snapshot.infolist():
-                    if (
-                        entry.is_dir()
-                        or entry.filename == excluded
-                        or entry.filename in files
-                    ):
-                        continue
-                    payload = snapshot.read(entry)
-                    archive.writestr(entry.filename, payload)
-                    digests[entry.filename] = hashlib.sha256(payload).hexdigest()
-            for name, path in sorted(files.items()):
-                payload = path.read_bytes()
+            for name in names:
+                payload = read(name)
+                if hashlib.sha256(payload).hexdigest() != digests[name]:
+                    raise ValueError(f"{name} changed while the archive was written")
                 archive.writestr(name, payload)
-                digests[name] = hashlib.sha256(payload).hexdigest()
-            archive.writestr("START-HERE.md", intro)
-            digests["START-HERE.md"] = hashlib.sha256(intro.encode()).hexdigest()
-            verify_archive_inputs(archive, digests, stamp)
             sums = [f"{digest}  {name}" for name, digest in digests.items()]
             archive.writestr("SHA256SUMS", "\n".join(sums) + "\n")
 

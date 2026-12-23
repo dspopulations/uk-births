@@ -3,6 +3,7 @@
 
 """Exercise the archive checks with independent render and analysis roots."""
 
+import hashlib
 import json
 import sys
 from io import BytesIO
@@ -241,6 +242,8 @@ def build_archive(publication, monkeypatch):
     with ZipFile(snapshot, "w") as z:
         for name in ("docs/paper/_analysis-run.qmd", "docs/report/_run-meta.html"):
             z.writestr(name, "previous run at HEAD")
+        for name in [*archive.EXCLUDED, "data/sources/ndscr.md"]:
+            z.writestr(name, "source")
     monkeypatch.setattr(
         archive.subprocess,
         "check_output",
@@ -259,6 +262,83 @@ def test_zip_contains_sources_used_for_render(build_archive):
         for name in ("docs/paper/_analysis-run.qmd", "docs/report/_run-meta.html"):
             assert json.loads(z.read(name)) == STAMP
             assert z.namelist().count(name) == 1
+        assert "data/sources/ndscr.md" in z.namelist()
+        assert not archive.EXCLUDED & set(z.namelist())
+        listed = set()
+        for line in z.read("SHA256SUMS").decode().splitlines():
+            digest, name = line.split("  ", 1)
+            assert hashlib.sha256(z.read(name)).hexdigest() == digest
+            listed.add(name)
+        assert listed == set(z.namelist()) - {"SHA256SUMS"}
+
+
+def test_excluded_files_exist():
+    for name in archive.EXCLUDED:
+        assert (archive.REPO_ROOT / name).is_file()
+
+
+def test_every_historical_output_is_listed(publication):
+    archive, output, render = publication
+    stray = output / "uk-reductions/register-completeness/working-notes.txt"
+    save(stray, "not for reviewers")
+    with pytest.raises(ValueError, match="Unlisted files.*working-notes.txt"):
+        archive.collect_files(output, render, STAMP)
+    stray.unlink()
+    (output / "uk-reductions/complete-capture-national-births.csv").unlink()
+    with pytest.raises(ValueError, match="Missing or empty.*complete-capture"):
+        archive.collect_files(output, render, STAMP)
+
+
+@pytest.mark.parametrize(
+    "name", ["UKB03/{}/reference/annual.csv", "projections/{}/reference/births.csv"]
+)
+def test_reject_a_file_changed_after_it_was_checked(build_archive, monkeypatch, name):
+    build, output = build_archive
+    collect = archive.collect_files
+
+    def collect_then_change(*args):
+        files = collect(*args)
+        save(output / name.format(STAMP), "changed")
+        return files
+
+    monkeypatch.setattr(archive, "collect_files", collect_then_change)
+    with pytest.raises(ValueError, match="differs from the report's input"):
+        build()
+    assert not list(output.glob("*.zip"))
+
+
+def test_reject_a_file_changed_while_the_archive_is_written(build_archive, monkeypatch):
+    build, output = build_archive
+    verify = archive.verify_archive_inputs
+
+    def verify_then_change(*args):
+        verify(*args)
+        save(output / "uk-reductions/annual-coverage.csv", "changed")
+
+    monkeypatch.setattr(archive, "verify_archive_inputs", verify_then_change)
+    with pytest.raises(ValueError, match="annual-coverage.csv changed while"):
+        build()
+    assert not list(output.glob("*.zip"))
+
+
+def test_reject_a_link_to_a_file_on_this_computer(tmp_path):
+    page = tmp_path / "index.html"
+    archive.verify_local_asset(tmp_path, page, "https://example.org/a.css", {})
+    with pytest.raises(ValueError, match="Link to a file on this computer"):
+        archive.verify_local_asset(tmp_path, page, "file:///home/a.css", {})
+    page.write_text('<p><a href="other.html">Next</a></p>')
+    archive.verify_report_assets(tmp_path, ["index.html"], {})
+    page.write_text('<p><a href="FILE:///home/draft.html">Draft</a></p>')
+    with pytest.raises(ValueError, match="Link to a file on this computer"):
+        archive.verify_report_assets(tmp_path, ["index.html"], {})
+
+
+@pytest.mark.parametrize("folder", ["UKB03/{}/reference", "projections/{}/reference"])
+def test_every_file_beside_a_selected_fit_is_listed(publication, folder):
+    archive, output, render = publication
+    save(output / folder.format(STAMP) / "private-notes.txt", "not for reviewers")
+    with pytest.raises(ValueError, match="Unlisted files.*private-notes.txt"):
+        archive.collect_files(output, render, STAMP)
 
 
 @pytest.mark.parametrize("name", ["recording-paths.csv", "uk-births.csv"])
