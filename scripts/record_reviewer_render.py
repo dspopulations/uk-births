@@ -12,7 +12,7 @@ from pathlib import Path
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, write_text_atomically
 from dspopulations_uk_births.paths import REPO_ROOT
 
 RECEIPT = "rendered-files.json"
@@ -54,13 +54,7 @@ def record(directory: Path, project: Path, produced: list[Path]) -> None:
     for path in produced:
         name = path.resolve().relative_to(directory.resolve()).as_posix()
         editions[name] = checksums[name]
-    write_text_atomically(
-        receipt,
-        json.dumps(
-            {"sources": sources, "files": checksums, "editions": editions}, indent=2
-        )
-        + "\n",
-    )
+    save_json({"sources": sources, "files": checksums, "editions": editions}, receipt)
 
 
 def main():

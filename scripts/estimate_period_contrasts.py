@@ -4,7 +4,6 @@
 """Decompose changes in UK annual births and pooled live birth prevalence."""
 
 import itertools
-import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -22,11 +21,14 @@ from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import PATHS, SOURCES
 from estimate_uk_reductions import EW
-from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.annual_expected import annual_age_profiles
 from dspopulations_uk_births.expected import morris_probability
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import (
+    save_json,
+    save_table,
+    write_atomically,
+)
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
     DATA_DIR,
@@ -588,17 +590,13 @@ def main():
         root / "manifest.json",
         directory / "manifest.json",
     ]
-    write_text_atomically(
+    save_json(
+        {
+            "seed": SEED,
+            "replicates": DRAWS,
+            "sha256": {str(p): sha256_file(p) for p in files},
+        },
         out / "manifest.json",
-        json.dumps(
-            {
-                "seed": SEED,
-                "replicates": DRAWS,
-                "sha256": {str(p): sha256_file(p) for p in files},
-            },
-            indent=2,
-        )
-        + "\n",
     )
 
 

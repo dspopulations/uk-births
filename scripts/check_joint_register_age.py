@@ -18,7 +18,6 @@ from check_joint_sensitivity import CHECKS, checked_observations
 from check_register_completeness import adjusted_changes, register_periods
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import changes, log_count_weights
 
@@ -27,7 +26,7 @@ from dspopulations_uk_births import (
     joint_register_age,
     revisions,
 )
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import (
     Scenario,
     exposure_key,
@@ -397,19 +396,15 @@ def main():
         DATA_DIR / "register-observations.csv",
     ]:
         inputs[str(path.relative_to(REPO_ROOT))] = sha256_file(path)
-    write_text_atomically(
+    save_json(
+        {
+            "inputs_sha256": inputs,
+            "posterior_files_sha256": files,
+            "age_run": str(age_run),
+            "completeness_run": str(completeness),
+            "direct_check": DIRECT._asdict(),
+        },
         run / "manifest.json",
-        json.dumps(
-            {
-                "inputs_sha256": inputs,
-                "posterior_files_sha256": files,
-                "age_run": str(age_run),
-                "completeness_run": str(completeness),
-                "direct_check": DIRECT._asdict(),
-            },
-            indent=2,
-        )
-        + "\n",
     )
 
 

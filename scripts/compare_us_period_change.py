@@ -8,7 +8,6 @@ that share stays constant, it cancels from every percentage change written here.
 The US levels remain in units of recorded births.
 """
 
-import json
 from pathlib import Path
 
 import numpy as np
@@ -16,10 +15,9 @@ import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS, decompose
-from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.expected import morris_probability
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.paths import RAW_DIR, REPO_ROOT, resolve_output_root
 
 US_COUNTS = RAW_DIR / "us-birth-certificates/2026-12-10/year_group_age_counts.csv"
@@ -316,10 +314,8 @@ def main():
         REPO_ROOT / "src/dspopulations_uk_births/expected.py",
         REPO_ROOT / "uv.lock",
     ]
-    write_text_atomically(
-        out / "manifest.json",
-        json.dumps({"sha256": {str(p): sha256_file(p) for p in files}}, indent=2)
-        + "\n",
+    save_json(
+        {"sha256": {str(p): sha256_file(p) for p in files}}, out / "manifest.json"
     )
     print(f"Wrote the comparison to {out}")
 

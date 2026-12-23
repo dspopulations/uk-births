@@ -13,7 +13,11 @@ import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import (
+    save_json,
+    write_atomically,
+    write_text_atomically,
+)
 from dspopulations_uk_births.models.modern_runs import (
     OMIT_OVERLAP,
     SCENARIOS,
@@ -257,18 +261,12 @@ def main():
     )
     plt.close(fig)
     provenance = root / "projections" / stamp / "report-inputs.json"
-    write_text_atomically(
+    save_json(
+        {
+            "run": stamp,
+            "sha256": {p.relative_to(root).as_posix(): sha256_file(p) for p in inputs},
+        },
         provenance,
-        json.dumps(
-            {
-                "run": stamp,
-                "sha256": {
-                    p.relative_to(root).as_posix(): sha256_file(p) for p in inputs
-                },
-            },
-            indent=2,
-        )
-        + "\n",
     )
     write_text_atomically(
         report / "_run-meta.html",

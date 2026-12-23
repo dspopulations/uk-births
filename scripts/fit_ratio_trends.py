@@ -3,7 +3,6 @@
 
 """Fit UKB05 and its sensitivity analyses to the annual national counts."""
 
-import json
 import platform
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -22,16 +21,10 @@ from dse_research_utils.metadata.provenance import (
 from dse_research_utils.statistics.sampling_quality import sampling_quality
 
 from dspopulations_uk_births import PACKAGE_LIST
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.models import ukb05
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 from dspopulations_uk_births.plot_colours import NATION_COLOURS
-
-
-def save_table(frame: pd.DataFrame, path: Path) -> None:
-    write_atomically(
-        path, lambda dest: frame.to_csv(dest, index=False, lineterminator="\n")
-    )
 
 
 def summaries(draws: np.ndarray) -> dict[str, float]:
@@ -92,10 +85,7 @@ def fit(
         "input_observations_sha256": sha256_file(directory / "observations.csv"),
         "diagnostics": asdict(quality),
     }
-    write_text_atomically(
-        directory / "manifest.json",
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
-    )
+    save_json(manifest, directory / "manifest.json")
     if (
         quality.unassessable
         or quality.max_rhat > 1.01

@@ -3,7 +3,6 @@
 
 """Compare annual trends using national and register totals at the same maternal ages."""
 
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -13,12 +12,11 @@ import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from fit_ratio_trends import fit as fit_national
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit as fit_shared
 from summarise_ratio_revisions import changes, paired_mean
 
 from dspopulations_uk_births.comparison import rescale_register_totals
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.maternal_age_sensitivity import exposure_weights
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
@@ -117,22 +115,17 @@ def main() -> None:
         REPO_ROOT / "src/dspopulations_uk_births/maternal_age_sensitivity.py",
         DATA_DIR / "recorded-to-expected.csv",
     ]
-    write_text_atomically(
-        run / "manifest.json",
-        json.dumps(
-            {
-                "sha256": {
-                    str(path.relative_to(REPO_ROOT)): sha256_file(path)
-                    for path in inputs
-                },
-                "fit_manifests_sha256": {
-                    str(path.relative_to(run)): sha256_file(path)
-                    for path in sorted(run.glob("*/manifest.json"))
-                },
+    save_json(
+        {
+            "sha256": {
+                str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in inputs
             },
-            indent=2,
-        )
-        + "\n",
+            "fit_manifests_sha256": {
+                str(path.relative_to(run)): sha256_file(path)
+                for path in sorted(run.glob("*/manifest.json"))
+            },
+        },
+        run / "manifest.json",
     )
 
 

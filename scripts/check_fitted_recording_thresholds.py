@@ -14,7 +14,6 @@ import xarray as xr
 from check_joint_sensitivity import checked_observations
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_recording_thresholds import (
     ANCHORS,
     at_rate,
@@ -25,7 +24,7 @@ from scipy.optimize import brentq
 from scipy.special import softmax
 from summarise_ratio_revisions import batch_mean_se
 
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 
 
 def check(run, row, reference):
@@ -140,9 +139,8 @@ def main():
         *run.glob("reference-checks/*/manifest.json"),
         *run.glob("reference-checks/*/fit.nc"),
     ]
-    write_text_atomically(
-        run / "direct-check-inputs.json",
-        json.dumps({str(f): sha256_file(f) for f in inputs}, indent=2) + "\n",
+    save_json(
+        {str(f): sha256_file(f) for f in inputs}, run / "direct-check-inputs.json"
     )
 
 

@@ -16,7 +16,7 @@ from check_maternal_age_sensitivity import exposures
 from check_register_completeness import adjusted_changes, register_periods
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table, summaries
+from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import fit
 from scipy.special import logsumexp
 from summarise_ratio_revisions import changes, log_count_weights
@@ -27,7 +27,7 @@ from dspopulations_uk_births import (
     maternal_age_sensitivity,
     revisions,
 )
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import (
     DATA_DIR,
@@ -351,7 +351,7 @@ def main() -> None:
         },
         "direct_check": list(DIRECT),
     }
-    write_text_atomically(run / "manifest.json", json.dumps(manifest, indent=2) + "\n")
+    save_json(manifest, run / "manifest.json")
 
 
 if __name__ == "__main__":

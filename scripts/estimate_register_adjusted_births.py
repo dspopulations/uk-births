@@ -4,7 +4,6 @@
 """UK live birth scenarios using register-specific recording paths."""
 
 import itertools
-import json
 import re
 from pathlib import Path
 
@@ -14,11 +13,14 @@ import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_uk_reductions import TRANSFER
-from fit_ratio_trends import save_table
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import (
+    save_json,
+    save_table,
+    write_atomically,
+)
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -608,10 +610,7 @@ def main():
         Path(__file__),
         REPO_ROOT / "uv.lock",
     ]
-    write_text_atomically(
-        out / "manifest.json",
-        json.dumps({str(p): sha256_file(p) for p in inputs}, indent=2) + "\n",
-    )
+    save_json({str(p): sha256_file(p) for p in inputs}, out / "manifest.json")
     plot_results(result, out / "uk-births.png")
     plot_results(result, out / "uk-prevalence.png", prevalence=True)
 

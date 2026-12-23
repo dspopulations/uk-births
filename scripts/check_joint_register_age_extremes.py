@@ -4,7 +4,6 @@
 """Refit the joint scenarios giving the greatest shared rise and Welsh relative decline."""
 
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
@@ -14,11 +13,11 @@ from check_joint_register_age import expected_array
 from check_register_completeness import adjusted_changes
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table, summaries
+from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import fit
 
 from dspopulations_uk_births.comparison import rescale_register_totals
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR
@@ -104,9 +103,8 @@ def main():
         run / "stable/results.csv",
         *(run.glob("check-*/manifest.json")),
     ]
-    write_text_atomically(
-        run / "extreme-check-inputs.json",
-        json.dumps({str(f): sha256_file(f) for f in inputs}, indent=2) + "\n",
+    save_json(
+        {str(f): sha256_file(f) for f in inputs}, run / "extreme-check-inputs.json"
     )
 
 

@@ -3,7 +3,6 @@
 
 """Estimate UK live births at each nation's 2015 maternal-age distribution."""
 
-import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -12,11 +11,10 @@ import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import LINKED_YEARS, summaries
-from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.annual_expected import annual_age_profiles
 from dspopulations_uk_births.expected import morris_probability
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -272,10 +270,7 @@ def main():
         REPO_ROOT / "src/dspopulations_uk_births/expected.py",
         REPO_ROOT / "uv.lock",
     ]
-    write_text_atomically(
-        out / "manifest.json",
-        json.dumps({str(p): sha256_file(p) for p in inputs}, indent=2) + "\n",
-    )
+    save_json({str(p): sha256_file(p) for p in inputs}, out / "manifest.json")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@
 
 """Fit the shared trend under changing register-to-national maternal-age gaps."""
 
-import json
 from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
@@ -13,12 +12,11 @@ import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import changes
 
 from dspopulations_uk_births import annual_expected, comparison, register_age
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.maternal_age_sensitivity import exposure_weights
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
@@ -188,22 +186,17 @@ def main() -> None:
         RAW_DIR / "ons" / f"{annual_expected.ONS}.xlsx",
         RAW_DIR / "nrs" / f"{annual_expected.NRS}.xlsx",
     ]
-    write_text_atomically(
-        run / "manifest.json",
-        json.dumps(
-            {
-                "sha256": {
-                    str(path.relative_to(REPO_ROOT)): sha256_file(path)
-                    for path in inputs
-                },
-                "fit_manifests_sha256": {
-                    str(path.relative_to(run)): sha256_file(path)
-                    for path in sorted(run.glob("*/manifest.json"))
-                },
+    save_json(
+        {
+            "sha256": {
+                str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in inputs
             },
-            indent=2,
-        )
-        + "\n",
+            "fit_manifests_sha256": {
+                str(path.relative_to(run)): sha256_file(path)
+                for path in sorted(run.glob("*/manifest.json"))
+            },
+        },
+        run / "manifest.json",
     )
 
 

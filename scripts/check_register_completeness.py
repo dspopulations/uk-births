@@ -3,7 +3,6 @@
 
 """Quantify how changing live birth ascertainment affects the interpretation of UKB02."""
 
-import json
 from datetime import UTC, datetime
 from itertools import combinations, product
 from pathlib import Path
@@ -13,10 +12,10 @@ import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table, summaries
+from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import fit
 
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 
@@ -215,13 +214,9 @@ def main() -> None:
         REPO_ROOT / "scripts/fit_ratio_trends.py",
         DATA_DIR / "recorded-to-expected.csv",
     ]
-    write_text_atomically(
+    save_json(
+        {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in files},
         run / "analysis-inputs.json",
-        json.dumps(
-            {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in files},
-            indent=2,
-        )
-        + "\n",
     )
 
 

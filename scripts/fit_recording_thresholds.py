@@ -19,11 +19,10 @@ from check_threshold_age_evidence import evidence_exposures
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
 
 from dspopulations_uk_births import revisions
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.models.ukb02 import SHARED_SLOPE_SD
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
@@ -354,17 +353,13 @@ def write_results(run, previous, baseline, reference, old):
         *[p for folder in folders for p in folder.glob("*/manifest.json")],
         *[p for folder in folders for p in folder.glob("*/fit.nc")],
     ]
-    write_text_atomically(
+    save_json(
+        {
+            "previous": str(previous),
+            "reference_scenario": int(reference),
+            "sha256": {str(f): sha256_file(f) for f in files},
+        },
         run / "manifest.json",
-        json.dumps(
-            {
-                "previous": str(previous),
-                "reference_scenario": int(reference),
-                "sha256": {str(f): sha256_file(f) for f in files},
-            },
-            indent=2,
-        )
-        + "\n",
     )
 
 

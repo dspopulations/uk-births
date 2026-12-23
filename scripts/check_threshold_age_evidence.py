@@ -16,12 +16,11 @@ from check_joint_sensitivity import checked_observations
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from scipy.optimize import brentq, linprog
 
 from dspopulations_uk_births import revisions
 from dspopulations_uk_births.annual_expected import annual_age_profiles
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
@@ -385,9 +384,8 @@ def main():
         Path(__file__),
         args.run / "manifest.json",
     ]
-    write_text_atomically(
-        args.run / "age-evidence-inputs.json",
-        json.dumps({str(p): sha256_file(p) for p in inputs}, indent=2) + "\n",
+    save_json(
+        {str(p): sha256_file(p) for p in inputs}, args.run / "age-evidence-inputs.json"
     )
 
 

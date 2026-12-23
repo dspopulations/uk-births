@@ -16,11 +16,10 @@ from check_joint_register_age import likelihood_for_nation, scenario_rows
 from check_joint_sensitivity import checked_observations
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
 
 from dspopulations_uk_births import comparison, joint_register_age, revisions
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import (
@@ -256,18 +255,14 @@ def main():
         run / "frontier.csv",
     )
     inputs[str(Path(__file__).relative_to(REPO_ROOT))] = sha256_file(__file__)
-    write_text_atomically(
+    save_json(
+        {
+            "joint_run": str(args.joint_run),
+            "inputs_sha256": inputs,
+            "fits_sha256": fits,
+            "scenarios": len(out),
+        },
         run / "manifest.json",
-        json.dumps(
-            {
-                "joint_run": str(args.joint_run),
-                "inputs_sha256": inputs,
-                "fits_sha256": fits,
-                "scenarios": len(out),
-            },
-            indent=2,
-        )
-        + "\n",
     )
 
 

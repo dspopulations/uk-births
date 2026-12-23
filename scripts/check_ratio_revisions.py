@@ -3,19 +3,17 @@
 
 """Refit UKB02 after changing only matched register vintages."""
 
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import summarise_run
 
 from dspopulations_uk_births import revisions
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 
@@ -47,12 +45,9 @@ def main() -> None:
         Path(__file__),
         Path(revisions.__file__),
     ]
-    write_text_atomically(
+    save_json(
+        {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in paths},
         run / "revision-inputs.json",
-        json.dumps(
-            {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in paths}, indent=2
-        )
-        + "\n",
     )
 
     summarise_run(run)

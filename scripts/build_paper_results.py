@@ -3,7 +3,6 @@
 
 """Build the manuscript tables and Figure 1 from the UK analysis outputs."""
 
-import json
 from itertools import groupby
 
 import matplotlib.pyplot as plt
@@ -20,9 +19,13 @@ from estimate_register_adjusted_births import (
     SOURCES,
     with_prevalence,
 )
-from fit_ratio_trends import save_table
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import (
+    save_json,
+    save_table,
+    write_atomically,
+    write_text_atomically,
+)
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR
 
@@ -1288,12 +1291,9 @@ def main():
     write_text_atomically(PAPER / "_table-eurocat-windows.qmd", windows + "\n")
     save_table(window_inputs, root / "eurocat-running-averages.csv")
     figure(table, PAPER / "figure-1.png")
-    write_text_atomically(
+    save_json(
+        input_checksums([*files, annual_file, five_file, six_file]),
         root / "paper-results-inputs.json",
-        json.dumps(
-            input_checksums([*files, annual_file, five_file, six_file]), indent=2
-        )
-        + "\n",
     )
 
 

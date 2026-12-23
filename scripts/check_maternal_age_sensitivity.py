@@ -3,7 +3,6 @@
 
 """Check UKB02 under alternative Morris curves and empirical age-band allocations."""
 
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -12,13 +11,12 @@ import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import changes, paired_mean
 
 from dspopulations_uk_births import annual_expected, maternal_age_sensitivity
 from dspopulations_uk_births.annual_expected import Allocation, annual_age_profiles
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
     DATA_DIR,
@@ -169,13 +167,9 @@ def main() -> None:
         RAW_DIR / "ons" / f"{annual_expected.ONS}.xlsx",
         RAW_DIR / "nrs" / f"{annual_expected.NRS}.xlsx",
     ]
-    write_text_atomically(
+    save_json(
+        {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in paths},
         run / "sensitivity-inputs.json",
-        json.dumps(
-            {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in paths},
-            indent=2,
-        )
-        + "\n",
     )
 
 

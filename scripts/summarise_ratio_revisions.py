@@ -4,7 +4,6 @@
 """Estimate small changes between the two UKB02 fits using common posterior draws."""
 
 import argparse
-import json
 from itertools import combinations
 from pathlib import Path
 
@@ -13,11 +12,10 @@ import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from scipy.special import logsumexp
 from scipy.stats import nbinom
 
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.ukb05 import NATIONS
 
 
@@ -150,9 +148,7 @@ def summarise_run(run: Path) -> None:
         str(p.relative_to(run)): sha256_file(p) for p in sorted(run.glob("*/fit.nc"))
     }
     manifest["summary_script_sha256"] = sha256_file(Path(__file__))
-    write_text_atomically(
-        run / "summary-inputs.json", json.dumps(manifest, indent=2) + "\n"
-    )
+    save_json(manifest, run / "summary-inputs.json")
 
 
 if __name__ == "__main__":

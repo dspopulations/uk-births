@@ -3,7 +3,6 @@
 
 """Fit the modern trend and recording models and save checked runs."""
 
-import json
 import platform
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -19,10 +18,9 @@ from dse_research_utils.metadata.provenance import (
     sha256_file,
 )
 from dse_research_utils.statistics.sampling_quality import sampling_quality
-from fit_ratio_trends import save_table
 
 from dspopulations_uk_births import PACKAGE_LIST
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.models import modern, modern_runs
 from dspopulations_uk_births.paths import REPO_ROOT, resolve_output_root
 
@@ -76,10 +74,7 @@ def fit(rows, directory, model_id, capture_sd, inputs):
         "sha256": {str(p): sha256_file(p) for p in inputs},
         "observations_sha256": sha256_file(directory / "observations.csv"),
     }
-    write_text_atomically(
-        directory / "manifest.json",
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
-    )
+    save_json(manifest, directory / "manifest.json")
     if not modern_runs.diagnostics_pass(manifest["diagnostics"]):
         raise RuntimeError(f"Failed sampler checks: {checks.summary_line()}")
     posterior = trace.children["posterior"].dataset
@@ -108,10 +103,7 @@ def fit(rows, directory, model_id, capture_sd, inputs):
         name: sha256_file(directory / name)
         for name in ("observations.csv", "annual.csv", "posterior.nc")
     }
-    write_text_atomically(
-        directory / "manifest.json",
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
-    )
+    save_json(manifest, directory / "manifest.json")
     print(directory, checks.summary_line(), flush=True)
 
 

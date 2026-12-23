@@ -3,8 +3,6 @@
 
 """Draw Figure 2 from the paired age estimates and the two UK period contrasts."""
 
-import json
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -15,7 +13,7 @@ from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS
 from estimate_register_adjusted_births import LINKED_YEARS, LONG_OVERLAP, PATHS, SOURCES
 from matplotlib.ticker import MaxNLocator
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import save_json, write_atomically
 from dspopulations_uk_births.paths import resolve_output_root
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
 
@@ -241,9 +239,7 @@ def main():
     periods, paired = figure_data(ages, contrasts)
     draw_figure(periods, paired, PAPER / "figure-2.png")
     hashes = {name: sha256_file(root / name) for name in files}
-    write_text_atomically(
-        root / "paper-figure-2-inputs.json", json.dumps(hashes, indent=2) + "\n"
-    )
+    save_json(hashes, root / "paper-figure-2-inputs.json")
 
 
 if __name__ == "__main__":

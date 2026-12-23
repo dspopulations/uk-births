@@ -3,7 +3,6 @@
 
 """Estimate conditional UK live birth reductions and keep an audit of missing populations."""
 
-import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -19,10 +18,9 @@ from check_threshold_age_evidence import (
 )
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.annual_expected import annual_age_profiles
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
@@ -428,12 +426,9 @@ def main():
             RAW_DIR / "nrs/nrs-births-2025.xlsx",
         ]
     )
-    write_text_atomically(
+    save_json(
+        {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in inputs},
         out / "manifest.json",
-        json.dumps(
-            {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in inputs}, indent=2
-        )
-        + "\n",
     )
     print(out)
 
