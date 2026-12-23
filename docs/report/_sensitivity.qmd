@@ -1,7 +1,7 @@
 | Assumption                                  | Median annual mean   | 95% interval for the mean   |
 |:--------------------------------------------|:---------------------|:----------------------------|
-| Fixed recording                             | 958                  | 904 to 1,012                |
-| Reference recording                         | 961                  | 873 to 1,158                |
-| Wider recording prior                       | 940                  | 853 to 1,197                |
-| Reference, Scottish overlap omitted         | 962                  | 875 to 1,148                |
-| Reference, trends continued for three years | 926                  | 794 to 1,211                |
+| Fixed recording                             | 958                  | 905 to 1,013                |
+| Reference recording                         | 959                  | 872 to 1,149                |
+| Wider recording prior                       | 940                  | 853 to 1,210                |
+| Reference, Scottish overlap omitted         | 960                  | 875 to 1,157                |
+| Reference, trends continued for three years | 923                  | 795 to 1,194                |

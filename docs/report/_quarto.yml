@@ -8,7 +8,7 @@ lang: en-GB
 
 book:
   title: "Live births with Down syndrome in the UK"
-  date: 2026-12-08 # The date of the analysis, not of the render.
+  date: 2026-12-23 # The date of the analysis, not of the render.
   date-format: "YYYY-MM-DD"
   chapters:
     - index.qmd

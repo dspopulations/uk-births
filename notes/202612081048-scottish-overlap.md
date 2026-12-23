@@ -3,7 +3,7 @@
 
 # Scottish annual counts that overlap validation
 
-**Update, 23 December 2026.** The paper and technical report use a later run of the same four fits, `20261208T110844816216Z`, also from 8 December. Its annual estimates and projected births are identical to those of the run recorded below.
+**Update, 23 December 2026.** The paper and technical report now use a [refit with newer packages](202612231840-refit-with-pymc-6-5.md). Its values differ slightly from those below.
 
 On 8 December 2026 we repeated the recent trend analysis. The Scottish annual counts for 2019 and 2020 total 87. The validation study reports 74 routine cases among singletons from April 2019 to December 2020. The published figures do not identify the exact overlap. The fourth fit omitted both annual counts and retained the 70 matched cases, 23 enhanced-only cases and four routine-only cases. It used the same prior distributions and recording midpoints as the reference fit. [Scottish source record](../data/sources/sliccd.md) and [model description](../docs/report/models.qmd).
 

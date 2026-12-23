@@ -144,7 +144,7 @@ The data guide and exhibit reproduction instructions accompany the paper in the 
 
 The reviewer archive contains the permitted source files, derived tables, code, model outputs and instructions for obtaining the remaining source files. The study used published aggregate data. Each source retains its own terms of use.
 
-Codex (GPT-6) assisted with analysis code, checks and drafting. Earlier project materials also disclose work by Claude Code (Opus 5.5). Claude Code (Opus 5.5) also reviewed the project on 8 December 2026 and revised parts of this text and its citations. On 9 December 2026 it added the comparison of English and Scottish outcomes across all diagnoses and the caution on the 2014 English adjustment.
+Codex (GPT-6) assisted with analysis code, checks and drafting. Earlier project materials also disclose work by Claude Code (Opus 5.5). Claude Code (Opus 5.5) also reviewed the project on 8 December 2026 and revised parts of this text and its citations. On 9 December 2026 it added the comparison of English and Scottish outcomes across all diagnoses and the caution on the 2014 English adjustment. On 23 December 2026 Claude Code (Opus 5.6) reviewed the code and documents and refitted the recent models.
 
 {{< include _analysis-run.qmd >}}
 
