@@ -221,7 +221,10 @@ def _screening_2022(raw: Path) -> list[dict[str, str]]:
 
     path = raw / "screening-2022.pdf"
     _check_file(path)
-    table = Image.open(BytesIO(PdfReader(path).pages[13].images["/Image158"].data))
+    image_data = PdfReader(path).pages[13].images["/Image158"].data
+    if image_data is None:
+        raise ValueError("Could not read the live birth table image on CARIS slide 14")
+    table = Image.open(BytesIO(image_data))
     if table.size != (582, 120):
         raise ValueError("Expected the live birth table on CARIS slide 14")
     # Tesseract is only needed to refresh this extract. Restrict OCR to the
