@@ -44,7 +44,7 @@ environments = [
 
 [tool.uv.sources]
 # dse-research-utils is not on PyPI. Resolve it from the public git tag.
-dse-research-utils = { git = "https://github.com/dseinternational/research.git", subdirectory = "src/python", tag = "v0.19.5" }
+dse-research-utils = { git = "https://github.com/dseinternational/research.git", subdirectory = "src/python", tag = "v0.19.7" }
 # To develop against a sibling checkout of research, comment the line above and
 # uncomment this one. This repository lives under dspopulations/, hence ../../.
 # dse-research-utils = { path = "../../dseinternational/research/src/python", editable = true }
