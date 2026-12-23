@@ -12,9 +12,9 @@ import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 
+from dspopulations_uk_births.figures import save_figure
 from dspopulations_uk_births.file_io import (
     save_json,
-    write_atomically,
     write_text_atomically,
 )
 from dspopulations_uk_births.models.modern_runs import OMIT_OVERLAP, SCENARIOS
@@ -252,10 +252,7 @@ def main():
         )
         axis.grid(axis="y", alpha=0.18)
     ax.set_ylabel("UK live births with Down syndrome")
-    write_atomically(
-        report / "projection.png", lambda dest: fig.savefig(dest, format="png", dpi=180)
-    )
-    plt.close(fig)
+    save_figure(fig, report / "projection.png", dpi=180)
     provenance = root / "projections" / stamp / "report-inputs.json"
     save_json(
         {

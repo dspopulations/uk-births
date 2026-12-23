@@ -15,28 +15,32 @@ from estimate_register_adjusted_births import (
     LONG_OVERLAP,
     PATHS,
     POOLED,
+    SCENARIO_COUNT,
     SOURCES,
     with_prevalence,
 )
 
+from dspopulations_uk_births.figures import save_figure
 from dspopulations_uk_births.file_io import (
     save_json,
     save_table,
-    write_atomically,
     write_text_atomically,
 )
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR
 from dspopulations_uk_births.runs import file_hashes, project_code
+from dspopulations_uk_births.sources import check_raw_file
+from dspopulations_uk_births.study import RECENT_PERIODS
 
 PAPER = REPO_ROOT / "docs/paper"
 YEARS = range(1989, 2024)
-SUMMARIES = [(2015, 2020), (2021, 2023)]
 SERIES = BIRTH_PERIODS
-PERIODS = [*SERIES, *SUMMARIES]
+PERIODS = [*SERIES, *RECENT_PERIODS]
 KEY = ["start_year", "end_year"]
 # De Graaf et al., corrected supplement, p. 249, UK live births per 10,000.
 DE_GRAAF_UK_2011_2015 = 10.32
+# De Graaf et al., corrected supplement, p. 16: about 23% below age expectation.
+DE_GRAAF_NI_SHARE_OF_EXPECTED = 0.77
 # The text under Table 1 describes the definition and date rule for each label.
 RELEASES = {
     (
@@ -185,11 +189,13 @@ def results_by_period(populations, scenarios, births):
     path_counts = choices.groupby(KEY).scenario.nunique()
     if (
         set(path_counts.index) != set(reference.index)
-        or not path_counts.eq(32).all()
+        or not path_counts.eq(SCENARIO_COUNT).all()
         or choices.duplicated(KEY + ["scenario"]).any()
         or choices[values].isna().any().any()
     ):
-        raise ValueError("Expected all 32 recording scenarios in each estimated period")
+        raise ValueError(
+            f"Expected all {SCENARIO_COUNT} recording scenarios in each period"
+        )
     table[["low", "low_rate"]] = distribution.min()
     table[["high", "high_rate"]] = distribution.max()
     table = table.reset_index()
@@ -267,7 +273,7 @@ def diagnosis_year_checks(populations, comparisons, linkage, table, components):
         "Scotland birth"
     ].notna().equals(scottish_years):
         raise ValueError("Incomplete birth-year check")
-    return early, overlap
+    return early, overlap.rename_axis("year")
 
 
 def scottish_scenarios(populations, table, overlap):
@@ -823,7 +829,7 @@ def eurocat_counts(workbook, years):
     """Read the annual birth populations and live birth counts from Data!C:E."""
     regional = (
         pd.read_excel(
-            workbook,
+            check_raw_file(workbook, "eurocat"),
             sheet_name="Data",
             engine="calamine",
             header=2,
@@ -1030,7 +1036,7 @@ def figure(table, destination):
                 [line, band, historical, main, alt],
                 [
                     "Reference estimate",
-                    "Range across 32 recording scenarios",
+                    f"Range across {SCENARIO_COUNT} recording scenarios",
                     "1989–97: diagnosis year",
                     "2014: 2011–13 adjustment",
                     "2014: 2005–13 sensitivity",
@@ -1046,10 +1052,11 @@ def figure(table, destination):
         xlim=(1988.35, 2023.7),
         xlabel="Year",
     )
-    write_atomically(
-        destination, lambda p: fig.savefig(p, format="png", dpi=200, facecolor="white")
-    )
-    plt.close(fig)
+    save_figure(fig, destination, dpi=200)
+
+
+def write_paper_table(name: str, table: str) -> None:
+    write_text_atomically(PAPER / name, table + "\n")
 
 
 def main():
@@ -1104,7 +1111,7 @@ def main():
         ],
         1,
     )
-    write_text_atomically(PAPER / "_table-scotland.qmd", scottish_table + "\n")
+    write_paper_table("_table-scotland.qmd", scottish_table)
     save_table(scottish_uk.reset_index(), root / "scottish-scenarios.csv")
     save_table(scottish_checks, root / "scottish-comparisons.csv")
     ni, ni_multiplier, ni_ratio = northern_ireland_scenarios(
@@ -1127,31 +1134,25 @@ def main():
         ],
         1,
     )
-    write_text_atomically(PAPER / "_table-northern-ireland.qmd", ni_table + "\n")
+    write_paper_table("_table-northern-ireland.qmd", ni_table)
     save_table(ni.reset_index(), root / "northern-ireland-scenarios.csv")
     joint = joint_nation_scenarios(scottish_uk, ni)
-    write_text_atomically(
-        PAPER / "_table-joint-nations.qmd", joint_nation_table(joint) + "\n"
-    )
+    write_paper_table("_table-joint-nations.qmd", joint_nation_table(joint))
     save_table(joint.reset_index(), root / "joint-nation-scenarios.csv")
     pooled_joint = pooled_joint_comparison(
         populations, table, scottish_checks, ni_multiplier, ni_ratio
     )
-    write_text_atomically(
-        PAPER / "_table-pooled-joint.qmd", pooled_joint_table(pooled_joint) + "\n"
-    )
+    write_paper_table("_table-pooled-joint.qmd", pooled_joint_table(pooled_joint))
     save_table(pooled_joint, root / "pooled-joint-comparison.csv")
     sensitivity, comparison = diagnosis_year_tables(early, overlap)
-    write_text_atomically(
-        PAPER / "_table-historical-sensitivity.qmd", sensitivity + "\n"
-    )
-    write_text_atomically(PAPER / "_table-birth-year-check.qmd", comparison + "\n")
+    write_paper_table("_table-historical-sensitivity.qmd", sensitivity)
+    write_paper_table("_table-birth-year-check.qmd", comparison)
     save_table(early.reset_index(), root / "historical-nation-sensitivity.csv")
     save_table(overlap.reset_index(), root / "historical-birth-year-check.csv")
     main_periods = (
         table.loc[table.scenario.eq("reference")]
         .set_index(KEY)
-        .loc[[*POOLED, *SUMMARIES]]
+        .loc[[*POOLED, *RECENT_PERIODS]]
     )
     main_summary = markdown_table(
         [
@@ -1173,7 +1174,7 @@ def main():
         ],
         1,
     )
-    write_text_atomically(PAPER / "_table-main-periods.qmd", main_summary + "\n")
+    write_paper_table("_table-main-periods.qmd", main_summary)
     coverage = markdown_table(
         ["Years", "England", "Wales", "Scotland", "UK expectation covered"],
         coverage_rows(populations, comparisons),
@@ -1206,34 +1207,33 @@ def main():
         linked_nation_rows(populations, components, table),
         1,
     )
-    write_text_atomically(PAPER / "_table-nations.qmd", nations + "\n")
-    write_text_atomically(PAPER / "_table-coverage.qmd", coverage + "\n")
-    write_text_atomically(PAPER / "_table-births.qmd", results + "\n")
+    write_paper_table("_table-nations.qmd", nations)
+    write_paper_table("_table-coverage.qmd", coverage)
+    write_paper_table("_table-births.qmd", results)
     england, uk_births, denominator = english_comparison_inputs(
         populations, components, table
     )
-    write_text_atomically(
-        PAPER / "_table-english-recording.qmd",
-        english_recording_table(england, uk_births, denominator) + "\n",
+    write_paper_table(
+        "_table-english-recording.qmd",
+        english_recording_table(england, uk_births, denominator),
     )
     capture_estimates = english_capture_estimates(
         england.loc[2015], uk_births, outcomes
     )
-    write_text_atomically(
-        PAPER / "_table-english-capture.qmd",
-        english_capture_table(capture_estimates, uk_births, denominator) + "\n",
+    write_paper_table(
+        "_table-english-capture.qmd",
+        english_capture_table(capture_estimates, uk_births, denominator),
     )
     combined_totals = english_combined_totals(england.loc[2014], capture_estimates)
-    write_text_atomically(
-        PAPER / "_table-english-combined.qmd",
-        english_combined_table(england.loc[2014], combined_totals, denominator) + "\n",
+    write_paper_table(
+        "_table-english-combined.qmd",
+        english_combined_table(england.loc[2014], combined_totals, denominator),
     )
-    write_text_atomically(
-        PAPER / "_table-english-linkage.qmd",
+    write_paper_table(
+        "_table-english-linkage.qmd",
         english_linkage_table(
             england, linkage, combined_totals.at[100, "recorded"], denominator
-        )
-        + "\n",
+        ),
     )
     registered_2015 = capture_estimates.set_index("percent").at[100, "english_births"]
     period = populations.loc[populations.year.isin(england.index)].set_index(
@@ -1244,9 +1244,9 @@ def main():
     recorded = (
         period.recorded_live_births * period.expected / period.register_expected
     ).unstack()
-    write_text_atomically(
-        PAPER / "_table-remaining-gap.qmd",
-        remaining_gap_table(recorded, england, registered_2015, denominator) + "\n",
+    write_paper_table(
+        "_table-remaining-gap.qmd",
+        remaining_gap_table(recorded, england, registered_2015, denominator),
     )
     covered_ratio = recorded.sum(axis=1) / expected.where(recorded.notna()).sum(axis=1)
     estimates = recorded.fillna(expected.mul(covered_ratio, axis="index"))
@@ -1260,12 +1260,13 @@ def main():
     pd.testing.assert_frame_equal(annual, five.loc[2014:2015])
     live_births = births.pivot(index="year", columns="nation", values="live_births")
     gb_births = live_births[["England", "Scotland", "Wales"]].sum(axis=1, min_count=3)
-    write_text_atomically(
-        PAPER / "_table-regional-eurocat.qmd",
-        regional_eurocat_table(annual, estimates, gb_births) + "\n",
+    write_paper_table(
+        "_table-regional-eurocat.qmd",
+        regional_eurocat_table(annual, estimates, gb_births),
     )
-    # De Graaf et al., corrected supplement, p. 16: about 23% below age expectation.
-    estimates["NI at 77% of age expectation"] = 0.77 * expected["Northern Ireland"]
+    estimates["NI at 77% of age expectation"] = (
+        DE_GRAAF_NI_SHARE_OF_EXPECTED * expected["Northern Ireland"]
+    )
     save_table(estimates.reset_index(), root / "complete-capture-national-births.csv")
     windows, window_inputs = eurocat_running_averages(
         five,
@@ -1274,7 +1275,7 @@ def main():
         live_births["Northern Ireland"],
         estimates["NI at 77% of age expectation"],
     )
-    write_text_atomically(PAPER / "_table-eurocat-windows.qmd", windows + "\n")
+    write_paper_table("_table-eurocat-windows.qmd", windows)
     save_table(window_inputs, root / "eurocat-running-averages.csv")
     figure(table, PAPER / "figure-1.png")
     save_json(

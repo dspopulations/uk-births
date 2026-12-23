@@ -13,21 +13,22 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS, decompose
+from estimate_register_adjusted_births import SCENARIO_COUNT
 
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.paths import RAW_DIR, REPO_ROOT, resolve_output_root
 from dspopulations_uk_births.runs import file_hashes, project_code
+from dspopulations_uk_births.sources import check_raw_file
+from dspopulations_uk_births.study import RECENT_PERIODS
 
 US_COUNTS = RAW_DIR / "us-birth-certificates/2026-12-10/year_group_age_counts.csv"
-US_SHA256 = "d72b3ad32e4d639773bcebbe4be415a00befc904b5959b6b196ccd09ab63fc60"
 US_YEARS = range(2000, 2026)
 US_GROUPS = range(1, 8)
 # The UK recent comparison, then two US checks: from 2016, and through 2025.
 COMPARISONS = [
-    ("matched", (2015, 2020), (2021, 2023)),
+    ("matched", *RECENT_PERIODS),
     ("from 2016", (2016, 2020), (2021, 2023)),
     ("from 2016 to 2025", (2016, 2020), (2021, 2025)),
 ]
@@ -60,9 +61,7 @@ ANNUAL = [
 
 def us_counts(path: Path = US_COUNTS) -> pd.DataFrame:
     """Read the US counts and check that they use the UK Morris curve."""
-    if sha256_file(path) != US_SHA256:
-        raise ValueError(f"Unexpected US counts file: {path}")
-    counts = pd.read_csv(path)
+    counts = pd.read_csv(check_raw_file(path, "us-birth-certificates"))
     keys = counts[["year", "group_code", "age"]]
     if (
         keys.duplicated().any()
@@ -140,8 +139,8 @@ def uk_split(root: Path) -> pd.DataFrame:
     table = uk.pivot(
         index=["family", "scenario", "unit"], columns="measure", values="value"
     )
-    if len(table.loc["recording paths"]) != 2 * 32:
-        raise ValueError("Expected 32 recording paths in each unit")
+    if len(table.loc["recording paths"]) != len(UNITS) * SCENARIO_COUNT:
+        raise ValueError(f"Expected {SCENARIO_COUNT} recording paths in each unit")
     np.testing.assert_allclose(table[list(COMPONENTS)].sum(axis=1), table.change)
     share = 100 * table[SHARES].div(table.earlier, axis=0)
     paths = share.loc["recording paths"].groupby("unit").agg(["min", "max"])

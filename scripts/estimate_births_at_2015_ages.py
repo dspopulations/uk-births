@@ -11,7 +11,8 @@ from estimate_register_adjusted_births import LINKED_YEARS, summaries
 
 from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
 from dspopulations_uk_births.expected import morris_probability
-from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -20,9 +21,9 @@ from dspopulations_uk_births.paths import (
 )
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
 from dspopulations_uk_births.runs import file_hashes, project_code
+from dspopulations_uk_births.sources.ons import COMBINED
 
 BASE_YEAR = 2015
-EW = "England and Wales"
 
 
 def national_expectations(births):
@@ -51,7 +52,7 @@ def national_expectations(births):
         raise ValueError("Missing 2015 reference")
     # Keep each nation's share of births free to change even where the register
     # only reports England and Wales together. Before 1993 use the combined series.
-    return table.loc[~(table.nation.eq(EW) & table.year.ge(1993))].copy()
+    return table.loc[~(table.nation.eq(COMBINED) & table.year.ge(1993))].copy()
 
 
 def fixed_components(national, populations, contributions, older_relative):
@@ -59,7 +60,7 @@ def fixed_components(national, populations, contributions, older_relative):
     groups.loc[
         groups.year.lt(LINKED_YEARS.start) & groups.nation.isin(["England", "Wales"]),
         "nation",
-    ] = EW
+    ] = COMBINED
     groups = groups.groupby(["year", "nation"], as_index=False).sum(numeric_only=True)
     groups = groups.merge(
         populations[["year", "nation", "source", "expected"]],
@@ -190,11 +191,7 @@ def plot(result, destination):
         "1989–97 shows annual and pooled diagnosis years. The 2014 estimate uses English diagnosis-year data.",
         fontsize=10,
     )
-    write_atomically(
-        destination,
-        lambda path: fig.savefig(path, format="png", dpi=160, facecolor="white"),
-    )
-    plt.close(fig)
+    save_figure(fig, destination)
 
 
 def main():

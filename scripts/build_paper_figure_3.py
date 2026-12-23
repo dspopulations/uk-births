@@ -12,9 +12,9 @@ from build_paper_results import PAPER, markdown_table
 from dse_research_utils.environment.setup import init_script
 from python_calamine import CalamineWorkbook
 
+from dspopulations_uk_births.figures import save_figure
 from dspopulations_uk_births.file_io import (
     save_json,
-    write_atomically,
     write_text_atomically,
 )
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, resolve_output_root
@@ -25,6 +25,7 @@ from dspopulations_uk_births.plot_colours import (
     REFERENCE_COLOUR,
 )
 from dspopulations_uk_births.runs import file_hashes, project_code, read_json
+from dspopulations_uk_births.sources import check_raw_file, read_sheet
 
 NDSCR = DATA_DIR / "extracted/ndscr-2013.json"
 ENGLISH_PRENATAL = DATA_DIR / "extracted/ncardrs-prenatal-outcomes.csv"
@@ -32,6 +33,12 @@ ENGLISH_ALL = DATA_DIR / "extracted/ncardrs-all-timing-outcomes.csv"
 SCREENING = RAW_DIR / "phs-screening/2026-05-12/t7_babieswith_ds_es_ps.xlsx"
 
 OUTCOMES = ["live_birth", "termination", "loss", "unknown"]
+SCOTTISH_ROWS = {
+    "Number of women whose baby had confirmed DS": "total",
+    "Number with pregnancy outcome: live birth": "live_birth",
+    "Number with pregnancy outcome: miscarriage or stillbirth": "loss",
+    "Number with pregnancy outcome: termination of pregnancy": "termination",
+}
 SCOTTISH_COHORTS = [
     "2019/20",
     "Apr–Sep 2020",
@@ -63,20 +70,33 @@ def figure_data():
         or not england_all.total.ge(england.total).all()
     ):
         raise ValueError("English cohorts differ between the two extracts")
-    with CalamineWorkbook.from_path(SCREENING) as book:
+    require_all_outcomes(england)
+    require_all_outcomes(england_all)
+    path = check_raw_file(SCREENING, "phs-screening")
+    with CalamineWorkbook.from_path(path) as book:
         # Sheet 7.5, rows 11–14, columns B–F. All confirmations, including after birth or loss.
-        sheet = book.get_sheet_by_name("7.5").to_python(skip_empty_area=False)
+        sheet = read_sheet(book, "7.5")
+    return early, england, england_all, scottish_outcomes(sheet)
+
+
+def scottish_outcomes(sheet: list[list]) -> pd.DataFrame:
+    """Return outcomes by booking cohort, after checking the headings and row labels."""
     if sheet[5][1:6] != ["2019/20", "2020/21a[1]", "2020/21b[1]", "2021/22", "2022/23"]:
         raise ValueError("Unexpected Scottish booking cohorts")
+    rows = sheet[10:14]
+    if [row[0].strip() for row in rows] != list(SCOTTISH_ROWS):
+        raise ValueError("Unexpected Scottish outcome rows")
     scotland = pd.DataFrame(
-        [row[1:6] for row in sheet[10:14]],
-        index=["total", "live_birth", "loss", "termination"],
+        [row[1:6] for row in rows], index=list(SCOTTISH_ROWS.values())
     ).T.astype(int)
     scotland["unknown"] = 0
-    for frame in (england, england_all, scotland):
-        if not frame.total.eq(frame[OUTCOMES].sum(axis=1)).all():
-            raise ValueError("Outcomes do not account for all cases in each cohort")
-    return early, england, england_all, scotland
+    require_all_outcomes(scotland)
+    return scotland
+
+
+def require_all_outcomes(frame: pd.DataFrame) -> None:
+    if not frame.total.eq(frame[OUTCOMES].sum(axis=1)).all():
+        raise ValueError("Outcomes do not account for all cases in each cohort")
 
 
 def outcome_bars(ax, frame, labels, positions):
@@ -170,11 +190,7 @@ def main():
         ncol=3,
         frameon=False,
     )
-    write_atomically(
-        PAPER / "figure-3.png",
-        lambda path: fig.savefig(path, format="png", dpi=200, facecolor="white"),
-    )
-    plt.close(fig)
+    save_figure(fig, PAPER / "figure-3.png", dpi=200)
 
     rows = []
     for name, labels, frame in [

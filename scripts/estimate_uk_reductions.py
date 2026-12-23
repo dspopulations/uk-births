@@ -15,7 +15,8 @@ from dspopulations_uk_births.age_evidence import (
 )
 from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
 from dspopulations_uk_births.comparison import annual_counts
-from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
 from dspopulations_uk_births.paths import (
     DATA_DIR,
@@ -25,9 +26,9 @@ from dspopulations_uk_births.paths import (
 )
 from dspopulations_uk_births.plot_colours import REDUCTION_COLOUR
 from dspopulations_uk_births.runs import file_hashes, project_code
-from dspopulations_uk_births.study import STUDY_START_YEAR
+from dspopulations_uk_births.sources.ons import COMBINED
+from dspopulations_uk_births.study import RECENT_PERIODS, STUDY_START_YEAR
 
-EW = "England and Wales"
 TRANSFER = "same ratio as covered populations"
 # Pool diagnosis years. Break the series when Scottish birth counts become available.
 HISTORICAL = ((1989, 1994), (1995, 1999), (2000, 2004), (2005, 2009), (2010, 2013))
@@ -84,12 +85,12 @@ def contributions(national, annual, historical, register):
     if (
         both[years >= 1993].isna().any()
         or rows[["Scotland", "Northern Ireland"]].isna().any().any()
-        or rows.loc[years < 1993, EW].isna().any()
+        or rows.loc[years < 1993, COMBINED].isna().any()
     ):
         raise ValueError("Incomplete UK maternal-age coverage")
-    rows.loc[early & (years >= 1993), EW] = both[early & (years >= 1993)]
+    rows.loc[early & (years >= 1993), COMBINED] = both[early & (years >= 1993)]
     rows.loc[early, ["England", "Wales"]] = np.nan
-    rows.loc[~early, EW] = np.nan
+    rows.loc[~early, COMBINED] = np.nan
     tidy = rows.stack().dropna().rename("expected").reset_index()
     case_cols = [
         "year",
@@ -104,9 +105,11 @@ def contributions(national, annual, historical, register):
     tidy = tidy.merge(
         cases, on=["year", "nation"], how="left", validate="many_to_one"
     ).merge(register, on=["year", "nation", "curve"], how="left", validate="one_to_one")
-    old = tidy.nation.eq(EW)
+    old = tidy.nation.eq(COMBINED)
     # Use the combined ONS source population for the historical register rate.
-    denom = national.loc[national.nation.eq(EW)].set_index(["year", "curve"]).expected
+    denom = (
+        national.loc[national.nation.eq(COMBINED)].set_index(["year", "curve"]).expected
+    )
     tidy.loc[old, "register_expected"] = denom.loc[
         pd.MultiIndex.from_frame(tidy.loc[old, ["year", "curve"]])
     ].to_numpy()
@@ -183,7 +186,7 @@ def estimates(period):
 def recent_periods(result):
     """Add annual counts before calculating a period percentage."""
     tables = []
-    for start, end in ((2015, 2020), (2021, 2023)):
+    for start, end in RECENT_PERIODS:
         annual = result.loc[
             result.start_year.eq(result.end_year)
             & result.start_year.between(start, end)
@@ -281,11 +284,7 @@ def plot_reductions(result, destination):
         "Each estimate assumes the same actual-to-expected ratio in covered and missing populations.",
         fontsize=9,
     )
-    write_atomically(
-        destination,
-        lambda path: fig.savefig(path, format="png", dpi=160, facecolor="white"),
-    )
-    plt.close(fig)
+    save_figure(fig, destination)
 
 
 def main():
@@ -299,7 +298,7 @@ def main():
     comparisons = pd.read_csv(comparison_file)
     annual = annual_counts(comparisons)
     historical = comparisons.loc[
-        comparisons.nation.eq(EW)
+        comparisons.nation.eq(COMBINED)
         & comparisons.period_type.eq("annual")
         & comparisons.dated_by.eq("diagnosis")
         & comparisons.release.eq("ndscr-2013")

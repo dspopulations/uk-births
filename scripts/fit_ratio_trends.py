@@ -12,6 +12,7 @@ from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 
 from dspopulations_uk_births import comparison
+from dspopulations_uk_births.figures import save_figure
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.models import fitting, ukb05
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
@@ -221,8 +222,7 @@ def plot_trends(annual: pd.DataFrame, path: Path) -> None:
         ax.tick_params(axis="both", labelsize=9)
         ax.spines[["right", "top"]].set_visible(False)
     axes[-1].set_xlabel("Birth year")
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+    save_figure(fig, path, dpi=150)
 
 
 def main() -> None:
