@@ -9,6 +9,7 @@ Nothing here imports PyMC, so a script that only reads fits starts quickly.
 import json
 import math
 import platform
+import re
 import sys
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict
@@ -33,6 +34,13 @@ MIN_BFMI = 0.3
 def run_stamp() -> str:
     """Return the UTC time to the microsecond, in a form that sorts by date."""
     return datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def require_run_stamp(text: str) -> str:
+    """Return the text if it has the form of a run stamp. It becomes part of a path."""
+    if not re.fullmatch(r"\d{8}T\d{12}Z", text):
+        raise ValueError(f"Expected a run stamp such as {run_stamp()}, not {text!r}")
+    return text
 
 
 def create_run(name: str) -> Path:

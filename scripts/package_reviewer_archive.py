@@ -25,7 +25,7 @@ from record_reviewer_render import RECEIPT, source_hashes
 from dspopulations_uk_births.file_io import write_atomically
 from dspopulations_uk_births.models.modern_runs import SCENARIOS
 from dspopulations_uk_births.paths import REPO_ROOT, resolve_output_root
-from dspopulations_uk_births.runs import diagnostics_pass
+from dspopulations_uk_births.runs import diagnostics_pass, require_run_stamp
 
 REPORT_CHAPTERS = ("index", "sources", "historical", "models", "projections")
 HISTORICAL = {
@@ -242,8 +242,7 @@ def historical_files(directory: Path) -> dict[str, Path]:
 
 
 def collect_files(output: Path, render_root: Path, stamp: str):
-    if not re.fullmatch(r"\d{8}T\d{12}Z", stamp):
-        raise ValueError("Expected a model run timestamp")
+    require_run_stamp(stamp)
     files = historical_files(output / "uk-reductions")
     directories = []
     projections = output / "projections" / stamp
