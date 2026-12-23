@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Data
 
@@ -35,14 +35,15 @@ from dspopulations_uk_births.study import read_study_observations
 observations = read_study_observations()
 ```
 
-| Path                        | Contents                                                        |
-| --------------------------- | --------------------------------------------------------------- |
-| `raw/<source>/`             | Published files, unchanged, one directory per source            |
-| `sources/<source>.md`       | One record per source: what it is, its terms and its changes    |
-| `register-observations.csv` | Counts and rates of births with Down syndrome, as published     |
-| `births-by-mother-age.csv`  | All births by nation, year and mother's age                     |
-| `expected-live-births.csv`  | Expected live births with Down syndrome by geography and year   |
-| `recorded-to-expected.csv`  | Recorded counts, expected births and ratios by published period |
+| Path                        | Contents                                                         |
+| --------------------------- | ---------------------------------------------------------------- |
+| `raw/<source>/`             | Published files, unchanged, one directory per source             |
+| `sources/<source>.md`       | One record per source: what it is, its terms and its changes     |
+| `extracted/`                | Figures read from published files, some of which we keep locally |
+| `register-observations.csv` | Counts and rates of births with Down syndrome, as published      |
+| `births-by-mother-age.csv`  | All births by nation, year and mother's age                      |
+| `expected-live-births.csv`  | Expected live births with Down syndrome by geography and year    |
+| `recorded-to-expected.csv`  | Recorded counts, expected births and ratios by published period  |
 
 Run `uv run python scripts/prepare_data.py` to rebuild the source tables, annual estimates and comparisons. Run `uv run python scripts/validate_data.py` to check the two source tables against the schema.
 
@@ -65,22 +66,26 @@ The columns of both source tables, and the checks on them, are defined in [`sche
 
 See the [study plan](../plans/readme.md#sources) for why each source is needed, and the [source review](../notes/202612051600-uk-register-sources.md) for what is known about each.
 
-| Identifier              | Source                                                            | Nation            | Status                                                                                |
-| ----------------------- | ----------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
-| `ncardrs`               | National Congenital Anomaly and Rare Disease Registration Service | England           | [2015 to 2023 releases parsed](sources/ncardrs.md)                                    |
-| `ndscr`                 | National Down Syndrome Cytogenetic Register                       | England and Wales | [BMJ 2009 and 2013 annual report parsed](sources/ndscr.md)                            |
-| `ncchd`                 | National Community Child Health Database                          | Wales             | [Maternal-age check against CARIS totals](sources/ncchd.md)                           |
-| `caris`                 | Congenital Anomaly Register and Information Service               | Wales             | [CARIS releases through the 2024 birth cohort](sources/caris.md)                      |
-| `ons`                   | Office for National Statistics births                             | England and Wales | [1989 to 2025, with separate country figures from 1993](sources/ons.md)               |
-| `eurocat`               | EUROCAT prevalence tables                                         | England, Wales    | [Regional live birth counts and five-year averages](sources/eurocat.md)               |
-| `sliccd`                | Scottish Linked Congenital Conditions Dataset                     | Scotland          | [2000 to 2021, including revisions](sources/sliccd.md)                                |
-| `cardriss`              | Congenital and Rare Conditions Registry Service for Scotland      | Scotland          | [2021 to 2024, including revisions](sources/cardriss.md)                              |
-| `phs-screening`         | Public Health Scotland pregnancy screening statistics             | Scotland          | [Revised May 2026 workbooks for the five booking cohorts](sources/phs-screening.md)   |
-| `nrs`                   | National Records of Scotland births                               | Scotland          | [1989 to 2025 by age at birth](sources/nrs.md)                                        |
-| `ni-studies`            | Northern Ireland clinical and register studies                    | Northern Ireland  | [National and district counts for several periods](sources/ni-studies.md)             |
-| `pha-ni`                | Public Health Agency core tables                                  | Northern Ireland  | [Core tables checked. No separate live birth count.](sources/pha-ni.md)               |
-| `nisra`                 | Northern Ireland Statistics and Research Agency births            | Northern Ireland  | [1989 to 2025 by maternal age](sources/nisra.md)                                      |
-| `us-birth-certificates` | US birth certificate counts, aggregated from NCHS natality files  | United States     | [Recorded births for comparison only, 2000 to 2025](sources/us-birth-certificates.md) |
+| Identifier              | Source                                                            | Nation            | Status                                                                                   |
+| ----------------------- | ----------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| `ncardrs`               | National Congenital Anomaly and Rare Disease Registration Service | England           | [2015 to 2023 releases parsed](sources/ncardrs.md)                                       |
+| `ndscr`                 | National Down Syndrome Cytogenetic Register                       | England and Wales | [BMJ 2009 and 2013 annual report parsed](sources/ndscr.md)                               |
+| `ncchd`                 | National Community Child Health Database                          | Wales             | [Maternal-age check against CARIS totals](sources/ncchd.md)                              |
+| `caris`                 | Congenital Anomaly Register and Information Service               | Wales             | [CARIS releases through the 2024 birth cohort](sources/caris.md)                         |
+| `ons`                   | Office for National Statistics births                             | England and Wales | [1989 to 2025, with separate country figures from 1993](sources/ons.md)                  |
+| `eurocat`               | EUROCAT prevalence tables                                         | England, Wales    | [Regional live birth counts and five-year averages](sources/eurocat.md)                  |
+| `sliccd`                | Scottish Linked Congenital Conditions Dataset                     | Scotland          | [2000 to 2021, including revisions](sources/sliccd.md)                                   |
+| `cardriss`              | Congenital and Rare Conditions Registry Service for Scotland      | Scotland          | [2021 to 2024, including revisions](sources/cardriss.md)                                 |
+| `phs-screening`         | Public Health Scotland pregnancy screening statistics             | Scotland          | [Revised May 2026 workbooks for the five booking cohorts](sources/phs-screening.md)      |
+| `nrs`                   | National Records of Scotland births                               | Scotland          | [1989 to 2025 by age at birth](sources/nrs.md)                                           |
+| `ni-studies`            | Northern Ireland clinical and register studies                    | Northern Ireland  | [National and district counts for several periods](sources/ni-studies.md)                |
+| `pha-ni`                | Public Health Agency core tables                                  | Northern Ireland  | [Core tables checked. No separate live birth count.](sources/pha-ni.md)                  |
+| `nisra`                 | Northern Ireland Statistics and Research Agency births            | Northern Ireland  | [1989 to 2025 by maternal age](sources/nisra.md)                                         |
+| `morris`                | Morris maternal-age risk curve, 2002, with the 2005 correction    | England and Wales | [Risk by single year of maternal age](sources/morris.md)                                 |
+| `doidge`                | Doidge and colleagues' linkage study, 2020                        | England           | [Estimated live births by birth year, 1998 to 2013](sources/doidge.md)                   |
+| `de-graaf`              | Published UK estimates by de Graaf and colleagues, 2021 and 2022  | UK                | [Rates for comparison, and a Northern Ireland share used in checks](sources/de-graaf.md) |
+| `ons-npp`               | ONS 2024-based national population projections                    | UK nations        | [Projected births by maternal age, years ending June 2027 to 2036](sources/ons-npp.md)   |
+| `us-birth-certificates` | US birth certificate counts, aggregated from NCHS natality files  | United States     | [Recorded births for comparison only, 2000 to 2025](sources/us-birth-certificates.md)    |
 
 The DHSC abortion statistics under ground E are not used. See the [assistant instructions](../AGENTS.md#data-rules) for the reason.
 

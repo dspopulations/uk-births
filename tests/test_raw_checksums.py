@@ -3,13 +3,14 @@
 
 """Check each committed raw file against the checksum in its source record."""
 
-import hashlib
 import shutil
 import subprocess
 
 import pytest
+from dse_research_utils.metadata.provenance import sha256_file
 
-from dspopulations_uk_births.paths import RAW_DIR, REPO_ROOT, SOURCES_DIR
+from dspopulations_uk_births.paths import RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.sources import check_raw_file
 
 
 def _tracked_raw_files() -> list[str]:
@@ -29,26 +30,38 @@ def _tracked_raw_files() -> list[str]:
 
 
 TRACKED = _tracked_raw_files()
-RECORDS = {
-    path.name: path.read_text(encoding="utf-8")
-    for path in SOURCES_DIR.glob("*.md")
-    if path.name != "README.md"
-}
 
 
-def test_raw_files_are_listed():
-    if not TRACKED:
-        pytest.skip("git is needed to list the committed raw files")
-    assert all(name.startswith("data/raw/") for name in TRACKED)
+def test_git_lists_the_committed_raw_files():
+    if shutil.which("git") is None or not (REPO_ROOT / ".git").exists():
+        pytest.skip("Only a git checkout lists its committed raw files")
+    assert TRACKED
 
 
 @pytest.mark.parametrize("name", TRACKED)
 def test_committed_raw_file_matches_its_source_record(name):
     path = REPO_ROOT / name
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    records = [record for record, text in RECORDS.items() if digest in text]
-    assert records, f"No source record gives the SHA-256 of {name}"
-    assert any(path.name in RECORDS[record] for record in records), (
-        f"{', '.join(records)} gives the checksum of {name} but not its file name"
+    source = path.relative_to(RAW_DIR).parts[0]
+    assert check_raw_file(path, source) == path
+
+
+def test_a_file_swapped_with_another_release_is_refused(tmp_path):
+    """Both files are genuine, so only the name beside each checksum tells them apart."""
+    swapped = tmp_path / "2023-02-14.xlsx"
+    shutil.copy(RAW_DIR / "sliccd" / "2023-08-01.xlsx", swapped)
+    with pytest.raises(ValueError, match="2023-02-14.xlsx does not match a checksum"):
+        check_raw_file(swapped, "sliccd")
+
+
+def test_a_name_that_appears_only_in_a_web_address_is_refused(tmp_path):
+    path = tmp_path / "2019.pdf"
+    path.write_bytes(b"tables")
+    digest = sha256_file(path)
+    record = tmp_path / "agency.md"
+    record.write_text(
+        f"| [2018.pdf](https://example.org/Dec%202019.pdf) | `{digest}` |"
     )
-    assert path.is_relative_to(RAW_DIR)
+    with pytest.raises(ValueError, match="2019.pdf does not match a checksum"):
+        check_raw_file(path, "agency", tmp_path)
+    record.write_text(f"| [2019.pdf](https://example.org/a.pdf) | `{digest}` |")
+    assert check_raw_file(path, "agency", tmp_path) == path

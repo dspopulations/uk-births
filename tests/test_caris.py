@@ -3,7 +3,6 @@
 
 """Check that the Welsh release periods, outcomes and versions survive the build."""
 
-import hashlib
 from pathlib import Path
 
 import pandas as pd
@@ -62,15 +61,6 @@ def test_caris_rows_rebuild_offline_and_match_the_register():
     pd.testing.assert_frame_equal(
         rows, table[table.source == "caris"].reset_index(drop=True)
     )
-
-
-def test_source_record_matches_checksums():
-    source = (DATA_DIR / "sources" / "caris.md").read_text(encoding="utf-8")
-    for name, expected in caris.SHA256.items():
-        assert any(name in line and expected in line for line in source.splitlines())
-        path = DATA_DIR / "raw" / "caris" / name
-        if path.exists():
-            assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
 
 
 def test_rejects_a_replaced_workbook(tmp_path: Path):

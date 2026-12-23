@@ -1,9 +1,9 @@
 > [!NOTE]
-> AI-assisted analysis by Codex (GPT-6).
+> AI-assisted analysis by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Recent trends, register recording and projections
 
-The [later four-fit analysis](202612081048-scottish-overlap.md) adds a fit that removes the overlap between the Scottish annual counts and the validation study. Its run supersedes the one recorded here for the paper and technical report.
+**Update, 23 December 2026.** The [later four-fit analysis](202612081048-scottish-overlap.md) adds a fit that removes the overlap between the Scottish annual counts and the validation study. The paper and technical report now use a [refit of those four fits](202612231840-refit-with-pymc-6-5.md).
 
 Analysis dated 8 December 2026. UKB01 estimates trends using fixed recording assumptions. UKB03 allows uncertain recording and uses the Scottish validation counts jointly. We fitted both models to 24 observations for England, Wales and Scotland in 2015–2023. The wider UKB03 recording prior is a separate sensitivity fit. The selected run identifier is `20261208T100830861181Z`. All four-chain fits had zero divergences, R-hat below 1.01, effective sample sizes above 2,100 and minimum energy diagnostics above 0.88. Simulated-data recovery passed for both models. [Inputs, priors and checks](../docs/report/models.qmd).
 

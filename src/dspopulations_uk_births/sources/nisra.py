@@ -10,8 +10,13 @@ from pathlib import Path
 import pandas as pd
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.schema import BIRTHS_COLUMNS
-from dspopulations_uk_births.sources import excel_column_name
+from dspopulations_uk_births.schema import births_frame
+from dspopulations_uk_births.sources import (
+    check_raw_file,
+    excel_column_name,
+    read_sheet,
+    whole_number,
+)
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
 # Last registration year, edition date, sheet and one-based heading row.
@@ -26,16 +31,12 @@ type AgeCount = tuple[int, int, int | None, int, str]
 
 
 def _integer(value: object) -> int:
-    if isinstance(value, (float, int)) and value >= 0 and value == int(value):
-        return int(value)
-    raise ValueError(
-        f"Expected a whole non-negative value in the NISRA table, found {value!r}"
-    )
+    return whole_number(value, "the NISRA table")
 
 
 def _annual(path: Path, edition: int, sheet: str, header: int) -> list[AgeCount]:
-    with CalamineWorkbook.from_path(path) as book:
-        table = book.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
+    with CalamineWorkbook.from_path(check_raw_file(path, "nisra")) as book:
+        table = read_sheet(book, sheet)
     headings = list(map(str, table[header - 1][1:]))
     if headings != ["All Ages", *map(str, range(12, 50)), "50+"]:
         raise ValueError(f"Unexpected maternal age headings in {path.name}")
@@ -73,8 +74,8 @@ def _annual(path: Path, edition: int, sheet: str, header: int) -> list[AgeCount]
 
 
 def _vs1048(path: Path, annual: list[AgeCount]) -> list[AgeCount]:
-    with CalamineWorkbook.from_path(path) as book:
-        table = book.get_sheet_by_name("Table_1.1").to_python(skip_empty_area=False)
+    with CalamineWorkbook.from_path(check_raw_file(path, "nisra")) as book:
+        table = read_sheet(book, "Table_1.1")
     if table[7][1:] != ["Mother's Age", "Total Live Births", "Number of Births"]:
         raise ValueError("Unexpected VS1048 heading")
     # Rows are ordered by year and mother's age. Column C counts previous
@@ -129,6 +130,4 @@ def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
         for release, date, ages in releases
         for year, low, high, count, location in ages
     ]
-    return pd.DataFrame(
-        records, columns=[c.name for c in BIRTHS_COLUMNS], dtype="string"
-    )
+    return births_frame(records)

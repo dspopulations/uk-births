@@ -3,30 +3,27 @@
 
 """Fit the shared trend under changing register-to-national maternal-age gaps."""
 
-import json
-from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_shared_ratio_trend import fit
-from summarise_ratio_revisions import changes
 
 from dspopulations_uk_births import annual_expected, comparison, register_age
-from dspopulations_uk_births.file_io import write_text_atomically
-from dspopulations_uk_births.maternal_age_sensitivity import exposure_weights
-from dspopulations_uk_births.models.ukb05 import annual_counts
-from dspopulations_uk_births.paths import (
-    DATA_DIR,
-    RAW_DIR,
-    REPO_ROOT,
-    resolve_output_root,
+from dspopulations_uk_births.comparison import annual_counts
+from dspopulations_uk_births.file_io import save_json, save_table
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.posterior import (
+    SortedDraws,
+    annual_changes,
+    normalised_weights,
+    open_posterior,
+    require_support,
 )
+from dspopulations_uk_births.reweighting import exposure_log_weights
+from dspopulations_uk_births.runs import create_run, file_hashes, project_code
 
 
 def scenario_rows(rows: pd.DataFrame, expected: np.ndarray) -> pd.DataFrame:
@@ -73,16 +70,16 @@ def analyse_shape(
         if anchor != zero:
             anchor_dir = run / f"{shape}-scotland-ends-{anchor[1]:+.1f}"
             sample = scenario_rows(rows, expected_for(zero, anchor))
-            fit(sample, anchor_dir, 0.03, target=0.995)
+            fit(sample, anchor_dir, target=0.995)
         paths = [
             path
             for path in register_age.PATHS
             if (path if path in extremes else zero) == anchor
         ]
-        with xr.open_dataset(
-            anchor_dir / "fit.nc", group="posterior", engine="h5netcdf"
-        ) as p:
-            draws = changes(p)
+        with open_posterior(anchor_dir) as p:
+            draws = {
+                name: SortedDraws(values) for name, values in annual_changes(p).items()
+            }
             for welsh, scottish in product(register_age.PATHS, paths):
                 key = dict(
                     shape=shape,
@@ -91,31 +88,24 @@ def analyse_shape(
                     scotland_start=scottish[0],
                     scotland_end=scottish[1],
                 )
-                w = exposure_weights(p, sample, expected_for(welsh, scottish))
-                ess = float(w.sum() ** 2 / np.square(w).sum())
-                if not np.isfinite(ess) or ess < 0.1 * w.size:
-                    raise ValueError(
-                        f"Too little posterior overlap for {key}: ESS {ess}"
-                    )
+                w, ess = normalised_weights(
+                    exposure_log_weights(p, sample, expected_for(welsh, scottish))
+                )
+                require_support(ess, w.size, str(key))
                 diagnostics.append(
                     {
                         **key,
                         "source_fit": anchor_dir.name,
                         "weight_ess": ess,
                         "draws": w.size,
-                        "max_weight_share": w.max() / w.sum(),
+                        "max_weight_share": w.max(),
                     }
                 )
                 if ess < min_ess:
                     min_ess, hardest = ess, (welsh, scottish, key)
                 for quantity, values in draws.items():
-                    mean = float(np.average(values, weights=w))
-                    lower, median, upper = np.quantile(
-                        values.ravel(),
-                        [0.025, 0.5, 0.975],
-                        weights=w.ravel(),
-                        method="inverted_cdf",
-                    )
+                    mean = values.mean(w)
+                    lower, median, upper = values.quantiles(w)
                     results.append(
                         {
                             **key,
@@ -127,13 +117,13 @@ def analyse_shape(
                             "upper_95": upper,
                         }
                     )
-    assert hardest is not None
+    if hardest is None:
+        raise ValueError(f"No register age scenario to check for {shape}")
     welsh, scottish, key = hardest
     directory = run / f"direct-{shape}"
     fit(
         scenario_rows(rows, expected_for(welsh, scottish)),
         directory,
-        0.03,
         target=0.995,
     )
     save_table(pd.DataFrame([key]), directory / "scenario.csv")
@@ -143,11 +133,9 @@ def analyse_shape(
 def run_scenarios(rows: pd.DataFrame, annual: pd.DataFrame, run: Path) -> None:
     results = []
     diagnostics = []
-    with xr.open_dataset(
-        run / "reference/fit.nc", group="posterior", engine="h5netcdf"
-    ) as p:
+    with open_posterior(run / "reference") as p:
         reference_means = {
-            name: float(values.mean()) for name, values in changes(p).items()
+            name: float(values.mean()) for name, values in annual_changes(p).items()
         }
     for shape in register_age.SHAPES:
         estimates, checks = analyse_shape(rows, annual, run, shape, reference_means)
@@ -159,13 +147,7 @@ def run_scenarios(rows: pd.DataFrame, annual: pd.DataFrame, run: Path) -> None:
 
 def main() -> None:
     init_script()
-    run = (
-        resolve_output_root()
-        / "register-maternal-age"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
+    run = create_run("register-maternal-age")
     rows = comparison.rescale_register_totals(
         annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     )
@@ -173,37 +155,22 @@ def main() -> None:
         rows, pd.read_csv(DATA_DIR / "births-by-mother-age.csv"), RAW_DIR
     )
     save_table(annual, run / "annual-expectations.csv")
-    fit(rows, run / "reference", 0.03)
+    fit(rows, run / "reference")
     run_scenarios(rows, annual, run)
     inputs = [
-        Path(__file__),
-        Path(register_age.__file__),
-        Path(comparison.__file__),
-        Path(annual_expected.__file__),
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/maternal_age_sensitivity.py",
-        REPO_ROOT / "scripts/summarise_ratio_revisions.py",
+        *project_code(),
         DATA_DIR / "recorded-to-expected.csv",
         DATA_DIR / "births-by-mother-age.csv",
-        RAW_DIR / "ons" / f"{annual_expected.ONS}.xlsx",
-        RAW_DIR / "nrs" / f"{annual_expected.NRS}.xlsx",
+        *annual_expected.workbooks(RAW_DIR),
     ]
-    write_text_atomically(
+    save_json(
+        {
+            "sha256": file_hashes(inputs),
+            "fit_manifests_sha256": file_hashes(
+                sorted(run.glob("*/manifest.json")), base=run
+            ),
+        },
         run / "manifest.json",
-        json.dumps(
-            {
-                "sha256": {
-                    str(path.relative_to(REPO_ROOT)): sha256_file(path)
-                    for path in inputs
-                },
-                "fit_manifests_sha256": {
-                    str(path.relative_to(run)): sha256_file(path)
-                    for path in sorted(run.glob("*/manifest.json"))
-                },
-            },
-            indent=2,
-        )
-        + "\n",
     )
 
 

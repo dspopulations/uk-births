@@ -3,7 +3,6 @@
 
 """Extract the numerical rows of the 2013 NDSCR report and map them to the schema."""
 
-import hashlib
 import re
 from decimal import Decimal
 from pathlib import Path
@@ -12,15 +11,12 @@ import pandas as pd
 from pypdf import PdfReader
 
 from dspopulations_uk_births.schema import REGISTER_COLUMNS
-
-PDF_SHA256 = "c01f0b80f0b166dea72055f06685e657888465b81083a481b044aae540e7b723"
+from dspopulations_uk_births.sources import check_raw_file
 
 
 def extract_figures(path: Path) -> dict[str, list[str]]:
     """Keep selected table rows in printed order, with commas removed from numbers."""
-    if hashlib.sha256(path.read_bytes()).hexdigest() != PDF_SHA256:
-        raise ValueError("PDF differs from the archived 2013 NDSCR report")
-    reader = PdfReader(path)
+    reader = PdfReader(check_raw_file(path, "ndscr"))
 
     def page(number: int) -> str:
         # The cover is printed page 0. The printed numbers match the PDF indices.
@@ -66,6 +62,14 @@ def extract_figures(path: Path) -> dict[str, list[str]]:
     return extracts
 
 
+def _per_10000(rate: str) -> int:
+    """Convert a rate per 1,000, which the report prints to one decimal place."""
+    scaled = Decimal(rate) * 10
+    if scaled != int(scaled):
+        raise ValueError(f"Expected a rate with one decimal place, found {rate!r}")
+    return int(scaled)
+
+
 def register_observations(figures: dict[str, list[str]]) -> pd.DataFrame:
     """Build register rows from the verified extract, keeping each source denominator."""
     rows: list[dict] = []
@@ -108,7 +112,7 @@ def register_observations(figures: dict[str, list[str]]) -> pd.DataFrame:
             if year == 2013 and (outcome == "total" or kind == "estimated"):
                 diagnoses = outcome == "total"
                 rates = total_rate if diagnoses else birth_rate
-                rate, low, high = (int(Decimal(value) * 10) for value in rates.split())
+                rate, low, high = (_per_10000(value) for value in rates.split())
                 row.update(
                     denominator_type="total_births" if diagnoses else "live_births",
                     rate_per_10000=rate,
@@ -186,7 +190,7 @@ def register_observations(figures: dict[str, list[str]]) -> pd.DataFrame:
             if table == 9:
                 row.update(
                     denominator_type="total_births",
-                    rate_per_10000=int(Decimal(values[2]) * 10),
+                    rate_per_10000=_per_10000(values[2]),
                 )
             else:
                 row.update(count=int(values[0]))

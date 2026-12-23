@@ -3,16 +3,19 @@
 
 """Exercise the archive checks with independent render and analysis roots."""
 
+import hashlib
 import json
 import sys
 from io import BytesIO
 from zipfile import ZipFile
 
+import package_reviewer_archive as archive
 import pytest
 from dse_research_utils.metadata.provenance import sha256_file
+from package_reviewer_archive import archive_input_name
+from record_reviewer_render import record
 
-from dspopulations_uk_births.models.modern_runs import SCENARIOS, diagnostics_pass
-from dspopulations_uk_births.paths import REPO_ROOT
+from dspopulations_uk_births.models.modern_runs import SCENARIOS
 
 STAMP = "20261208T101010123456Z"
 CHECKS = dict(
@@ -25,36 +28,8 @@ def save(path, data):
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        ("n_divergences", None),
-        ("n_divergences", 1),
-        ("n_divergences", False),
-        ("n_divergences", 0.0),
-        ("max_rhat", -12),
-        ("max_rhat", 0),
-        ("max_rhat", True),
-        ("min_ess", float("inf")),
-        ("min_bfmi", True),
-        ("max_rhat", float("nan")),
-        ("min_ess", None),
-        ("min_bfmi", 0.1),
-        ("unassessable", ["slope"]),
-    ],
-)
-def test_reject_incomplete_or_failed_sampler_checks(field, value):
-    assert diagnostics_pass(CHECKS)
-    assert diagnostics_pass(dict(CHECKS, unassessable=()))
-    assert not diagnostics_pass(CHECKS | {field: value})
-
-
 @pytest.fixture
 def publication(tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    import package_reviewer_archive as archive
-    from record_reviewer_render import record
-
     output = tmp_path / "analyses"
     render = tmp_path / "checkout/output"
     for subdir, names in archive.HISTORICAL.items():
@@ -82,14 +57,8 @@ def publication(tmp_path, monkeypatch):
             ]
         ),
     )
-    save(
-        historical / "paper-figure-2-inputs.json",
-        {
-            "period-contrasts/contrasts.csv": sha256_file(
-                historical / "period-contrasts/contrasts.csv"
-            )
-        },
-    )
+    for name in ("paper-figure-2-inputs.json", "paper-figure-3-inputs.json"):
+        save(historical / name, hashes([historical / "period-contrasts/contrasts.csv"]))
     fit_inputs = hashes(
         [
             reg / n
@@ -178,10 +147,7 @@ def publication(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "prefix", ["../separate-analysis/", "/previous/location/", "D:\\archive\\"]
 )
-def test_relocated_manifest_inputs(monkeypatch, prefix):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from package_reviewer_archive import archive_input_name
-
+def test_relocated_manifest_inputs(prefix):
     suffix = "uk-reductions/register-completeness/recording-paths.csv"
     assert archive_input_name(prefix + suffix, "manifest.json") == "output/" + suffix
 
@@ -233,7 +199,6 @@ def test_reject_incomplete_or_mismatched_archive(publication, fault, message):
 
 def test_partial_render_cannot_certify_other_editions(publication):
     archive, output, render = publication
-    from record_reviewer_render import record
 
     project = render.parent / "docs/paper"
     paper = render / "paper"
@@ -254,7 +219,6 @@ def test_report_must_include_referenced_assets_even_with_new_receipt(
     publication, missing
 ):
     archive, output, render = publication
-    from record_reviewer_render import record
 
     report = render / "report"
     chapter = report / "models.html"
@@ -278,6 +242,8 @@ def build_archive(publication, monkeypatch):
     with ZipFile(snapshot, "w") as z:
         for name in ("docs/paper/_analysis-run.qmd", "docs/report/_run-meta.html"):
             z.writestr(name, "previous run at HEAD")
+        for name in [*archive.EXCLUDED, "data/sources/ndscr.md"]:
+            z.writestr(name, "source")
     monkeypatch.setattr(
         archive.subprocess,
         "check_output",
@@ -296,6 +262,83 @@ def test_zip_contains_sources_used_for_render(build_archive):
         for name in ("docs/paper/_analysis-run.qmd", "docs/report/_run-meta.html"):
             assert json.loads(z.read(name)) == STAMP
             assert z.namelist().count(name) == 1
+        assert "data/sources/ndscr.md" in z.namelist()
+        assert not archive.EXCLUDED & set(z.namelist())
+        listed = set()
+        for line in z.read("SHA256SUMS").decode().splitlines():
+            digest, name = line.split("  ", 1)
+            assert hashlib.sha256(z.read(name)).hexdigest() == digest
+            listed.add(name)
+        assert listed == set(z.namelist()) - {"SHA256SUMS"}
+
+
+def test_excluded_files_exist():
+    for name in archive.EXCLUDED:
+        assert (archive.REPO_ROOT / name).is_file()
+
+
+def test_every_historical_output_is_listed(publication):
+    archive, output, render = publication
+    stray = output / "uk-reductions/register-completeness/working-notes.txt"
+    save(stray, "not for reviewers")
+    with pytest.raises(ValueError, match="Unlisted files.*working-notes.txt"):
+        archive.collect_files(output, render, STAMP)
+    stray.unlink()
+    (output / "uk-reductions/complete-capture-national-births.csv").unlink()
+    with pytest.raises(ValueError, match="Missing or empty.*complete-capture"):
+        archive.collect_files(output, render, STAMP)
+
+
+@pytest.mark.parametrize(
+    "name", ["UKB03/{}/reference/annual.csv", "projections/{}/reference/births.csv"]
+)
+def test_reject_a_file_changed_after_it_was_checked(build_archive, monkeypatch, name):
+    build, output = build_archive
+    collect = archive.collect_files
+
+    def collect_then_change(*args):
+        files = collect(*args)
+        save(output / name.format(STAMP), "changed")
+        return files
+
+    monkeypatch.setattr(archive, "collect_files", collect_then_change)
+    with pytest.raises(ValueError, match="differs from the report's input"):
+        build()
+    assert not list(output.glob("*.zip"))
+
+
+def test_reject_a_file_changed_while_the_archive_is_written(build_archive, monkeypatch):
+    build, output = build_archive
+    verify = archive.verify_archive_inputs
+
+    def verify_then_change(*args):
+        verify(*args)
+        save(output / "uk-reductions/annual-coverage.csv", "changed")
+
+    monkeypatch.setattr(archive, "verify_archive_inputs", verify_then_change)
+    with pytest.raises(ValueError, match="annual-coverage.csv changed while"):
+        build()
+    assert not list(output.glob("*.zip"))
+
+
+def test_reject_a_link_to_a_file_on_this_computer(tmp_path):
+    page = tmp_path / "index.html"
+    archive.verify_local_asset(tmp_path, page, "https://example.org/a.css", {})
+    with pytest.raises(ValueError, match="Link to a file on this computer"):
+        archive.verify_local_asset(tmp_path, page, "file:///home/a.css", {})
+    page.write_text('<p><a href="other.html">Next</a></p>')
+    archive.verify_report_assets(tmp_path, ["index.html"], {})
+    page.write_text('<p><a href="FILE:///home/draft.html">Draft</a></p>')
+    with pytest.raises(ValueError, match="Link to a file on this computer"):
+        archive.verify_report_assets(tmp_path, ["index.html"], {})
+
+
+@pytest.mark.parametrize("folder", ["UKB03/{}/reference", "projections/{}/reference"])
+def test_every_file_beside_a_selected_fit_is_listed(publication, folder):
+    archive, output, render = publication
+    save(output / folder.format(STAMP) / "private-notes.txt", "not for reviewers")
+    with pytest.raises(ValueError, match="Unlisted files.*private-notes.txt"):
+        archive.collect_files(output, render, STAMP)
 
 
 @pytest.mark.parametrize("name", ["recording-paths.csv", "uk-births.csv"])

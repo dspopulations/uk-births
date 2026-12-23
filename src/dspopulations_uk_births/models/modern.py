@@ -97,11 +97,8 @@ def build_model(
         if model_id == "UKB03":
             shift = pm.Normal("capture_shift", 0, capture_sd, dims="method")
             drift = pm.Normal("capture_drift", 0, 0.10, dims="method")
-            centred = (
-                year - rows.recording_midyear.to_numpy()
-                if "recording_midyear" in rows
-                else year - rows.groupby("definition").year.transform("mean").to_numpy()
-            )
+            # ``observations`` sets each method's midyear. Dropping rows must not move it.
+            centred = year - rows.recording_midyear.to_numpy()
             log_odds = np.log(capture / (1 - capture))
             free_capture = pm.math.sigmoid(
                 log_odds + shift[group] + centred * drift[group]

@@ -20,6 +20,8 @@
 *.tex       text eol=lf
 *.csl       text eol=lf
 *.mplstyle  text eol=lf
+*.lock      text eol=lf
+*.html      text eol=lf
 *.nvmrc     text eol=lf
 *.sh        text eol=lf
 *.ipynb     text eol=lf

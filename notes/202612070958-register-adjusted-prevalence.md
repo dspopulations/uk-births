@@ -1,9 +1,11 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # UK live birth prevalence of Down syndrome under changing register completeness
 
 **Update, 7 December 2026.** The [working paper](../docs/paper/index.qmd#results) now gives annual estimates for 1998 to 2013 using English birth-year estimates from Doidge and Scottish counts from 2000. This note records the earlier analysis of pooled diagnosis years.
+
+**Update, 23 December 2026.** The commands at the end now write the later version. They no longer reproduce the rows below for 1995 to 2013.
 
 **Update, 8 December 2026.** The [supplement to the working paper](../docs/paper/supplement.qmd#estimating-births-in-2014) now estimates UK births in 2014 from the English diagnosis-year count. Where this note says 2014 has no UK estimate, it describes the earlier analysis.
 

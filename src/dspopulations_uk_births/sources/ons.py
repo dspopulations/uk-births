@@ -10,8 +10,13 @@ from pathlib import Path
 import pandas as pd
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.schema import BIRTHS_COLUMNS
-from dspopulations_uk_births.sources import excel_column_name
+from dspopulations_uk_births.schema import births_frame
+from dspopulations_uk_births.sources import (
+    check_raw_file,
+    excel_column_name,
+    read_sheet,
+    whole_number,
+)
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
 COMBINED = "England and Wales"
@@ -52,9 +57,7 @@ KNOWN_TOTAL_ERRORS = {
 
 
 def _count(value: object) -> int:
-    if not isinstance(value, (int, float)) or value < 0 or value != int(value):
-        raise ValueError(f"Expected a whole ONS live birth count, found {value!r}")
-    return int(value)
+    return whole_number(value, "an ONS live birth table")
 
 
 def _age_label(value: object) -> str:
@@ -102,7 +105,7 @@ def _bounds(label: str) -> tuple[str, str]:
 def _historic(path: Path, years: range) -> Iterator[Observation]:
     with CalamineWorkbook.from_path(path) as book:
         for year in years:
-            table = book.get_sheet_by_name(str(year)).to_python(skip_empty_area=False)
+            table = read_sheet(book, str(year))
             col = table[4].index(
                 "Total"
             )  # Across all ages of father, including unstated.
@@ -119,7 +122,7 @@ def _historic(path: Path, years: range) -> Iterator[Observation]:
 
 def _parents(path: Path, year: int, sheet: str) -> Iterator[Observation]:
     with CalamineWorkbook.from_path(path) as book:
-        table = book.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
+        table = read_sheet(book, sheet)
     if year == 2013:
         # Table 3, total across all numbers of previous live-born children.
         col = 1
@@ -165,7 +168,7 @@ def _districts(path: Path, years: range, shared_sheet: bool) -> Iterator[Observa
     with CalamineWorkbook.from_path(path) as book:
         for year in years:
             sheet = "Table 1" if shared_sheet else str(year)
-            table = book.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
+            table = read_sheet(book, sheet)
             header = 5 if shared_sheet else 4
             ages = [_age_label(v) for v in table[header][3:25]]
             if ages != ["Under 20", *map(str, range(20, 40)), "40 and over"]:
@@ -206,8 +209,8 @@ def _districts(path: Path, years: range, shared_sheet: bool) -> Iterator[Observa
 
 def _registrations(path: Path, year: int) -> Iterator[Observation]:
     with CalamineWorkbook.from_path(path) as book:
-        detail = book.get_sheet_by_name("Table_5").to_python(skip_empty_area=False)
-        by_country = book.get_sheet_by_name("Table_2").to_python(skip_empty_area=False)
+        detail = read_sheet(book, "Table_5")
+        by_country = read_sheet(book, "Table_2")
     if not all(
         str(detail[5][col]).lower().endswith(f"live births {sex}")
         for col, sex in ((4, "male"), (5, "female"))
@@ -264,6 +267,7 @@ def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
     records = []
 
     def collect(path: Path, published: str, rows: Iterator[Observation]) -> None:
+        check_raw_file(path, "ons")  # The readers below open it only when iterated.
         for nation, year, age, value, location in rows:
             low, high = _bounds(age)
             records.append(
@@ -304,6 +308,4 @@ def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
     for year, date, version in REGISTRATIONS:
         path = raw / f"ons-registrations-{year}{version}.xlsx"
         collect(path, date, _registrations(path, year))
-    return pd.DataFrame(records, columns=[col.name for col in BIRTHS_COLUMNS]).astype(
-        "string"
-    )
+    return births_frame(records)

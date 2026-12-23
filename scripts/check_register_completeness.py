@@ -3,30 +3,25 @@
 
 """Quantify how changing live birth ascertainment affects the interpretation of UKB02."""
 
-import json
-from datetime import UTC, datetime
 from itertools import combinations, product
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table, summaries
 from fit_shared_ratio_trend import fit
 
-from dspopulations_uk_births.file_io import write_text_atomically
-from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.comparison import NATIONS, annual_counts
+from dspopulations_uk_births.file_io import save_json, save_table
+from dspopulations_uk_births.paths import DATA_DIR
+from dspopulations_uk_births.posterior import interval_summary, open_posterior
+from dspopulations_uk_births.runs import create_run, file_hashes, project_code
 
 
 def register_periods(rows: pd.DataFrame, stable_fit: Path) -> pd.DataFrame:
     """Average the within-period likelihood information over the stable fit's draws."""
     records = []
-    with xr.open_dataset(
-        stable_fit / "fit.nc", group="posterior", engine="h5netcdf"
-    ) as p:
+    with open_posterior(stable_fit) as p:
         for _, group in rows.groupby(["nation", "source", "definition"]):
             nation, source, definition = group[["nation", "source", "definition"]].iloc[
                 0
@@ -72,7 +67,6 @@ def register_periods(rows: pd.DataFrame, stable_fit: Path) -> pd.DataFrame:
             "slope_information",
         ],
     )
-    periods["within_period_years"] = periods["max"] - periods["min"]
     total = periods.groupby("nation").slope_information.transform("sum")
     if not np.isfinite(periods.slope_information).all() or not total.gt(0).all():
         raise ValueError("Each nation needs positive within-period slope information")
@@ -115,9 +109,7 @@ def adjusted_changes(
 def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
     periods = register_periods(rows, run / "stable")
     save_table(periods, run / "register-periods.csv")
-    with xr.open_dataset(
-        run / "stable/fit.nc", group="posterior", engine="h5netcdf"
-    ) as p:
+    with open_posterior(run / "stable") as p:
         slopes = (
             p.slope.sel(nation=list(NATIONS))
             .transpose("chain", "draw", "nation")
@@ -135,7 +127,7 @@ def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
                 {
                     **assumptions,
                     "quantity": name,
-                    **summaries(draws),
+                    **interval_summary(draws),
                     "probability_negative": float((draws < 0).mean()),
                 }
             )
@@ -150,7 +142,7 @@ def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
     save_table(
         pd.DataFrame(
             [
-                {"quantity": name, **summaries(100 * np.expm1(values))}
+                {"quantity": name, **interval_summary(100 * np.expm1(values))}
                 for name, values in thresholds.items()
             ]
         ),
@@ -191,7 +183,6 @@ def direct_checks(rows: pd.DataFrame, run: Path) -> None:
         fit(
             rows.assign(relative_recording=np.exp(centred)),
             run / name,
-            0.03,
             target=0.995,
         )
 
@@ -199,30 +190,12 @@ def direct_checks(rows: pd.DataFrame, run: Path) -> None:
 def main() -> None:
     init_script()
     rows = annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
-    run = (
-        resolve_output_root()
-        / "UKB02-completeness"
-        / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
-    fit(rows, run / "stable", 0.03)
+    run = create_run("UKB02-completeness")
+    fit(rows, run / "stable")
     summarise_scenarios(rows, run)
     direct_checks(rows, run)
-    files = [
-        Path(__file__),
-        REPO_ROOT / "scripts/fit_shared_ratio_trend.py",
-        REPO_ROOT / "scripts/fit_ratio_trends.py",
-        DATA_DIR / "recorded-to-expected.csv",
-    ]
-    write_text_atomically(
-        run / "analysis-inputs.json",
-        json.dumps(
-            {str(path.relative_to(REPO_ROOT)): sha256_file(path) for path in files},
-            indent=2,
-        )
-        + "\n",
-    )
+    files = [*project_code(), DATA_DIR / "recorded-to-expected.csv"]
+    save_json(file_hashes(files), run / "analysis-inputs.json")
 
 
 if __name__ == "__main__":

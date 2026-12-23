@@ -3,30 +3,20 @@
 
 """Check the US side of the comparison with UK period changes."""
 
+import compare_us_period_change as comparison
 import numpy as np
 import pandas as pd
 import pytest
 
-from dspopulations_uk_births.paths import REPO_ROOT
 
-
-@pytest.fixture(scope="module")
-def comparison():
-    with pytest.MonkeyPatch.context() as patch:
-        patch.syspath_prepend(str(REPO_ROOT / "scripts"))
-        import compare_us_period_change
-
-        yield compare_us_period_change
-
-
-def test_us_counts_match_the_uk_morris_curve(comparison):
+def test_us_counts_match_the_uk_morris_curve():
     counts = comparison.us_counts()
     totals = counts.groupby("year")[["births", "known", "recorded"]].sum()
     assert totals.loc[2015].tolist() == [3988733, 3982744, 2060]
     assert totals.loc[2025].tolist() == [3619990, 3608227, 1797]
 
 
-def test_us_split_matches_the_uk_method(comparison):
+def test_us_split_matches_the_uk_method():
     split = comparison.us_split(comparison.us_counts())
     matched = split.loc[
         split.population.eq("one population") & split.comparison.eq("matched")
@@ -43,7 +33,7 @@ def test_us_split_matches_the_uk_method(comparison):
     assert shares.between(-16, -13).all()
 
 
-def test_us_groups_must_cover_every_year(comparison):
+def test_us_groups_must_cover_every_year():
     counts = comparison.us_counts()
     # Mothers of more than one race form their own group only from 2014.
     with pytest.raises(ValueError, match="lacks a population"):
@@ -69,7 +59,7 @@ def synthetic_years(country, years, rate, ratio):
     )
 
 
-def test_trends_recover_a_constant_rate(comparison):
+def test_trends_recover_a_constant_rate():
     table = synthetic_years("UK", range(2015, 2024), 1.03, 0.5)
     result = comparison.trends(table)
     # The UK has no years after 2023, so the span to 2025 is left out.
@@ -84,7 +74,7 @@ def test_trends_recover_a_constant_rate(comparison):
     )
 
 
-def test_levels_give_the_us_share_matching_the_uk_ratio(comparison):
+def test_levels_give_the_us_share_matching_the_uk_ratio():
     table = pd.concat(
         [
             synthetic_years("UK", range(2015, 2024), 1.0, 0.5),

@@ -6,8 +6,12 @@
 import pandas as pd
 import pytest
 
-from dspopulations_uk_births.comparison import compare_births, rescale_register_totals
-from dspopulations_uk_births.models.ukb05 import annual_counts, denominator_selections
+from dspopulations_uk_births.comparison import (
+    annual_counts,
+    compare_births,
+    denominator_selections,
+    rescale_register_totals,
+)
 from dspopulations_uk_births.paths import DATA_DIR
 from dspopulations_uk_births.schema import REGISTER_FILE, read_table
 

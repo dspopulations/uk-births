@@ -3,8 +3,6 @@
 
 """Check ONS maternal ages, release history and national coverage."""
 
-import hashlib
-
 import pandas as pd
 import pytest
 
@@ -35,11 +33,8 @@ def test_workbooks_reproduce_table(counts):
     assert (
         by_nation["England"] == by_nation["Wales"] == set(map(str, range(1993, 2026)))
     )
-    record = (DATA_DIR / "sources" / "ons.md").read_text(encoding="utf-8").splitlines()
     for path in (DATA_DIR / "raw" / "ons").glob("*.xls*"):
         assert path.stem in set(counts.release)
-        checksum = hashlib.sha256(path.read_bytes()).hexdigest()
-        assert any(path.name in line and checksum in line for line in record)
 
 
 def test_published_totals_and_age_limits(counts):

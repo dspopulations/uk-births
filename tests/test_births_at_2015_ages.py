@@ -5,14 +5,10 @@
 
 import pandas as pd
 import pytest
+from estimate_births_at_2015_ages import fixed_components
 
-from dspopulations_uk_births.paths import REPO_ROOT
 
-
-def test_scale_covered_and_missing_nations_separately(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_births_at_2015_ages import fixed_components
-
+def test_scale_covered_and_missing_nations_separately():
     national = pd.DataFrame(
         {
             "year": 2023,

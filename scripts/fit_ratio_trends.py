@@ -3,40 +3,31 @@
 
 """Fit UKB05 and its sensitivity analyses to the annual national counts."""
 
-import json
-import platform
-from dataclasses import asdict
-from datetime import UTC, datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import pymc as pm
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import (
-    git_snapshot,
-    package_versions,
-    sha256_file,
-)
-from dse_research_utils.statistics.sampling_quality import sampling_quality
+from dse_research_utils.metadata.provenance import sha256_file
 
-from dspopulations_uk_births import PACKAGE_LIST
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
-from dspopulations_uk_births.models import ukb05
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births import comparison
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
+from dspopulations_uk_births.models import fitting, ukb05
+from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
 from dspopulations_uk_births.plot_colours import NATION_COLOURS
+from dspopulations_uk_births.posterior import interval_summary
+from dspopulations_uk_births.runs import (
+    create_run,
+    diagnostics_pass,
+    environment_record,
+    file_hashes,
+)
 
-
-def save_table(frame: pd.DataFrame, path: Path) -> None:
-    write_atomically(
-        path, lambda dest: frame.to_csv(dest, index=False, lineterminator="\n")
-    )
-
-
-def summaries(draws: np.ndarray) -> dict[str, float]:
-    low, median, high = np.quantile(draws, [0.025, 0.5, 0.975])
-    return {"median": float(median), "lower_95": float(low), "upper_95": float(high)}
+SETTINGS = fitting.SamplerSettings(
+    prior_draws=2000, tune=1200, draws=2000, target_accept=0.93, seed=20261206
+)
 
 
 def fit(
@@ -44,70 +35,42 @@ def fit(
 ) -> None:
     directory.mkdir()
     save_table(rows, directory / "observations.csv")
-    draws, tune, chains, seed = 2000, 1200, 4, 20261206
-    with ukb05.build_model(rows, separate_slopes=separate_slopes, slope_sd=slope_sd):
-        prior = pm.sample_prior_predictive(draws=2000, random_seed=seed, backend="c")
-        trace = pm.sample(
-            draws,
-            tune=tune,
-            chains=chains,
-            cores=1,
-            random_seed=seed + 1,
-            progressbar=False,
-            target_accept=0.93,
-            backend="c",
-            nuts_sampler="pymc",
-        )
-        predictive = pm.sample_posterior_predictive(
-            trace, random_seed=seed + 2, progressbar=False, backend="c"
-        )
-    quality = sampling_quality(trace, var_names=ukb05.PARAMETERS)
-    print(directory.name, quality.summary_line(), flush=True)
+    model = ukb05.build_model(rows, separate_slopes=separate_slopes, slope_sd=slope_sd)
+    drawn = fitting.sample(model, SETTINGS, ukb05.PARAMETERS)
+    print(directory.name, drawn.quality.summary_line(), flush=True)
     manifest = {
         "model": "UKB05",
         "scenario": directory.name,
         "separate_slopes": separate_slopes,
         "slope_sd": slope_sd,
-        "sampler": "PyMC NUTS, C backend",
-        "target_accept": 0.93,
-        "chains": chains,
-        "tune": tune,
-        "draws_per_chain": draws,
-        "prior_draws": 2000,
-        "seeds_prior_fit_predictive": [seed, seed + 1, seed + 2],
-        "python": platform.python_version(),
-        "packages": package_versions(
-            [*PACKAGE_LIST, "dse-research-utils", "arviz-stats", "xarray"]
-        ),
-        "git": asdict(git_snapshot(REPO_ROOT)),
-        "sha256": {
-            str(p.relative_to(REPO_ROOT)): sha256_file(p)
-            for p in [
+        "sampler": fitting.SAMPLER,
+        "target_accept": SETTINGS.target_accept,
+        "chains": SETTINGS.chains,
+        "tune": SETTINGS.tune,
+        "draws_per_chain": SETTINGS.draws,
+        "prior_draws": SETTINGS.prior_draws,
+        "seeds_prior_fit_predictive": SETTINGS.seeds,
+        **environment_record(),
+        "sha256": file_hashes(
+            [
                 DATA_DIR / "recorded-to-expected.csv",
                 Path(ukb05.__file__),
+                Path(comparison.__file__),
+                Path(fitting.__file__),
                 Path(__file__),
                 REPO_ROOT / "uv.lock",
             ]
-        },
+        ),
         "input_observations_sha256": sha256_file(directory / "observations.csv"),
-        "diagnostics": asdict(quality),
+        "diagnostics": fitting.diagnostics_record(drawn.quality),
     }
-    write_text_atomically(
-        directory / "manifest.json",
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
-    )
-    if (
-        quality.unassessable
-        or quality.max_rhat > 1.01
-        or quality.min_ess < 400
-        or quality.n_divergences != 0
-        or quality.min_bfmi is None
-        or quality.min_bfmi < 0.3
-    ):
+    save_json(manifest, directory / "manifest.json")
+    if not diagnostics_pass(manifest["diagnostics"]):
         raise RuntimeError(f"Sampler checks failed in {directory}")
-    posterior = trace.children["posterior"].dataset
+    posterior = drawn.posterior
     write_atomically(
-        directory / "fit.nc", lambda dest: trace.to_netcdf(dest, engine="h5netcdf")
+        directory / "fit.nc",
+        lambda temporary: drawn.trace.to_netcdf(temporary, engine="h5netcdf"),
     )
     trend_rows = []
     for group in posterior["trend_group"].values:
@@ -122,7 +85,7 @@ def fit(
                 "first_year": subset.year.min(),
                 "last_year": subset.year.max(),
                 "n_years": len(subset),
-                **summaries(100 * np.expm1(slope)),
+                **interval_summary(100 * np.expm1(slope)),
                 "probability_decrease": float((slope < 0).mean()),
             }
         )
@@ -143,10 +106,14 @@ def fit(
                 {
                     "nation": nation,
                     "year": rows.year.iloc[curr],
-                    **summaries(100 * change),
+                    **interval_summary(100 * change),
                 }
             )
-    save_table(pd.DataFrame(breaks), directory / "change-at-break-percent.csv")
+    # Name the columns, because a selection with one definition has no breaks.
+    columns = ["nation", "year", "median", "lower_95", "upper_95"]
+    save_table(
+        pd.DataFrame(breaks, columns=columns), directory / "change-at-break-percent.csv"
+    )
     annual = rows[
         [
             "nation",
@@ -157,29 +124,19 @@ def fit(
             "recorded_to_expected",
         ]
     ].copy()
-    prior_counts = (
-        prior.children["prior_predictive"]
-        .dataset["count"]
-        .values.reshape(-1, len(rows))
-    )
-    posterior_counts = (
-        predictive.children["posterior_predictive"]
-        .dataset["count"]
-        .values.reshape(-1, len(rows))
-    )
-    for name, values in [
-        ("ratio", ratios),
-        ("prior_count", prior_counts),
-        ("predictive_count", posterior_counts),
-    ]:
-        for label, value in zip(
+    annual = annual.reset_index(drop=True).join(
+        fitting.annual_quantiles(
+            {
+                "ratio": posterior.ratio,
+                "prior_count": drawn.prior_count,
+                "predictive_count": drawn.predictive_count,
+            },
             ("lower_95", "median", "upper_95"),
-            np.quantile(values, [0.025, 0.5, 0.975], axis=0),
-            strict=True,
-        ):
-            annual[f"{name}_{label}"] = value
+        )
+    )
     save_table(annual, directory / "annual-fit.csv")
 
+    posterior_counts = drawn.predictive_count.values.reshape(-1, len(rows))
     checks = []
     for nation in rows.nation.unique():
         mask = rows.nation.eq(nation).to_numpy()
@@ -235,7 +192,7 @@ def plot_trends(annual: pd.DataFrame, path: Path) -> None:
         "Shading gives the 95% credible interval for the underlying ratio.",
         fontsize=10,
     )
-    for ax, nation in zip(axes, ukb05.NATIONS, strict=True):
+    for ax, nation in zip(axes, comparison.NATIONS, strict=True):
         sample = annual.loc[annual.nation.eq(nation)]
         colour = NATION_COLOURS[nation]
         for _, group in sample.groupby("definition", sort=False):
@@ -265,22 +222,17 @@ def plot_trends(annual: pd.DataFrame, path: Path) -> None:
         ax.tick_params(axis="both", labelsize=9)
         ax.spines[["right", "top"]].set_visible(False)
     axes[-1].set_xlabel("Birth year")
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+    save_figure(fig, path, dpi=150)
 
 
 def main() -> None:
     init_script()
-    rows = ukb05.annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
-    run = (
-        resolve_output_root() / "UKB05" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    )
-    run.mkdir(parents=True)
-    print(run, flush=True)
+    rows = comparison.annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
+    run = create_run("UKB05")
     fit(rows, run / "main", separate_slopes=False, slope_sd=0.10)
     fit(rows, run / "separate-slopes", separate_slopes=True, slope_sd=0.10)
     fit(rows, run / "wider-prior", separate_slopes=False, slope_sd=0.20)
-    selections = ukb05.denominator_selections(rows)
+    selections = comparison.denominator_selections(rows)
     save_table(selections, run / "denominator-selections.csv")
     for name in ("no_known_mismatch", "confirmed_match"):
         fit(

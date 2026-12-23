@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Reporting and independent review
 
@@ -33,4 +33,10 @@ Codex refitted the three models and recording scenarios described above and adde
 
 ## Coverage of the rebuild check, 8 December 2026
 
-The fresh rebuild of the first three fits covered the main summary table and Supplementary Tables 1 to 10. Commit `31d9182` later added Supplementary Tables 11 to 17. No independent rebuild has yet covered them. [Repeat the fresh rebuild and record whether Supplementary Tables 11 to 17 match.]
+The fresh rebuild of the first three fits covered the main summary table and Supplementary Tables 1 to 10. Commit `31d9182` later added Supplementary Tables 11 to 17. That rebuild did not cover them.
+
+## Repeat of the exhibit scripts and refit, 23 December 2026
+
+Claude Code (Opus 5.6) reran the seven exhibit scripts in a copy of the checkout. Every generated table, including Supplementary Tables 11 to 17, matched the committed file byte for byte. Figures 1 and 2 also matched. Text in Figure 3 moved by a few pixels, with the same data and labels. We replaced the committed figure. This was not a rebuild from the unpacked archive in a fresh environment. [Repeat the rebuild from the archive and record the result.]
+
+Claude Code (Opus 5.6) then refitted the four recent models with PyMC 6.5.1 and rebuilt the report's exhibits. All four fits passed the sampler checks. The [refit note](../../notes/202612231840-refit-with-pymc-6-5.md) compares the projections with the earlier run.

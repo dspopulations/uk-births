@@ -3,28 +3,21 @@
 
 """Estimate conditional UK live birth reductions and keep an audit of missing populations."""
 
-import json
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from check_threshold_age_evidence import (
-    EARLY_AGES,
-    EARLY_TOTALS,
-    SCOTTISH,
-    WELSH,
-    evidence_exposures,
-    published_bounds,
-)
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 
-from dspopulations_uk_births.annual_expected import annual_age_profiles
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.age_evidence import (
+    WORKBOOKS,
+    evidence_exposures,
+    evidence_scenarios,
+)
+from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
+from dspopulations_uk_births.comparison import annual_counts
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
-from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -32,10 +25,10 @@ from dspopulations_uk_births.paths import (
     resolve_output_root,
 )
 from dspopulations_uk_births.plot_colours import REDUCTION_COLOUR
-from dspopulations_uk_births.register_age import SHAPES
-from dspopulations_uk_births.study import STUDY_START_YEAR
+from dspopulations_uk_births.runs import file_hashes, project_code
+from dspopulations_uk_births.sources.ons import COMBINED
+from dspopulations_uk_births.study import RECENT_PERIODS, STUDY_START_YEAR
 
-EW = "England and Wales"
 TRANSFER = "same ratio as covered populations"
 # Pool diagnosis years. Break the series when Scottish birth counts become available.
 HISTORICAL = ((1989, 1994), (1995, 1999), (2000, 2004), (2005, 2009), (2010, 2013))
@@ -64,16 +57,11 @@ def national_expectations(births, limits):
 
 def register_expectations(births, annual):
     # Reconstruct the earlier reference scenario from the annual published bounds.
-    bounds = published_bounds().reset_index()
-    bounds["published_low"] = bounds.older_low / bounds.published_live
-    bounds["published_high"] = bounds.older_high / bounds.published_live
-    evidence = pd.concat(
-        [bounds.assign(allocation="standard", shape=sh) for sh in SHAPES]
-    )
+    evidence = evidence_scenarios(["standard"])
     results = []
-    for _, welsh, lookup in evidence_exposures(evidence, births, annual):
-        if welsh != "national":
-            continue
+    for _, _, lookup in evidence_exposures(
+        evidence, births, annual, welsh_2015=["national"]
+    ):
         for key, values in lookup.items():
             nation, shape, start, end, _, curve = key
             midpoint = 0 if nation == "England" else 0.5
@@ -97,12 +85,12 @@ def contributions(national, annual, historical, register):
     if (
         both[years >= 1993].isna().any()
         or rows[["Scotland", "Northern Ireland"]].isna().any().any()
-        or rows.loc[years < 1993, EW].isna().any()
+        or rows.loc[years < 1993, COMBINED].isna().any()
     ):
         raise ValueError("Incomplete UK maternal-age coverage")
-    rows.loc[early & (years >= 1993), EW] = both[early & (years >= 1993)]
+    rows.loc[early & (years >= 1993), COMBINED] = both[early & (years >= 1993)]
     rows.loc[early, ["England", "Wales"]] = np.nan
-    rows.loc[~early, EW] = np.nan
+    rows.loc[~early, COMBINED] = np.nan
     tidy = rows.stack().dropna().rename("expected").reset_index()
     case_cols = [
         "year",
@@ -117,9 +105,11 @@ def contributions(national, annual, historical, register):
     tidy = tidy.merge(
         cases, on=["year", "nation"], how="left", validate="many_to_one"
     ).merge(register, on=["year", "nation", "curve"], how="left", validate="one_to_one")
-    old = tidy.nation.eq(EW)
+    old = tidy.nation.eq(COMBINED)
     # Use the combined ONS source population for the historical register rate.
-    denom = national.loc[national.nation.eq(EW)].set_index(["year", "curve"]).expected
+    denom = (
+        national.loc[national.nation.eq(COMBINED)].set_index(["year", "curve"]).expected
+    )
     tidy.loc[old, "register_expected"] = denom.loc[
         pd.MultiIndex.from_frame(tidy.loc[old, ["year", "curve"]])
     ].to_numpy()
@@ -196,7 +186,7 @@ def estimates(period):
 def recent_periods(result):
     """Add annual counts before calculating a period percentage."""
     tables = []
-    for start, end in ((2015, 2020), (2021, 2023)):
+    for start, end in RECENT_PERIODS:
         annual = result.loc[
             result.start_year.eq(result.end_year)
             & result.start_year.between(start, end)
@@ -294,11 +284,7 @@ def plot_reductions(result, destination):
         "Each estimate assumes the same actual-to-expected ratio in covered and missing populations.",
         fontsize=9,
     )
-    write_atomically(
-        destination,
-        lambda path: fig.savefig(path, format="png", dpi=160, facecolor="white"),
-    )
-    plt.close(fig)
+    save_figure(fig, destination)
 
 
 def main():
@@ -312,7 +298,7 @@ def main():
     comparisons = pd.read_csv(comparison_file)
     annual = annual_counts(comparisons)
     historical = comparisons.loc[
-        comparisons.nation.eq(EW)
+        comparisons.nation.eq(COMBINED)
         & comparisons.period_type.eq("annual")
         & comparisons.dated_by.eq("diagnosis")
         & comparisons.release.eq("ndscr-2013")
@@ -408,33 +394,12 @@ def main():
         limits_file,
         comparison_file,
         DATA_DIR / "expected-live-births.csv",
-        Path(__file__),
-        REPO_ROOT / "scripts/check_threshold_age_evidence.py",
-        REPO_ROOT / "src/dspopulations_uk_births/annual_expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/maternal_age_sensitivity.py",
-        REPO_ROOT / "src/dspopulations_uk_births/register_age.py",
-        REPO_ROOT / "src/dspopulations_uk_births/models/ukb05.py",
+        *WORKBOOKS,
+        *workbooks(RAW_DIR),
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-
-    inputs.extend(
-        [
-            EARLY_AGES,
-            EARLY_TOTALS,
-            SCOTTISH,
-            WELSH,
-            RAW_DIR / "ons/ons-registrations-2025-v2.xlsx",
-            RAW_DIR / "nrs/nrs-births-2025.xlsx",
-        ]
-    )
-    write_text_atomically(
-        out / "manifest.json",
-        json.dumps(
-            {str(p.relative_to(REPO_ROOT)): sha256_file(p) for p in inputs}, indent=2
-        )
-        + "\n",
-    )
+    save_json(file_hashes(inputs), out / "manifest.json")
     print(out)
 
 

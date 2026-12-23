@@ -4,28 +4,75 @@
 """Check the eight reference crossings with fits at the estimated boundary."""
 
 import argparse
-import json
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
-from check_joint_sensitivity import checked_observations
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import save_table
 from fit_recording_thresholds import (
     ANCHORS,
     at_rate,
     recording_sign,
-    resume_threshold_fit,
 )
+from fit_shared_ratio_trend import checked_observations, resume_fit
 from scipy.optimize import brentq
-from scipy.special import softmax
-from summarise_ratio_revisions import batch_mean_se
 
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
+from dspopulations_uk_births.posterior import (
+    batch_mean_se,
+    normalised_weights,
+    open_posterior,
+    require_support,
+)
+from dspopulations_uk_births.runs import file_hashes, project_code, read_json
+
+
+def direct_threshold(
+    probability: Callable[[float], tuple[float, np.ndarray, float]],
+    positive: np.ndarray,
+    rate: float,
+    cut: float,
+    label: str,
+) -> tuple[float, float, float]:
+    """Return the change in recording at which this fit's probability reaches ``cut``.
+
+    ``probability`` gives the weighted probability of a positive slope at a change in
+    recording, the weights and their effective sample size. ``positive`` marks the draws
+    with a positive slope, for a fit at ``rate``. The results also give the effective
+    sample size and the threshold's simulation error.
+    """
+    if rate == 0:
+        # No change in recording is needed, so there is no crossing to locate.
+        if positive.mean() <= cut:
+            raise ValueError(
+                f"The direct fit needs a change in recording for {label}, "
+                "but the paired search found none"
+            )
+        return 0.0, float(positive.size), np.nan
+    width = 0.2
+    while True:
+        low, high = max(0, rate - width), rate + width
+        pl, _, ess_low = probability(low)
+        ph, _, ess_high = probability(high)
+        require_support(
+            min(ess_low, ess_high), positive.size, f"the direct check of {label}"
+        )
+        if low == 0 and pl > cut:
+            raise ValueError(
+                f"The direct fit needs no change in recording for {label}, "
+                "but the paired search found a threshold"
+            )
+        if pl <= cut < ph:
+            break
+        width *= 2
+    root = brentq(lambda change: probability(change)[0] - cut, low, high)
+    prob, w, ess = probability(root)
+    # Keep consecutive draws together and split each chain separately.
+    influence = w * w.size * (positive - prob)
+    gradient = (probability(root + 0.025)[0] - probability(root - 0.025)[0]) / 0.05
+    return root, ess, batch_mean_se(influence) / gradient
 
 
 def check(run, row, reference):
@@ -36,15 +83,14 @@ def check(run, row, reference):
         / pattern.replace(" ", "-").lower()
         / f"fit-{ANCHORS[pattern]:.2f}-{reference}"
     )
-    rows = pd.read_csv(source / "observations.csv")
-    checked_observations(source, rows)
+    rows = checked_observations(source)
     folder = run / "reference-checks" / name.replace(" ", "-").lower()
     signs = recording_sign(pattern, rows)
     time = (rows.year - rows.groupby("definition").year.transform("mean")).to_numpy()
     rate = (row.inside_lower + row.inside_upper) / 2
     target = rows.assign(relative_recording=at_rate(rate, signs, time))
-    resume_threshold_fit(target, folder)
-    with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
+    resume_fit(target, folder, target=0.995)
+    with open_posterior(folder) as p:
         mean = p.ratio.values * rows.expected_live_births.to_numpy()
         alpha = np.exp(-2 * p.log_extra_cv.sel(nation=rows.nation.to_numpy()).values)
         success = mean / (mean + alpha)
@@ -55,55 +101,37 @@ def check(run, row, reference):
             first, second = pattern.split(" faster than ")
             positive = (p.slope.sel(nation=first) > p.slope.sel(nation=second)).values
 
-        def probability(change):
-            # Exact negative binomial likelihood ratio, retaining the direct
-            # fit's parameters. Terms constant across draws cancel in softmax.
-            logscale = time * (
-                np.log1p(signs * change / 100) - np.log1p(signs * rate / 100)
-            )
-            logw = -((alpha + count) * np.log1p(success * np.expm1(logscale))).sum(
-                axis=2
-            )
-            w = softmax(logw)
-            return (w * positive).sum(), w
-
-        cut = 0.5 if "median" in name else 0.975
-        width = 0.2
-        while True:
-            low, high = max(0, rate - width), rate + width
-            pl, wl = probability(low)
-            ph, wh = probability(high)
-            if min(1 / (wl**2).sum(), 1 / (wh**2).sum()) < 1000:
-                raise ValueError(f"Insufficient overlap for the direct check: {name}")
-            if pl <= cut < ph:
-                break
-            width *= 2
-        root = brentq(lambda c: probability(c)[0] - cut, low, high)
-        prob, w = probability(root)
-        # Keep consecutive draws together and split each chain separately.
-        influence = w * w.size * (positive - prob)
-        se_prob = batch_mean_se(influence)
-        gradient = (probability(root + 0.025)[0] - probability(root - 0.025)[0]) / 0.05
-        return (
-            name,
-            row.after_fit,
-            row.inside_lower,
-            row.inside_upper,
-            rate,
-            positive.mean(),
-            root,
-            1 / (w**2).sum(),
-            se_prob / gradient,
+    def probability(change):
+        # Exact negative binomial likelihood ratio, retaining the direct fit's
+        # parameters. Terms constant across draws cancel in the weights.
+        logscale = time * (
+            np.log1p(signs * change / 100) - np.log1p(signs * rate / 100)
         )
+        logw = -((alpha + count) * np.log1p(success * np.expm1(logscale))).sum(axis=2)
+        w, ess = normalised_weights(logw)
+        return float((w * positive).sum()), w, ess
+
+    cut = 0.5 if "median" in name else 0.975
+    root, ess, error = direct_threshold(probability, positive, rate, cut, name)
+    return (
+        name,
+        row.after_fit,
+        row.inside_lower,
+        row.inside_upper,
+        rate,
+        positive.mean(),
+        root,
+        ess,
+        error,
+    )
 
 
 def main():
     init_script()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    args = parser.parse_args()
-    run = args.run
-    manifest = json.loads((run / "manifest.json").read_text())
+    run = parser.parse_args().run.resolve()
+    manifest = read_json(run / "manifest.json")
     data = pd.read_csv(run / "threshold-comparison.csv")
     selected = data.loc[data.reference]
     if len(selected) != 8 or selected.target.duplicated().any():
@@ -133,17 +161,13 @@ def main():
         run / "direct-checks.csv",
     )
     inputs = [
-        Path(__file__),
-        Path(__file__).with_name("summarise_ratio_revisions.py"),
+        *project_code(),
         run / "threshold-comparison.csv",
         run / "manifest.json",
-        *run.glob("reference-checks/*/manifest.json"),
-        *run.glob("reference-checks/*/fit.nc"),
+        *sorted(run.glob("reference-checks/*/manifest.json")),
+        *sorted(run.glob("reference-checks/*/fit.nc")),
     ]
-    write_text_atomically(
-        run / "direct-check-inputs.json",
-        json.dumps({str(f): sha256_file(f) for f in inputs}, indent=2) + "\n",
-    )
+    save_json(file_hashes(inputs), run / "direct-check-inputs.json")
 
 
 if __name__ == "__main__":

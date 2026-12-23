@@ -7,16 +7,10 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from check_register_completeness import register_periods
 
-from dspopulations_uk_births.paths import REPO_ROOT
 
-
-def test_period_information_removes_each_intercept_and_allows_for_dispersion(
-    tmp_path, monkeypatch
-):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from check_register_completeness import register_periods
-
+def test_period_information_removes_each_intercept_and_allows_for_dispersion(tmp_path):
     years = np.array([2000, 2001, 2004, 2020, 2021])
     mu = np.array([2.0, 1.0, 4.0, 1.0, 1.0])
     rows = pd.DataFrame(

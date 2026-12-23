@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Model inventory
 
@@ -36,11 +36,11 @@ The [register completeness analysis](../../notes/202612061643-register-completen
 
 The [joint sensitivity analysis](../../notes/202612061705-joint-trend-sensitivity.md) crosses changes in register completeness with the maternal-age risk curves, age-band allocations and matched count versions. Run `uv run python scripts/check_joint_sensitivity.py <completeness-run-directory>` for the full scenario tables, including uncertainty in national differences.
 
-The [joint register age analysis](../../notes/202612061836-joint-register-age-sensitivity.md) also varies the Welsh and Scottish age distributions at their published register totals. It compares each national difference and the shared trend with the same assumptions at zero age gap.
+The [joint register age analysis](../../notes/202612061836-joint-register-age-sensitivity.md) also varies the Welsh and Scottish age distributions at their published register totals. It compares each national difference and the shared trend with the same assumptions at zero age gap. Run `uv run python scripts/check_joint_register_age.py <register-age-run> <completeness-run>`, then `uv run python scripts/check_joint_register_age_extremes.py <joint-register-age-run>`.
 
-The [threshold analysis](../../notes/202612061903-trend-thresholds.md) calculates how much recording would have to change for the shared median or a national difference to cross zero. It checks the assumed maternal ages against published age groups in Wales and Scotland.
+The [threshold analysis](../../notes/202612061903-trend-thresholds.md) calculates how much recording would have to change for the shared median or a national difference to cross zero. It checks the assumed maternal ages against published age groups in Wales and Scotland. Run `uv run python scripts/check_trend_thresholds.py <joint-register-age-run>`, then `uv run python scripts/check_threshold_age_evidence.py <threshold-run>`. The second script needs the [Welsh workbook](../../data/sources/ncchd.md) in `data/raw/ncchd/`.
 
-The [comparison of recording thresholds](../../notes/202612070855-fitted-recording-thresholds.md) fits the recording change in the mean count for the shared trend and each direction of the three national differences. It compares both methods within the same published maternal-age bounds.
+The [comparison of recording thresholds](../../notes/202612070855-fitted-recording-thresholds.md) fits the recording change in the mean count for the shared trend and each direction of the three national differences. It compares both methods within the same published maternal-age bounds. Run `uv run python scripts/fit_recording_thresholds.py <threshold-run>`, then `uv run python scripts/check_fitted_recording_thresholds.py <fitted-run>`. A script stops if an earlier run used code or data that have since changed. Repeat the earlier run first.
 
 ### UKB05 assumptions
 

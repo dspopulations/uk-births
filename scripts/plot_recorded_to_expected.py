@@ -7,7 +7,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
 
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
+from dspopulations_uk_births.comparison import NATIONS
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.paths import DATA_DIR, resolve_output_root
 from dspopulations_uk_births.plot_colours import NATION_COLOURS
 
 
@@ -36,7 +38,7 @@ def main() -> None:
         "Babies with Down syndrome  |  1.0 means the recorded and expected counts agree.",
         fontsize=10,
     )
-    for ax, nation in zip(axes, ("England", "Wales", "Scotland"), strict=True):
+    for ax, nation in zip(axes, NATIONS, strict=True):
         subset = annual.loc[annual.nation.eq(nation)]
         for _, series in subset.groupby("definition", sort=False):
             ax.plot(
@@ -68,12 +70,11 @@ def main() -> None:
         "Lines break where England changed its case definition (2018) and Scotland changed register (2021).",
         fontsize=9,
     )
-    destination = (
-        REPO_ROOT / "notes" / "figures" / "202612061552-recorded-to-expected.png"
-    )
-    destination.parent.mkdir(exist_ok=True)
-    fig.savefig(destination, dpi=160, facecolor="white")
-    plt.close(fig)
+    # The note keeps its committed figure as a dated record. Write new figures here.
+    destination = resolve_output_root() / "recorded-to-expected.png"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    save_figure(fig, destination)
+    print(destination)
 
 
 if __name__ == "__main__":

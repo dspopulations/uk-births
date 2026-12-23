@@ -5,14 +5,10 @@
 
 import pandas as pd
 import pytest
+from estimate_uk_reductions import TRANSFER, estimates
 
-from dspopulations_uk_births.paths import REPO_ROOT
 
-
-def test_uk_rate_weights_expected_births_and_allows_for_missed_cases(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_uk_reductions import TRANSFER, estimates
-
+def test_uk_rate_weights_expected_births_and_allows_for_missed_cases():
     population = pd.DataFrame(
         {
             "nation": ["England", "Scotland", "Northern Ireland"],

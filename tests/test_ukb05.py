@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from dspopulations_uk_births.models.ukb05 import annual_counts, build_model
+from dspopulations_uk_births.comparison import annual_counts
+from dspopulations_uk_births.models.ukb05 import build_model
 from dspopulations_uk_births.paths import DATA_DIR
 
 

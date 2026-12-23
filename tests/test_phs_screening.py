@@ -3,15 +3,12 @@
 
 """Check the Scottish screening evidence table against the May 2026 revision."""
 
-from hashlib import sha256
-
-import pytest
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.paths import RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.sources import read_sheet
 
 RELEASE = RAW_DIR / "phs-screening/2026-05-12"
-RECORD = DATA_DIR / "sources/phs-screening.md"
 NOTE = REPO_ROOT / "notes/202612071350-screening-diagnoses-and-outcomes.md"
 
 # Source sheet, Excel row and the corresponding measure in the paper.
@@ -40,17 +37,8 @@ ROWS = {
 }
 
 
-@pytest.mark.parametrize("filename", ROWS)
-def test_release_checksum(filename):
-    digest = sha256((RELEASE / filename).read_bytes()).hexdigest()
-    (entry,) = (
-        line for line in RECORD.read_text().splitlines() if f"[{filename}]" in line
-    )
-    assert f"`{digest}`" in entry
-
-
 def test_scottish_table_and_rates():
-    note = NOTE.read_text()
+    note = NOTE.read_text(encoding="utf-8")
     section = note.split("## Scotland before and after the change in offer\n", 1)[
         1
     ].split("\n## ", 1)[0]
@@ -70,9 +58,7 @@ def test_scottish_table_and_rates():
     for filename, measures in ROWS.items():
         with CalamineWorkbook.from_path(RELEASE / filename) as workbook:
             for sheet, row, measure in measures:
-                cells = workbook.get_sheet_by_name(sheet).to_python(
-                    skip_empty_area=False
-                )
+                cells = read_sheet(workbook, sheet)
                 assert cells[5][1:6] == [
                     "2019/20",
                     "2020/21a[1]",
@@ -89,7 +75,7 @@ def test_scottish_table_and_rates():
 
     # The invasive-testing comparison uses all bookings in sheet 5.1.
     with CalamineWorkbook.from_path(RELEASE / "t5_ipds.xlsx") as workbook:
-        cells = workbook.get_sheet_by_name("5.1").to_python(skip_empty_area=False)
+        cells = read_sheet(workbook, "5.1")
     pairs = []
     for col in (1, 5):
         tested, booked = cells[12][col], cells[6][col]

@@ -1,11 +1,11 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Public Health Agency core tables for Northern Ireland
 
 ## Live birth counts
 
-The core tables reviewed on 6 December 2026 give annual counts of births with Down syndrome for 1999 to 2024. Table 14a gives the count and rate for each year. Table 14b gives counts by mother's age over several years. Neither table identifies the number of babies with Down syndrome born alive. No original or restated count from these tables qualifies for the live birth series. [PHA statistics index](https://www.publichealth.hscni.net/protecting-our-health/population-research-and-intelligence/statistics).
+The core tables reviewed on 6 December 2026 give annual counts of births with Down syndrome for 1999 to 2024. Table 14a gives the count and rate for each year. Table 14b gives counts by mother's age over several years. Neither table identifies the number of babies with Down syndrome born alive. No original or restated count from these tables qualifies for the live birth series. The supplement quotes 253 cases for 2011 to 2015. [Add the five annual counts from table 14a of the 2016 edition and check their sum.] [PHA statistics index](https://www.publichealth.hscni.net/protecting-our-health/population-research-and-intelligence/statistics).
 
 The 2008 edition discusses the stillbirth threshold and says the data exclude babies born dead before 24 weeks. Later editions name the Northern Ireland Child Health Systems as the source of cases and use all registered births to calculate rates. That denominator cannot establish the outcome of the cases counted. Ulster University's study of the 2008 cohort describes child health notifications for both live births and stillbirths. [2008 core tables, table 14a, printed p. 42](https://www.publichealth.hscni.net/sites/default/files/DPH%20Core%20Tables%202008.pdf#page=44), [2023 core tables, tables 14a and 14b, printed p. 39](https://www.publichealth.hscni.net/sites/default/files/2025-03/Core%20Tables%202023%20-%20Report_2.pdf#page=42), [Ulster University, methods, pp. 15 to 16](https://pure.ulster.ac.uk/files/11591830/NICAREport.pdf#page=16).
 

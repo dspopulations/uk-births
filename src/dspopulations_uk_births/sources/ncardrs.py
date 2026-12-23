@@ -3,7 +3,6 @@
 
 """Read NCARDRS counts by the event and period used in each publication."""
 
-import hashlib
 import re
 from pathlib import Path
 
@@ -11,9 +10,13 @@ import pandas as pd
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.paths import SOURCES_DIR
-from dspopulations_uk_births.schema import REGISTER_COLUMNS, read_table
-from dspopulations_uk_births.sources import excel_column_name
+from dspopulations_uk_births.schema import read_table, register_frame
+from dspopulations_uk_births.sources import (
+    check_raw_file,
+    excel_column_name,
+    read_sheet,
+    whole_number,
+)
 
 FILES = {
     2015: ("2015.pdf", "2017-07-20"),
@@ -29,23 +32,6 @@ FILES = {
 LOCAL_ONLY = (2015, 2016, 2021)
 OUTCOMES = ("live_birth", "stillbirth", "late_miscarriage", "termination", "total")
 SEVEN_REGIONS = "Seven NCARDRS reporting regions"
-# A file link in the releases table, followed by its SHA-256 in the same row.
-CHECKSUM_ROW = re.compile(r"\[([\w.-]+)\]\(https?://[^)]+\)[^|]*\|\s*`([\da-f]{64})`")
-
-
-def recorded_checksums(sources: Path = SOURCES_DIR) -> dict[str, str]:
-    """Return the SHA-256 that the source record gives for each NCARDRS file."""
-    record = (sources / "ncardrs.md").read_text(encoding="utf-8")
-    return dict(CHECKSUM_ROW.findall(record))
-
-
-def check_file(path: Path, sources: Path = SOURCES_DIR) -> None:
-    """Stop unless a file matches the checksum in the NCARDRS source record."""
-    expected = recorded_checksums(sources).get(path.name)
-    if expected is None:
-        raise ValueError(f"The NCARDRS source record gives no checksum for {path.name}")
-    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-        raise ValueError(f"NCARDRS checksum mismatch for {path.name}")
 
 
 def _observation(release, year, outcome, definition, location, **fields):
@@ -68,6 +54,10 @@ def _observation(release, year, outcome, definition, location, **fields):
     }
 
 
+def _count(value: object) -> int:
+    return whole_number(value, "an NCARDRS table")
+
+
 def _rates(cells):
     rate, low, high = cells
     return dict(
@@ -86,14 +76,14 @@ def _main_phe_rows(year, counts, rate, births, area, location):
     rows = []
     for outcome, count in zip(OUTCOMES, counts, strict=True):
         row = _observation(
-            year, year, outcome, definition, location, area=area, count=int(count)
+            year, year, outcome, definition, location, area=area, count=_count(count)
         )
         if outcome == "live_birth":
-            row.update(denominator_type="live_births", denominator=int(births[0]))
+            row.update(denominator_type="live_births", denominator=_count(births[0]))
         if outcome == "total":
             row.update(
                 denominator_type="total_births",
-                denominator=int(births[1]),
+                denominator=_count(births[1]),
                 **_interval(rate),
             )
         rows.append(row)
@@ -155,12 +145,8 @@ def _early_pdf(year, path):
     return rows
 
 
-def _sheet(book, name):
-    return book.get_sheet_by_name(name).to_python(skip_empty_area=False)
-
-
 def _phe_workbook(year, book):
-    general = _sheet(book, "Table_1")
+    general = read_sheet(book, "Table_1")
     index, main = next(
         (i, r) for i, r in enumerate(general, 1) if str(r[0]).strip().startswith("Down")
     )
@@ -185,9 +171,9 @@ def _phe_workbook(year, book):
 def _trisomies_2017(book):
     """Sum both diagnosis stages within each published area and period."""
     rows = []
-    rates = _sheet(book, "Table_17")
+    rates = read_sheet(book, "Table_17")
     for sheet, area in (("Table_11", None), ("Table_14", SEVEN_REGIONS)):
-        data = _sheet(book, sheet)
+        data = read_sheet(book, sheet)
         for col, start, end in (
             (2, 2015, 2015),
             (4, 2016, 2016),
@@ -210,7 +196,7 @@ def _trisomies_2017(book):
                     outcome,
                     "ncardrs-full-2015-17",
                     f"{sheet}!{refs}",
-                    count=sum(int(data[i - 1][col]) for i in indices),
+                    count=sum(_count(data[i - 1][col]) for i in indices),
                     area=area,
                     period_end=f"{end}-12-31",
                 )
@@ -230,8 +216,8 @@ def _trisomies_2018_2019(year, book, b_index, births):
     rows = []
     # Dedicated trisomy tables exclude partial trisomies. In 2018 outcomes are
     # tabulated only for babies with known timing of diagnosis (8 others).
-    detail = _sheet(book, "Table_10")
-    rates = _sheet(book, "Table_13")
+    detail = read_sheet(book, "Table_10")
+    rates = read_sheet(book, "Table_13")
     rate_index = next(i for i, r in enumerate(rates) if r[0] == "Down’s")
     total_index = next(i for i, r in enumerate(detail) if str(r[0]).startswith("Total"))
     for outcome, prefix in (
@@ -256,7 +242,7 @@ def _trisomies_2018_2019(year, book, b_index, births):
             outcome,
             "ncardrs-full-known-timing" if known else "ncardrs-full",
             f"Table_10!{refs}",
-            count=sum(int(detail[i][2]) for i in indices),
+            count=sum(_count(detail[i][2]) for i in indices),
         )
         rows.append(row)
         if outcome in ("total", "live_birth"):
@@ -269,7 +255,7 @@ def _trisomies_2018_2019(year, book, b_index, births):
                 row["location"] += "; " + location
             row.update(
                 denominator_type="total_births" if j == 1 else "live_births",
-                denominator=int(births[5 if j == 1 else 1]),
+                denominator=_count(births[5 if j == 1 else 1]),
                 **_interval(rates[rate_index][j]),
             )
     return rows
@@ -283,7 +269,7 @@ def _nhs_workbook(release, book):
     )
     rows = []
     for sheet in sheets:
-        data = _sheet(book, sheet)
+        data = read_sheet(book, sheet)
         columns = {str(label).strip(): i for i, label in enumerate(data[2])}
         condition = (
             "Congenital anomaly"
@@ -293,7 +279,7 @@ def _nhs_workbook(release, book):
         for line, cells in enumerate(data[3:], 4):
             if "trisomy 21" not in str(cells[columns[condition]]).lower():
                 continue
-            year = int(cells[columns["Birth year"]]) if release == 2023 else release
+            year = _count(cells[columns["Birth year"]]) if release == 2023 else release
             pairs = [
                 ("live_birth", "Number of live births"),
                 ("stillbirth", "Number of stillbirths"),
@@ -311,7 +297,7 @@ def _nhs_workbook(release, book):
                     outcome,
                     "ncardrs-including-partial",
                     f"{sheet}, row {line}, {heading}",
-                    count=0 if value == "No cases confirmed" else int(value),
+                    count=0 if value == "No cases confirmed" else _count(value),
                 )
                 if outcome in ("total", "live_birth"):
                     denom = (
@@ -330,40 +316,37 @@ def _nhs_workbook(release, book):
                         **_rates(cells[i : i + 3]),
                     )
                     if denom in columns:
-                        row["denominator"] = int(cells[columns[denom]])
+                        row["denominator"] = _count(cells[columns[denom]])
                     elif outcome == "total":
                         if release != 2020:
                             raise ValueError(
                                 f"{release} {sheet}: missing Total births column"
                             )
-                        national = _sheet(book, "Data table 2a")
+                        national = read_sheet(book, "Data table 2a")
                         if national[2][3] != "Total births (denominator)" or national[
                             13
                         ][:2] != ["All anomalies", "National"]:
                             raise ValueError(
                                 "2020 Data table 2a: unexpected national denominator labels for D14"
                             )
-                        row["denominator"] = int(national[13][3])
+                        row["denominator"] = _count(national[13][3])
                         row["location"] += "; Data table 2a!D14"
                 rows.append(row)
     return rows
 
 
 def parse_release(year: int, directory: Path) -> pd.DataFrame:
-    path = directory / FILES[year][0]
+    path = check_raw_file(directory / FILES[year][0], "ncardrs")
     if year < 2017:
         rows = _early_pdf(year, path)
     else:
-        with CalamineWorkbook.from_path(str(path)) as book:
+        with CalamineWorkbook.from_path(path) as book:
             rows = (
                 _phe_workbook(year, book) if year < 2020 else _nhs_workbook(year, book)
             )
     if not rows:
         raise ValueError(f"No Down syndrome rows found for {year}")
-    frame = pd.DataFrame(rows, columns=[c.name for c in REGISTER_COLUMNS])
-    for col in ("count", "denominator"):
-        frame[col] = frame[col].astype("Int64")
-    return frame.astype("string")
+    return register_frame(rows)
 
 
 def register_observations(data_dir: Path) -> pd.DataFrame:
@@ -380,7 +363,9 @@ def register_observations(data_dir: Path) -> pd.DataFrame:
         frame["outcome"] == "live_birth"
     )
     frame.loc[live_2020, "denominator"] = (
-        (data_dir / "extracted" / "ncardrs-2020-live-births.txt").read_text().strip()
+        (data_dir / "extracted" / "ncardrs-2020-live-births.txt")
+        .read_text(encoding="utf-8")
+        .strip()
     )
     frame.loc[live_2020, "location"] += (
         "; release page, Key facts, infant mortality paragraph"

@@ -3,11 +3,9 @@
 
 """Refresh the Northern Ireland extract from the locally held journal articles."""
 
-import json
-
 from dse_research_utils.environment.setup import init_script
 
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 from dspopulations_uk_births.sources.ni_studies import extract_local_files
 
@@ -15,10 +13,7 @@ from dspopulations_uk_births.sources.ni_studies import extract_local_files
 def main() -> None:
     init_script()
     figures = extract_local_files(RAW_DIR / "ni-studies")
-    write_text_atomically(
-        DATA_DIR / "extracted" / "ni-studies.json",
-        json.dumps(figures, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-    )
+    save_json(figures, DATA_DIR / "extracted" / "ni-studies.json", sort_keys=True)
 
 
 if __name__ == "__main__":

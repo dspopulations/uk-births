@@ -3,21 +3,26 @@
 
 """Draw Figure 2 from the paired age estimates and the two UK period contrasts."""
 
-import json
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from build_paper_results import KEY, PAPER, PERIODS, SERIES
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_period_contrasts import COMPONENTS, CONTRASTS, UNITS
-from estimate_register_adjusted_births import LINKED_YEARS, LONG_OVERLAP, PATHS, SOURCES
+from estimate_register_adjusted_births import (
+    LINKED_YEARS,
+    LONG_OVERLAP,
+    PATHS,
+    SCENARIO_COUNT,
+    SOURCES,
+)
 from matplotlib.ticker import MaxNLocator
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import save_json
 from dspopulations_uk_births.paths import resolve_output_root
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
+from dspopulations_uk_births.runs import file_hashes, project_code
 
 MEASURES = ["maternal age", "total births", "remaining ratio", "change"]
 LABELS = ["Maternal age", "Total births", "Remaining change", "Net change"]
@@ -58,9 +63,10 @@ def figure_data(ages, contrasts):
             UNITS, ["uk_per_year", "uk_prevalence_per_10000"], strict=True
         ):
             group = paired.loc[(name, unit), :].sort_index()
-            if len(group) != 33:
+            if len(group) != 1 + SCENARIO_COUNT:
                 raise ValueError(
-                    f"Expected a reference and 32 recording paths for {name}, {unit}"
+                    f"Expected a reference and {SCENARIO_COUNT} recording paths "
+                    f"for {name}, {unit}"
                 )
             for measure, period in [("earlier", earlier), ("later", later)]:
                 target = endpoints.loc[period, column].sort_index()
@@ -157,7 +163,7 @@ def plot_contributions(ax, group, unit):
         scenarios.max(),
         color=REFERENCE_COLOUR,
         linewidth=3,
-        label="Range across 32 recording scenarios",
+        label=f"Range across {SCENARIO_COUNT} recording scenarios",
     )
     ax.scatter(
         reference,
@@ -226,23 +232,21 @@ def draw_figure(periods, paired, destination):
         ncol=2,
         frameon=False,
     )
-    write_atomically(
-        destination,
-        lambda path: fig.savefig(path, format="png", dpi=200, facecolor="white"),
-    )
-    plt.close(fig)
+    save_figure(fig, destination, dpi=200)
 
 
 def main():
     init_script()
     root = resolve_output_root() / "uk-reductions"
-    files = ["maternal-ages-2015/uk-births.csv", "period-contrasts/contrasts.csv"]
-    ages, contrasts = [pd.read_csv(root / name) for name in files]
+    files = [
+        root / "maternal-ages-2015/uk-births.csv",
+        root / "period-contrasts/contrasts.csv",
+    ]
+    ages, contrasts = [pd.read_csv(path) for path in files]
     periods, paired = figure_data(ages, contrasts)
     draw_figure(periods, paired, PAPER / "figure-2.png")
-    hashes = {name: sha256_file(root / name) for name in files}
-    write_text_atomically(
-        root / "paper-figure-2-inputs.json", json.dumps(hashes, indent=2) + "\n"
+    save_json(
+        file_hashes([*files, *project_code()]), root / "paper-figure-2-inputs.json"
     )
 
 

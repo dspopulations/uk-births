@@ -10,9 +10,10 @@ from dse_research_utils.environment.setup import init_script
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.file_io import write_atomically
+from dspopulations_uk_births.file_io import save_table
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
-from dspopulations_uk_births.sources.ncardrs import FILES, check_file
+from dspopulations_uk_births.sources import check_raw_file, read_sheet, whole_number
+from dspopulations_uk_births.sources.ncardrs import FILES
 
 COLUMNS = [
     "year",
@@ -52,9 +53,7 @@ TABLES = [
 
 
 def reported_count(value: object) -> int:
-    if not isinstance(value, (float, int)) or value < 0 or int(value) != value:
-        raise ValueError(f"Expected a recorded whole count, got {value!r}")
-    return int(value)
+    return whole_number(value, "an NCARDRS outcome table")
 
 
 def empty_counts() -> dict[str, int]:
@@ -142,7 +141,7 @@ def table_5_1(path) -> dict[str, dict[str, int]]:
 def extract(folder) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return outcomes after prenatal confirmation and across all timings."""
     for release in (2015, 2017, 2018, 2019, 2020, 2021, 2022):
-        check_file(folder / FILES[release][0])
+        check_raw_file(folder / FILES[release][0], "ncardrs")
     cohorts = [
         (
             2014,
@@ -155,7 +154,7 @@ def extract(folder) -> tuple[pd.DataFrame, pd.DataFrame]:
     ]
     for release, sheet, definition in TABLES:
         with CalamineWorkbook.from_path(folder / FILES[release][0]) as book:
-            rows = book.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
+            rows = read_sheet(book, sheet)
         years = range(2015, 2018) if release == 2017 else [release]
         for index, year in enumerate(years):
             groups = timing_groups(rows, 2 + 2 * index)
@@ -182,12 +181,7 @@ def main():
         ("ncardrs-prenatal-outcomes.csv", prenatal),
         ("ncardrs-all-timing-outcomes.csv", all_timings),
     ]:
-        write_atomically(
-            DATA_DIR / "extracted" / name,
-            lambda path, frame=frame: frame.to_csv(
-                path, index=False, lineterminator="\n"
-            ),
-        )
+        save_table(frame, DATA_DIR / "extracted" / name)
 
 
 if __name__ == "__main__":

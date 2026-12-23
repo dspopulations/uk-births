@@ -7,6 +7,8 @@ __version__ = "0.1.0"
 
 PACKAGE_LIST: tuple[str, ...] = (
     "arviz",
+    "arviz-stats",
+    "dse-research-utils",
     "matplotlib",
     "numpy",
     "nutpie",
@@ -14,5 +16,6 @@ PACKAGE_LIST: tuple[str, ...] = (
     "pymc",
     "pytensor",
     "scipy",
+    "xarray",
 )
 """Packages whose versions notebooks and run manifests report."""

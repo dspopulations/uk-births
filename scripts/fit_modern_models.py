@@ -3,116 +3,80 @@
 
 """Fit the modern trend and recording models and save checked runs."""
 
-import json
-import platform
-from dataclasses import asdict
-from datetime import UTC, datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
-import pymc as pm
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import (
-    git_snapshot,
-    package_versions,
-    sha256_file,
-)
-from dse_research_utils.statistics.sampling_quality import sampling_quality
-from fit_ratio_trends import save_table
 
-from dspopulations_uk_births import PACKAGE_LIST
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
-from dspopulations_uk_births.models import modern, modern_runs
+from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
+from dspopulations_uk_births.models import fitting, modern, modern_runs
 from dspopulations_uk_births.paths import REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.runs import (
+    diagnostics_pass,
+    environment_record,
+    file_hashes,
+    run_stamp,
+)
+
+SETTINGS = fitting.SamplerSettings(
+    prior_draws=1000, tune=1200, draws=1500, target_accept=0.995, seed=241208
+)
 
 
 def fit(rows, directory, model_id, capture_sd, inputs):
     directory.mkdir(parents=True)
     save_table(rows, directory / "observations.csv")
-    seed = 241208
-    with modern.build_model(rows, model_id, capture_sd=capture_sd):
-        prior = pm.sample_prior_predictive(draws=1000, random_seed=seed, backend="c")
-        trace = pm.sample(
-            1500,
-            tune=1200,
-            chains=4,
-            cores=1,
-            random_seed=seed + 1,
-            target_accept=0.995,
-            nuts_sampler="pymc",
-            backend="c",
-            progressbar=False,
-        )
-        predictive = pm.sample_posterior_predictive(
-            trace,
-            var_names=["count"],
-            random_seed=seed + 2,
-            backend="c",
-            progressbar=False,
-        )
     variables = ["level", "slope", "bend", "extra_cv"]
     if model_id == "UKB03":
         variables += ["capture_shift", "capture_drift", "validation_share"]
-    checks = sampling_quality(trace, var_names=variables)
+    model = modern.build_model(rows, model_id, capture_sd=capture_sd)
+    drawn = fitting.sample(model, SETTINGS, variables)
     manifest = {
         "model": model_id,
         "scenario": directory.name,
         "run": directory.parent.name,
         "capture_logit_sd": capture_sd,
-        "chains": 4,
-        "tune": 1200,
-        "draws": 1500,
-        "target_accept": 0.995,
-        "sampler": "PyMC NUTS C",
-        "seeds": [seed, seed + 1, seed + 2],
-        "prior_draws": 1000,
-        "diagnostics": asdict(checks),
-        "git": asdict(git_snapshot(REPO_ROOT)),
-        "packages": package_versions(
-            [*PACKAGE_LIST, "dse-research-utils", "arviz-stats"]
-        ),
-        "python": platform.python_version(),
-        "sha256": {str(p): sha256_file(p) for p in inputs},
-        "observations_sha256": sha256_file(directory / "observations.csv"),
+        "chains": SETTINGS.chains,
+        "tune": SETTINGS.tune,
+        "draws": SETTINGS.draws,
+        "target_accept": SETTINGS.target_accept,
+        "sampler": fitting.SAMPLER,
+        "seeds": SETTINGS.seeds,
+        "prior_draws": SETTINGS.prior_draws,
+        "diagnostics": fitting.diagnostics_record(drawn.quality),
+        **environment_record(),
+        "sha256": file_hashes(inputs),
     }
-    write_text_atomically(
-        directory / "manifest.json",
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
-    )
-    if not modern_runs.diagnostics_pass(manifest["diagnostics"]):
-        raise RuntimeError(f"Failed sampler checks: {checks.summary_line()}")
-    posterior = trace.children["posterior"].dataset
-    summary = rows[["nation", "year", "recorded", "source"]].copy()
-    for name, values in [
-        ("ratio", posterior.ratio.values),
-        ("capture", posterior.capture.values),
-        ("prior_count", prior.children["prior_predictive"].dataset["count"].values),
-        (
-            "predictive_count",
-            predictive.children["posterior_predictive"].dataset["count"].values,
+    save_json(manifest, directory / "manifest.json")
+    if not diagnostics_pass(manifest["diagnostics"]):
+        raise RuntimeError(
+            f"Sampler checks failed in {directory}: {drawn.quality.summary_line()}"
+        )
+    annual = rows[["nation", "year", "recorded", "source"]].reset_index(drop=True)
+    save_table(
+        annual.join(
+            fitting.annual_quantiles(
+                {
+                    "ratio": drawn.posterior.ratio,
+                    "capture": drawn.posterior.capture,
+                    "prior_count": drawn.prior_count,
+                    "predictive_count": drawn.predictive_count,
+                },
+                ("low", "median", "high"),
+            )
         ),
-    ]:
-        for label, vector in zip(
-            ["low", "median", "high"],
-            np.quantile(values.reshape(-1, len(rows)), [0.025, 0.5, 0.975], axis=0),
-            strict=True,
-        ):
-            summary[f"{name}_{label}"] = vector
-    save_table(summary, directory / "annual.csv")
+        directory / "annual.csv",
+    )
     write_atomically(
         directory / "posterior.nc",
-        lambda dst: posterior.to_netcdf(dst, engine="h5netcdf"),
+        lambda temporary: drawn.posterior.to_netcdf(temporary, engine="h5netcdf"),
     )
-    manifest["outputs"] = {
-        name: sha256_file(directory / name)
-        for name in ("observations.csv", "annual.csv", "posterior.nc")
-    }
-    write_text_atomically(
-        directory / "manifest.json",
-        json.dumps(manifest, indent=2, allow_nan=False) + "\n",
+    outputs = ("observations.csv", "annual.csv", "posterior.nc")
+    manifest["outputs"] = file_hashes(
+        [directory / name for name in outputs], base=directory
     )
-    print(directory, checks.summary_line(), flush=True)
+    save_json(manifest, directory / "manifest.json")
+    print(directory, drawn.quality.summary_line(), flush=True)
 
 
 def main():
@@ -126,9 +90,10 @@ def main():
         Path(__file__),
         Path(modern.__file__),
         Path(modern_runs.__file__),
+        Path(fitting.__file__),
         REPO_ROOT / "uv.lock",
     ]
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    stamp = run_stamp()
     for model_id, scenario, sd in modern_runs.SCENARIOS:
         selected = modern.scenario_rows(rows, scenario)
         fit(selected, root / model_id / stamp / scenario, model_id, sd, inputs)

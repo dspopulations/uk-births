@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
 
+from dspopulations_uk_births.figures import save_figure
 from dspopulations_uk_births.plot_colours import (
     ESTIMATED_COLOUR,
     NATION_COLOURS,
@@ -74,8 +75,7 @@ def main() -> None:
         ax.grid(axis="y", visible=False)
         ax.spines[["left", "right", "top"]].set_visible(False)
         ax.tick_params(axis="y", length=0, pad=8)
-    fig.savefig(args.output, dpi=155)
-    plt.close(fig)
+    save_figure(fig, args.output, dpi=155)
 
 
 if __name__ == "__main__":

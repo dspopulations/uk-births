@@ -63,7 +63,7 @@ def test_offline_build_matches_register():
 
 def test_locally_held_papers_reproduce_extract():
     raw = DATA_DIR / "raw" / "ni-studies"
-    if not all((raw / f"{release}.pdf").exists() for release in ni_studies.SHA256):
+    if not all((raw / f"{release}.pdf").exists() for release in ni_studies.DATES):
         pytest.skip("Local copies of the four journal articles are required")
     expected = json.loads(
         (DATA_DIR / "extracted" / "ni-studies.json").read_text(encoding="utf-8")

@@ -1,7 +1,9 @@
 > [!NOTE]
-> AI-assisted analysis by Codex (GPT-6).
+> AI-assisted analysis by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Scottish annual counts that overlap validation
+
+**Update, 23 December 2026.** The paper and technical report now use a [refit with newer packages](202612231840-refit-with-pymc-6-5.md). Its values differ slightly from those below.
 
 On 8 December 2026 we repeated the recent trend analysis. The Scottish annual counts for 2019 and 2020 total 87. The validation study reports 74 routine cases among singletons from April 2019 to December 2020. The published figures do not identify the exact overlap. The fourth fit omitted both annual counts and retained the 70 matched cases, 23 enhanced-only cases and four routine-only cases. It used the same prior distributions and recording midpoints as the reference fit. [Scottish source record](../data/sources/sliccd.md) and [model description](../docs/report/models.qmd).
 

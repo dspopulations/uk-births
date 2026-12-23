@@ -4,7 +4,6 @@
 """Project births conditional on ONS fertility variants and recent fitted ratios."""
 
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
@@ -13,13 +12,18 @@ import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from extract_projection_births import COUNTRIES, VARIANTS, YEARS
-from fit_ratio_trends import save_table
 
 from dspopulations_uk_births.expected import morris_probability
-from dspopulations_uk_births.file_io import write_text_atomically
+from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.models.modern import NATIONS
-from dspopulations_uk_births.models.modern_runs import diagnostics_pass
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT, resolve_output_root
+from dspopulations_uk_births.runs import (
+    diagnostics_pass,
+    file_hashes,
+    file_label,
+    project_code,
+    read_json,
+)
 
 
 def demographics(births, weights):
@@ -116,7 +120,7 @@ def main():
         "run", type=Path, help="Checked UKB01 or UKB03 scenario directory"
     )
     directory = parser.parse_args().run
-    manifest = json.loads((directory / "manifest.json").read_text())
+    manifest = read_json(directory / "manifest.json")
     if manifest["model"] not in {"UKB01", "UKB03"}:
         raise ValueError("Expected a modern trend model run")
     if not diagnostics_pass(manifest["diagnostics"]):
@@ -151,26 +155,21 @@ def main():
         obs_file,
         model_file,
         directory / "manifest.json",
-        Path(__file__),
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-    write_text_atomically(
+    save_json(
+        {
+            "model": manifest["model"],
+            "scenario": directory.name,
+            "run": directory.parent.name,
+            "births_sha256": sha256_file(out / "births.csv"),
+            "fit_manifest_sha256": sha256_file(directory / "manifest.json"),
+            "model_run": file_label(directory),
+            "count_seed": 20261208,
+            "sha256": file_hashes(files),
+        },
         out / "manifest.json",
-        json.dumps(
-            {
-                "model": manifest["model"],
-                "scenario": directory.name,
-                "run": directory.parent.name,
-                "births_sha256": sha256_file(out / "births.csv"),
-                "fit_manifest_sha256": sha256_file(directory / "manifest.json"),
-                "model_run": str(directory),
-                "count_seed": 20261208,
-                "sha256": {str(f): sha256_file(f) for f in files},
-            },
-            indent=2,
-        )
-        + "\n",
     )
     print(out)
 

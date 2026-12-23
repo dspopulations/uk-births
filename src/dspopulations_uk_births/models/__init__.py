@@ -3,7 +3,9 @@
 
 """PyMC models of live births with Down syndrome.
 
-UKB02 estimates a shared annual trend and differences between nations.
-UKB05 estimates annual relative changes within register periods. See
-``docs/models/README.md`` for the registered and planned models.
+UKB01 and UKB03 estimate recent national ratios of actual to expected births,
+with recording fixed or uncertain. UKB02 estimates a shared annual trend and
+differences between nations. UKB05 estimates annual relative changes within
+register periods. See ``docs/models/README.md`` for the registered and planned
+models.
 """

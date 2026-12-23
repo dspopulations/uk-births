@@ -4,21 +4,21 @@
 """UK live birth scenarios using register-specific recording paths."""
 
 import itertools
-import json
 import re
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_uk_reductions import TRANSFER
-from fit_ratio_trends import save_table
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import (
+    save_json,
+    save_table,
+)
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -26,9 +26,13 @@ from dspopulations_uk_births.paths import (
     resolve_output_root,
 )
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
+from dspopulations_uk_births.runs import file_hashes, project_code
+from dspopulations_uk_births.sources import check_raw_file, read_sheet
+from dspopulations_uk_births.study import RECENT_PERIODS
 
 SOURCES = ("ndscr", "ncardrs", "sliccd", "caris", "cardriss")
 PATHS = ("improving", "declining")
+SCENARIO_COUNT = len(PATHS) ** len(SOURCES)
 SUPPLEMENT = RAW_DIR / "doidge/2020-supplement.pdf"
 NCARDRS = RAW_DIR / "ncardrs/2017-tables.ods"
 POOLED = [(1989, 1994), (1995, 1997)]
@@ -40,11 +44,7 @@ BIRTH_PERIODS = [*POOLED, *((year, year) for year in ANNUAL_YEARS)]
 
 def english_evidence():
     """Read the register count and the last two estimates in table S3 on PDF page 12."""
-    if (
-        sha256_file(SUPPLEMENT)
-        != "faf14d690e5863d48bf75342c1993210126798a1a3fdda4d092e695ae66ef03c"
-    ):
-        raise ValueError("Unexpected Doidge supplement")
+    check_raw_file(SUPPLEMENT, "doidge")
     page = PdfReader(SUPPLEMENT).pages[11].extract_text(extraction_mode="layout")
     if "Table S3" not in page or "undetected" not in page:
         raise ValueError("Expected English linkage table S3")
@@ -177,10 +177,9 @@ def english_diagnosis_adjustments(comparisons, evidence):
 
 def unknown_live_births():
     """Allocate national unknowns by timing using known outcomes in seven established regions."""
-    with CalamineWorkbook.from_path(NCARDRS) as book:
+    with CalamineWorkbook.from_path(check_raw_file(NCARDRS, "ncardrs")) as book:
         national, regions = [
-            book.get_sheet_by_name(name).to_python(skip_empty_area=False)
-            for name in ("Table_11", "Table_14")
+            read_sheet(book, name) for name in ("Table_11", "Table_14")
         ]
 
     def count(value):
@@ -365,7 +364,7 @@ def summaries(contributions):
         selected = contributions.loc[
             contributions.path.eq(contributions.source.map(choices))
         ]
-        recent_periods = ((2015, 2020), (2021, 2023))
+        recent_periods = RECENT_PERIODS
         if label == LONG_OVERLAP:
             selected = selected.loc[
                 selected.start_year.eq(2014) & selected.end_year.eq(2014)
@@ -520,11 +519,7 @@ def plot_results(result, destination, *, prevalence=False):
         "1989–97 uses diagnosis years, shown annually and pooled. Missing nations take the covered populations' actual-to-expected ratio.",
         fontsize=9,
     )
-    write_atomically(
-        destination,
-        lambda path: fig.savefig(path, format="png", dpi=160, facecolor="white"),
-    )
-    plt.close(fig)
+    save_figure(fig, destination)
 
 
 def main():
@@ -605,13 +600,10 @@ def main():
         base_file,
         births_file,
         previous_file,
-        Path(__file__),
+        *project_code(),
         REPO_ROOT / "uv.lock",
     ]
-    write_text_atomically(
-        out / "manifest.json",
-        json.dumps({str(p): sha256_file(p) for p in inputs}, indent=2) + "\n",
-    )
+    save_json(file_hashes(inputs), out / "manifest.json")
     plot_results(result, out / "uk-births.png")
     plot_results(result, out / "uk-prevalence.png", prevalence=True)
 

@@ -9,6 +9,9 @@ import pandas as pd
 from dspopulations_uk_births.schema import check_publication_order
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
+NATIONS = ("England", "Wales", "Scotland")
+"""Nations with annual register counts by date of delivery."""
+
 COMPARISON_COLUMNS = (
     "nation",
     "period_start",
@@ -152,6 +155,42 @@ def compare_births(register: pd.DataFrame, expected: pd.DataFrame) -> pd.DataFra
         pd.DataFrame(records, columns=COMPARISON_COLUMNS)
         .astype({"register_all_live_births": "Int64"})
         .sort_values(["nation", "period_start", "period_end"], ignore_index=True)
+    )
+
+
+def annual_counts(comparisons: pd.DataFrame) -> pd.DataFrame:
+    """Select one eligible observation per nation and birth year."""
+    rows = comparisons.loc[
+        comparisons.nation.isin(NATIONS)
+        & comparisons.period_type.eq("annual")
+        & comparisons.dated_by.eq("pregnancy_end")
+        & comparisons.recorded_to_expected.notna()
+    ].copy()
+    rows["year"] = rows.period_start.str[:4].astype(int)
+    if rows.duplicated(["nation", "year"]).any():
+        raise ValueError("More than one observation for a nation and year")
+    return rows.sort_values(["nation", "year"], ignore_index=True)
+
+
+def denominator_selections(rows: pd.DataFrame) -> pd.DataFrame:
+    """Document which cohorts survive each denominator sensitivity check."""
+    proxy = rows.comparison_basis.eq("registration_year_proxy")
+    delayed = proxy & rows.year.eq(2020)
+    return rows[
+        [
+            "nation",
+            "year",
+            "definition",
+            "comparison_basis",
+            "register_all_live_births",
+            "population_live_births",
+            "denominator_check",
+        ]
+    ].assign(
+        no_known_mismatch=rows.denominator_check.ne("different") & ~delayed,
+        confirmed_match=rows.denominator_check.eq("matched") & ~delayed,
+        retain_registration_proxy=(rows.denominator_check.ne("different") | proxy)
+        & ~delayed,
     )
 
 

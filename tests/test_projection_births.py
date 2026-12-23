@@ -7,15 +7,13 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from project_live_births import demographics, project
 
 from dspopulations_uk_births.models.modern import NATIONS
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
+from dspopulations_uk_births.paths import DATA_DIR
 
 
-def test_age_grid_and_matched_uk_birth_total(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from project_live_births import demographics
-
+def test_age_grid_and_matched_uk_birth_total():
     table = pd.read_csv(DATA_DIR / "extracted/ons-projected-births.csv")
     weights = pd.Series([1, 1, 1, 1], index=[14, 15, 46, 48])
     result = demographics(table, weights)
@@ -27,10 +25,7 @@ def test_age_grid_and_matched_uk_birth_total(monkeypatch):
         demographics(table.iloc[1:], weights)
 
 
-def test_transfer_weights_joint_draws_and_different_last_years(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from project_live_births import project
-
+def test_transfer_weights_joint_draws_and_different_last_years():
     names = [*NATIONS, "Northern Ireland"]
     index = pd.MultiIndex.from_tuples(
         [("principal", 2027, n) for n in names], names=["variant", "year", "nation"]

@@ -9,8 +9,8 @@ Two tables in ``data/`` hold the study's data:
   as each source published them. A row covers one release, nation, area,
   period, maternal-age band, outcome and case definition, and holds either
   the figure the source reported or the source's own estimate.
-- ``births-by-mother-age.csv``: all births by nation, calendar year and
-  mother's age, the denominators for expected births.
+- ``births-by-mother-age.csv``: all births by nation, year of birth or
+  registration, and mother's age. Expected births are calculated from them.
 
 Each row names the release it came from. A restated figure is a new row with
 its own release and vintage, so every published version stays in the data.
@@ -542,6 +542,23 @@ def check_births_by_mother_age(frame: pd.DataFrame) -> list[str]:
     _check_unique(frame, _BIRTHS_KEY, parsed, problems)
     _check_one_date_per_release(frame, problems)
     return problems
+
+
+def register_frame(rows: Iterable[object]) -> pd.DataFrame:
+    """Return register rows as text, in the schema's column order."""
+    return _text_frame(rows, REGISTER_COLUMNS)
+
+
+def births_frame(rows: Iterable[object]) -> pd.DataFrame:
+    """Return maternal-age birth rows as text, in the schema's column order."""
+    return _text_frame(rows, BIRTHS_COLUMNS)
+
+
+def _text_frame(rows: Iterable[object], columns: Sequence[Column]) -> pd.DataFrame:
+    # Object columns keep a whole count beside a missing value as "10", not "10.0".
+    return pd.DataFrame(
+        list(rows), columns=[column.name for column in columns], dtype="object"
+    ).astype("string")
 
 
 def read_table(path: Path) -> pd.DataFrame:

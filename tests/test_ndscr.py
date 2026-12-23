@@ -1,8 +1,6 @@
 # Copyright (c) 2026 Down Syndrome Education International and contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import hashlib
-
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 from dspopulations_uk_births.schema import REGISTER_FILE, read_table
 from dspopulations_uk_births.sources.ndscr import parse_bmj_2009
@@ -11,9 +9,6 @@ RAW_FILE = RAW_DIR / "ndscr" / "PMC2767483.xml"
 
 
 def test_bmj_table_1():
-    assert hashlib.sha256(RAW_FILE.read_bytes()).hexdigest() == (
-        "7e351370b99eea0874474779e0146619c2343a36c7c29d03b34310833841a06f"
-    )
     frame = parse_bmj_2009(RAW_FILE)
     counts = frame.pivot(
         index=["period_start", "period_end"],

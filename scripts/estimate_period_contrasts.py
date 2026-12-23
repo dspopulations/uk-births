@@ -4,30 +4,30 @@
 """Decompose changes in UK annual births and pooled live birth prevalence."""
 
 import itertools
-import json
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from check_threshold_age_evidence import (
-    EARLY_AGES,
-    EARLY_TOTALS,
-    SCOTTISH,
-    WELSH,
-    evidence_exposures,
-    published_bounds,
-)
 from dse_research_utils.environment.setup import init_script
-from dse_research_utils.metadata.provenance import sha256_file
 from estimate_register_adjusted_births import PATHS, SOURCES
-from estimate_uk_reductions import EW
-from fit_ratio_trends import save_table
 
-from dspopulations_uk_births.annual_expected import annual_age_profiles
+from dspopulations_uk_births.age_evidence import (
+    WORKBOOKS,
+    evidence_exposures,
+    evidence_scenarios,
+)
+from dspopulations_uk_births.annual_expected import (
+    ALLOCATIONS,
+    annual_age_profiles,
+    workbooks,
+)
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.expected import morris_probability
-from dspopulations_uk_births.file_io import write_atomically, write_text_atomically
-from dspopulations_uk_births.models.ukb05 import annual_counts
+from dspopulations_uk_births.figures import save_figure
+from dspopulations_uk_births.file_io import (
+    save_json,
+    save_table,
+)
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -37,8 +37,14 @@ from dspopulations_uk_births.paths import (
 from dspopulations_uk_births.plot_colours import ESTIMATED_COLOUR, REFERENCE_COLOUR
 from dspopulations_uk_births.register_age import SHAPES
 from dspopulations_uk_births.revisions import original_counts
+from dspopulations_uk_births.runs import file_hashes, project_code
+from dspopulations_uk_births.sources.ons import COMBINED
+from dspopulations_uk_births.study import RECENT_PERIODS
 
-PERIODS = ((1989, 1994), (2015, 2020), (2021, 2023))
+PERIODS = ((1989, 1994), *RECENT_PERIODS)
+# Prevalence per 10,000 and its plausible range for 1998 to 2013, from Doidge et al.
+# The source record still needs the page.
+DOIDGE_PREVALENCE = {"lower": 11.6, "central": 12.3, "upper": 12.7}
 CONTRASTS = (("long", PERIODS[0], PERIODS[1]), ("recent", PERIODS[1], PERIODS[2]))
 COMPONENTS = ("total births", "maternal age", "remaining ratio")
 UNITS = ("births per year", "per 10000 live births")
@@ -91,11 +97,13 @@ def age_tables(births, allocation):
     national = pd.DataFrame(
         rows, columns=["year", "nation", "births", "age_expected", "older_expected"]
     )
-    combined = national.loc[national.nation.eq(EW)].set_index("year").age_expected
-    target = national.loc[~(national.nation.eq(EW) & national.year.ge(1993))].copy()
+    combined = national.loc[national.nation.eq(COMBINED)].set_index("year").age_expected
+    target = national.loc[
+        ~(national.nation.eq(COMBINED) & national.year.ge(1993))
+    ].copy()
     target.loc[
         target.year.le(1994) & target.nation.isin(["England", "Wales"]), "nation"
-    ] = EW
+    ] = COMBINED
     return target.groupby(["year", "nation"], as_index=False).sum(), combined
 
 
@@ -109,7 +117,7 @@ def period_factors(
         raise ValueError(f"Incomplete period {period}")
     group["block"] = start if end <= 1994 else group.year
     group["geography"] = (
-        group.nation.replace({"England": EW, "Wales": EW})
+        group.nation.replace({"England": COMBINED, "Wales": COMBINED})
         if combine_ew
         else group.nation
     )
@@ -233,19 +241,10 @@ def draw_corrections(cells, outcomes, rng, validation):
 
 def alternative_ages(births, annual, cells):
     """Change age-band weights or the register's age distribution under published bounds."""
-    bounds = published_bounds().reset_index()
-    bounds["published_low"] = bounds.older_low / bounds.published_live
-    bounds["published_high"] = bounds.older_high / bounds.published_live
-    allocations = ("standard", "scotland-nearby", "scotland-pooled")
-    evidence = pd.concat(
-        [
-            bounds.assign(allocation=a, shape=s)
-            for a, s in itertools.product(allocations, SHAPES)
-        ]
-    )
-    for allocation, welsh, lookup in evidence_exposures(evidence, births, annual):
-        if welsh != "national":
-            continue
+    evidence = evidence_scenarios(ALLOCATIONS)
+    for allocation, _, lookup in evidence_exposures(
+        evidence, births, annual, welsh_2015=["national"]
+    ):
         national, combined = age_tables(births, allocation)
         base = cells.drop(columns=["births", "age_expected", "older_expected"]).merge(
             national, on=["year", "nation"], validate="one_to_one"
@@ -254,7 +253,7 @@ def alternative_ages(births, annual, cells):
             base[["year", "nation"]], cells[["year", "nation"]]
         )
         base["expected"] = base.age_expected
-        old = base.nation.eq(EW)
+        old = base.nation.eq(COMBINED)
         base.loc[old, "register_expected"] = base.loc[old, "year"].map(combined)
         settings = [("all-ages", 0.5, 0.5)]
         if allocation == "standard":
@@ -355,10 +354,7 @@ def plot(results, path):
         ncol=2,
         frameon=False,
     )
-    write_atomically(
-        path, lambda p: fig.savefig(p, format="png", dpi=170, facecolor="white")
-    )
-    plt.close(fig)
+    save_figure(fig, path, dpi=170)
 
 
 def main():
@@ -433,9 +429,11 @@ def main():
     check_endpoints(add(cells, corrected, "reference", "reference"), "reference")
     # Doidge gives an overall plausibility range for 1998–2013, not limits for
     # 1989–94. Test transferring its relative width to the historical correction.
-    for name, prevalence in (("lower", 11.6), ("upper", 12.7)):
+    for name in ("lower", "upper"):
         scaled = corrected.copy()
-        scaled[cells.source.eq("ndscr")] *= prevalence / 12.3
+        scaled[cells.source.eq("ndscr")] *= (
+            DOIDGE_PREVALENCE[name] / DOIDGE_PREVALENCE["central"]
+        )
         add(
             cells,
             scaled,
@@ -571,34 +569,21 @@ def main():
         age_file,
         comparison_file,
         register_file,
-        Path(__file__),
         DATA_DIR / "extracted/morris-2005.csv",
-        WELSH,
-        EARLY_TOTALS,
-        EARLY_AGES,
-        SCOTTISH,
-        RAW_DIR / "ons/ons-registrations-2025-v2.xlsx",
-        RAW_DIR / "nrs/nrs-births-2025.xlsx",
-        REPO_ROOT / "scripts/check_threshold_age_evidence.py",
-        REPO_ROOT / "src/dspopulations_uk_births/annual_expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/expected.py",
-        REPO_ROOT / "src/dspopulations_uk_births/register_age.py",
-        REPO_ROOT / "src/dspopulations_uk_births/revisions.py",
+        *WORKBOOKS,
+        *workbooks(RAW_DIR),
+        *project_code(),
         REPO_ROOT / "uv.lock",
         root / "manifest.json",
         directory / "manifest.json",
     ]
-    write_text_atomically(
+    save_json(
+        {
+            "seed": SEED,
+            "replicates": DRAWS,
+            "sha256": file_hashes(files),
+        },
         out / "manifest.json",
-        json.dumps(
-            {
-                "seed": SEED,
-                "replicates": DRAWS,
-                "sha256": {str(p): sha256_file(p) for p in files},
-            },
-            indent=2,
-        )
-        + "\n",
     )
 
 

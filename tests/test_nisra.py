@@ -3,8 +3,6 @@
 
 """Check NISRA release coverage, age limits and agreement across the workbooks."""
 
-import hashlib
-
 import pandas as pd
 import pytest
 
@@ -22,11 +20,6 @@ def test_workbooks_reproduce_northern_ireland_rows(counts):
     table = read_table(DATA_DIR / BIRTHS_FILE)
     observed = table[table.nation == "Northern Ireland"].reset_index(drop=True)
     pd.testing.assert_frame_equal(counts, observed)
-    source = (DATA_DIR / "sources" / "nisra.md").read_text().splitlines()
-    for release in counts.release.unique():
-        path = DATA_DIR / "raw" / "nisra" / f"{release}.xlsx"
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        assert any(path.name in line and digest in line for line in source)
 
 
 def test_annual_coverage_single_ages_and_open_band(counts):
