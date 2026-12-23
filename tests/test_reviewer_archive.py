@@ -8,11 +8,13 @@ import sys
 from io import BytesIO
 from zipfile import ZipFile
 
+import package_reviewer_archive as archive
 import pytest
 from dse_research_utils.metadata.provenance import sha256_file
+from package_reviewer_archive import archive_input_name
+from record_reviewer_render import record
 
 from dspopulations_uk_births.models.modern_runs import SCENARIOS, diagnostics_pass
-from dspopulations_uk_births.paths import REPO_ROOT
 
 STAMP = "20261208T101010123456Z"
 CHECKS = dict(
@@ -51,10 +53,6 @@ def test_reject_incomplete_or_failed_sampler_checks(field, value):
 
 @pytest.fixture
 def publication(tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    import package_reviewer_archive as archive
-    from record_reviewer_render import record
-
     output = tmp_path / "analyses"
     render = tmp_path / "checkout/output"
     for subdir, names in archive.HISTORICAL.items():
@@ -178,10 +176,7 @@ def publication(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "prefix", ["../separate-analysis/", "/previous/location/", "D:\\archive\\"]
 )
-def test_relocated_manifest_inputs(monkeypatch, prefix):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from package_reviewer_archive import archive_input_name
-
+def test_relocated_manifest_inputs(prefix):
     suffix = "uk-reductions/register-completeness/recording-paths.csv"
     assert archive_input_name(prefix + suffix, "manifest.json") == "output/" + suffix
 
@@ -233,7 +228,6 @@ def test_reject_incomplete_or_mismatched_archive(publication, fault, message):
 
 def test_partial_render_cannot_certify_other_editions(publication):
     archive, output, render = publication
-    from record_reviewer_render import record
 
     project = render.parent / "docs/paper"
     paper = render / "paper"
@@ -254,7 +248,6 @@ def test_report_must_include_referenced_assets_even_with_new_receipt(
     publication, missing
 ):
     archive, output, render = publication
-    from record_reviewer_render import record
 
     report = render / "report"
     chapter = report / "models.html"

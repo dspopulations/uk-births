@@ -57,6 +57,7 @@ packages = ["src/dspopulations_uk_births"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"] # tests import the scripts by module name
 addopts = "-q -m 'not slow'"
 markers = [
   "slow: tests that fit a Bayesian model with enough draws to check posterior quality or parameter recovery (run with `pytest -m slow`)",

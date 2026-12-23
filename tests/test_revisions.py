@@ -6,6 +6,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from summarise_ratio_revisions import revision_weights
 
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR
@@ -54,10 +55,7 @@ def test_comparable_vintages_keep_population_and_case_definition_fixed():
     assert (matched.revision.eq(0)).sum() == 14
 
 
-def test_revision_weights_require_support_across_draws(monkeypatch):
-    monkeypatch.syspath_prepend(str(DATA_DIR.parent / "scripts"))
-    from summarise_ratio_revisions import revision_weights
-
+def test_revision_weights_require_support_across_draws():
     weights, ess = revision_weights(np.zeros((2, 15)), "uniform")
     np.testing.assert_array_equal(weights, 1)
     assert ess == pytest.approx(30)

@@ -3,10 +3,12 @@
 
 """Check the different case populations used in Figure 3."""
 
+import extract_prenatal_outcomes
 import pandas as pd
 import pytest
+from build_paper_figure_3 import OUTCOMES, figure_data
 
-from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 from dspopulations_uk_births.sources.ncardrs import FILES
 
 # The 2018 layout: an overall total, then timing groups with outcome rows.
@@ -29,17 +31,11 @@ TABLE_2018: list[list[str | float]] = [
 
 
 @pytest.fixture
-def extraction(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    import extract_prenatal_outcomes
-
+def extraction():
     return extract_prenatal_outcomes
 
 
-def test_figure_3_keeps_each_case_population(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from build_paper_figure_3 import OUTCOMES, figure_data
-
+def test_figure_3_keeps_each_case_population():
     early, england, england_all, scotland = figure_data()
     assert early.year.tolist() == list(range(1989, 2014))
     assert tuple(early[["prenatal", "total"]].sum()) == (21134, 37379)

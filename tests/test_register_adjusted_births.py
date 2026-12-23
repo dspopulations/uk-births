@@ -3,15 +3,23 @@
 
 """Check published recording factors and imputation of early English outcomes."""
 
+import pandas as pd
 import pytest
+from estimate_register_adjusted_births import (
+    LONG_OVERLAP,
+    english_diagnosis_adjustments,
+    english_evidence,
+    make_paths,
+    period_contributions,
+    recording,
+    unknown_live_births,
+    with_prevalence,
+)
 
 from dspopulations_uk_births.paths import REPO_ROOT
 
 
-def test_validation_rates_and_register_changes(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import english_evidence, recording
-
+def test_validation_rates_and_register_changes():
     evidence = english_evidence()
     # Doidge table S3, penultimate column, before the allowance for unseen cases.
     assert evidence.loc[2011:2013, "linked_before_undetected"].tolist() == [
@@ -33,22 +41,14 @@ def test_validation_rates_and_register_changes(monkeypatch):
     ] == pytest.approx(0.85)
 
 
-def test_impute_outcomes_within_diagnosis_stage(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import unknown_live_births
-
+def test_impute_outcomes_within_diagnosis_stage():
     outcomes = unknown_live_births()
     assert outcomes.national_unknown.sum() == 815
     result = outcomes.loc[outcomes.year.eq(2015)].imputed_live.sum()
     assert result == pytest.approx(195 * 44 / 503 + 6 * 312 / 352)
 
 
-def test_prevalence_uses_one_england_wales_total_and_pools_births(monkeypatch):
-    import pandas as pd
-
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import with_prevalence
-
+def test_prevalence_uses_one_england_wales_total_and_pools_births():
     births = pd.DataFrame(
         [
             (1992, "England and Wales", 80),
@@ -76,16 +76,7 @@ def test_prevalence_uses_one_england_wales_total_and_pools_births(monkeypatch):
         )
 
 
-def test_annual_transfer_uses_english_linkage_once_and_adjusts_scotland(monkeypatch):
-    import pandas as pd
-
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import (
-        english_evidence,
-        make_paths,
-        period_contributions,
-    )
-
+def test_annual_transfer_uses_english_linkage_once_and_adjusts_scotland():
     # Use unequal national and register expectations for Scotland. England
     # contributes its published total directly and the missing nations share
     # the covered populations' joint ratio, weighted by their expectations.
@@ -119,16 +110,7 @@ def test_annual_transfer_uses_english_linkage_once_and_adjusts_scotland(monkeypa
     assert parts.uk_contribution.sum() == pytest.approx((702 + 60) * (1120 + 90) / 1120)
 
 
-def test_english_diagnosis_year_adjustment_uses_pooled_totals(monkeypatch):
-    import pandas as pd
-
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import (
-        LONG_OVERLAP,
-        english_diagnosis_adjustments,
-        english_evidence,
-    )
-
+def test_english_diagnosis_year_adjustment_uses_pooled_totals():
     comparisons = pd.read_csv(REPO_ROOT / "data/recorded-to-expected.csv")
     evidence = english_evidence()
     english, adjustments = english_diagnosis_adjustments(comparisons, evidence)
@@ -153,12 +135,7 @@ def test_english_diagnosis_year_adjustment_uses_pooled_totals(monkeypatch):
         english_diagnosis_adjustments(missing, evidence)
 
 
-def test_fixed_recording_comparison_omits_all_of_2014(monkeypatch):
-    import pandas as pd
-
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import LONG_OVERLAP, make_paths
-
+def test_fixed_recording_comparison_omits_all_of_2014():
     covered = pd.DataFrame(
         [
             ("ncardrs", "ncardrs-cytogenetic-diagnosis", 2014, 671),

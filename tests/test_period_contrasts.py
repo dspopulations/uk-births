@@ -5,14 +5,10 @@
 
 import numpy as np
 import pandas as pd
+from estimate_period_contrasts import decompose, period_factors
 
-from dspopulations_uk_births.paths import REPO_ROOT
 
-
-def test_equal_order_weights_and_rate_denominator(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_period_contrasts import decompose
-
+def test_equal_order_weights_and_rate_denominator():
     # One geography, with all three factors changing. For the total-birth
     # contribution, the two mixed products each appear in one of six orders.
     b0, e0, r0 = 1000, 0.002, 0.6
@@ -32,10 +28,7 @@ def test_equal_order_weights_and_rate_denominator(monkeypatch):
     np.testing.assert_allclose(result[4:6], 0)
 
 
-def test_missing_nation_inherits_one_pooled_historical_ratio(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_period_contrasts import period_factors
-
+def test_missing_nation_inherits_one_pooled_historical_ratio():
     data = pd.DataFrame(
         {
             "year": [1989, 1989, 1990, 1990],

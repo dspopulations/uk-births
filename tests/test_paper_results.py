@@ -6,16 +6,15 @@
 from hashlib import sha256
 from pathlib import Path
 
+import build_paper_results
 import pandas as pd
+from estimate_register_adjusted_births import english_evidence
 
 from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
 
 
 def test_input_checksums_identify_the_selected_run(tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    import build_paper_results
-
     checkout = tmp_path / "checkout"
     checkout.mkdir()
     monkeypatch.chdir(checkout)
@@ -51,10 +50,7 @@ def table_entries(filename, *, sensitivity=False):
         yield (int(years[0]), int(years[-1])), cells
 
 
-def test_tables_against_national_totals_and_selected_registers(monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO_ROOT / "scripts"))
-    from estimate_register_adjusted_births import english_evidence
-
+def test_tables_against_national_totals_and_selected_registers():
     linkage = english_evidence().reset_index().assign(nation="England")
     births = pd.read_csv(DATA_DIR / "expected-live-births.csv")
     # Use the combined series only until separate resident birth totals are available.
