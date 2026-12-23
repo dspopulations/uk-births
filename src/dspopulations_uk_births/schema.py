@@ -544,6 +544,23 @@ def check_births_by_mother_age(frame: pd.DataFrame) -> list[str]:
     return problems
 
 
+def register_frame(rows: Iterable[object]) -> pd.DataFrame:
+    """Return register rows as text, in the schema's column order."""
+    return _text_frame(rows, REGISTER_COLUMNS)
+
+
+def births_frame(rows: Iterable[object]) -> pd.DataFrame:
+    """Return maternal-age birth rows as text, in the schema's column order."""
+    return _text_frame(rows, BIRTHS_COLUMNS)
+
+
+def _text_frame(rows: Iterable[object], columns: Sequence[Column]) -> pd.DataFrame:
+    # Object columns keep a whole count beside a missing value as "10", not "10.0".
+    return pd.DataFrame(
+        list(rows), columns=[column.name for column in columns], dtype="object"
+    ).astype("string")
+
+
 def read_table(path: Path) -> pd.DataFrame:
     """Read a tidy table as text, with blank cells as missing values.
 

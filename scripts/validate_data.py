@@ -3,8 +3,7 @@
 
 """Check the tidy tables in data/ against the schema.
 
-Exits with status 1 if any table has a problem. A table that does not exist yet
-is skipped.
+Exits with status 1 if a table is missing or has a problem.
 """
 
 from __future__ import annotations
@@ -16,7 +15,11 @@ from pathlib import Path
 from dse_research_utils.environment.setup import init_script
 
 from dspopulations_uk_births.paths import DATA_DIR
-from dspopulations_uk_births.schema import validate_data_dir
+from dspopulations_uk_births.schema import (
+    BIRTHS_FILE,
+    REGISTER_FILE,
+    validate_data_dir,
+)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -31,11 +34,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     init_script()
 
     results = validate_data_dir(args.data_dir)
-    if not results:
-        print(f"No tidy tables in {args.data_dir} yet.")
-        return 0
+    missing = [name for name in (REGISTER_FILE, BIRTHS_FILE) if name not in results]
+    for name in missing:
+        print(f"{name}: missing from {args.data_dir}")
 
-    failed = False
+    failed = bool(missing)
     for name, problems in results.items():
         if problems:
             failed = True

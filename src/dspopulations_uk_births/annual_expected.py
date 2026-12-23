@@ -13,6 +13,7 @@ from python_calamine import CalamineWorkbook
 
 from dspopulations_uk_births.expected import expected_births, morris_probability
 from dspopulations_uk_births.schema import check_publication_order
+from dspopulations_uk_births.sources import check_raw_file, read_sheet, whole_number
 from dspopulations_uk_births.sources.ons import COMBINED
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
@@ -26,15 +27,14 @@ END = "mother_age_high"
 def _whole_number(value: object) -> int:
     if isinstance(value, str):
         return int(value.replace(",", ""))
-    if isinstance(value, (int, float)) and value >= 0 and value == int(value):
-        return int(value)
-    raise ValueError(f"Expected a whole number in the published table, found {value!r}")
+    return whole_number(value, "a published birth table")
 
 
 def _ons_summary(raw: Path) -> pd.DataFrame:
     """Table 6, column G. Select all registration types and all ages of father."""
-    with CalamineWorkbook.from_path(raw / "ons" / f"{ONS}.xlsx") as book:
-        table = book.get_sheet_by_name("Table_6").to_python(skip_empty_area=False)
+    path = check_raw_file(raw / "ons" / f"{ONS}.xlsx", "ons")
+    with CalamineWorkbook.from_path(path) as book:
+        table = read_sheet(book, "Table_6")
     if table[5][6] != "Number of Live births":
         raise ValueError("Unexpected live birth column in ONS table 6")
     records = []
@@ -64,8 +64,9 @@ def _ons_summary(raw: Path) -> pd.DataFrame:
 
 
 def _scottish_totals(raw: Path) -> dict[int, int]:
-    with CalamineWorkbook.from_path(raw / "nrs" / f"{NRS}.xlsx") as book:
-        table = book.get_sheet_by_name("Table_BT.02").to_python(skip_empty_area=False)
+    path = check_raw_file(raw / "nrs" / f"{NRS}.xlsx", "nrs")
+    with CalamineWorkbook.from_path(path) as book:
+        table = read_sheet(book, "Table_BT.02")
     total = next(row for row in table if row[0] == "All")
     return {
         _whole_number(year): _whole_number(value)

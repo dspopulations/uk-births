@@ -1,12 +1,9 @@
 # Copyright (c) 2026 Down Syndrome Education International and contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import hashlib
-import re
-
 import pytest
 
-from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, SOURCES_DIR
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
 from dspopulations_uk_births.schema import REGISTER_FILE, read_table
 from dspopulations_uk_births.sources.ncardrs import (
     FILES,
@@ -32,13 +29,6 @@ def test_tracked_ncardrs_rows_match_the_sources(observations):
         f"ncardrs-{year}" for year in range(2015, 2024)
     }
     assert set(observations.dated_by) == {"pregnancy_end", "diagnosis"}
-    source = (SOURCES_DIR / "ncardrs.md").read_text(encoding="utf-8")
-    for name, digest in re.findall(
-        r"\[([\w.-]+)\]\(https?://[^)]+\)[^|]*\|\s*`([\da-f]{64})`", source
-    ):
-        path = RAW_DIR / "ncardrs" / name
-        if path.exists():
-            assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
 
 
 @pytest.mark.parametrize("year", LOCAL_ONLY)
@@ -147,7 +137,7 @@ def test_restatement_keeps_every_cohort_and_original(observations):
 def test_total_births_fallback_only_accepts_labelled_2020_cell(year, monkeypatch):
     from dspopulations_uk_births.sources import ncardrs
 
-    sheet = ncardrs._sheet
+    sheet = ncardrs.read_sheet
 
     def altered(book, name):
         rows = sheet(book, name)
@@ -157,7 +147,7 @@ def test_total_births_fallback_only_accepts_labelled_2020_cell(year, monkeypatch
             rows[2][rows[2].index("Total births")] = "Other births"
         return rows
 
-    monkeypatch.setattr(ncardrs, "_sheet", altered)
+    monkeypatch.setattr(ncardrs, "read_sheet", altered)
     message = (
         "national denominator labels" if year == 2020 else "missing Total births column"
     )

@@ -3,7 +3,6 @@
 
 """Recorded live births in published Northern Ireland clinical and register studies."""
 
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -11,14 +10,9 @@ from pathlib import Path
 import pandas as pd
 from pypdf import PdfReader
 
-from dspopulations_uk_births.schema import REGISTER_COLUMNS
+from dspopulations_uk_births.schema import register_frame
+from dspopulations_uk_births.sources import check_raw_file
 
-SHA256 = {
-    "little-1989": "f56974b55c3daf91dc482ce551e93c18f19f2d17b09f5bdf4af54f3ff0250d24",
-    "tubman-1991": "cbaa9140fa889a68a4bfd6b86e986df7dbe61cdddbbeb0ac95f2745613736113",
-    "dean-2000": "be9b11a7be74b627670480ec9b5552df773e3927b6395009be19269f408e4605",
-    "devlin-2004-05": "666b26a1dfcf2c69f9711ebf7b6041338c5ca75fc20888980a51315afd4e48fc",
-}
 DATES = {
     "little-1989": "1989-04",
     "tubman-1991": "1991-06-15",
@@ -28,10 +22,7 @@ DATES = {
 
 
 def _pdf(raw: Path, release: str) -> PdfReader:
-    path = raw / f"{release}.pdf"
-    if hashlib.sha256(path.read_bytes()).hexdigest() != SHA256[release]:
-        raise ValueError(f"Checksum mismatch for {path.name}")
-    return PdfReader(path)
+    return PdfReader(check_raw_file(raw / f"{release}.pdf", "ni-studies"))
 
 
 def _number(text: str, pattern: str) -> str:
@@ -208,6 +199,4 @@ def register_observations(data_dir: Path) -> pd.DataFrame:
     rows = json.loads(
         (data_dir / "extracted" / "ni-studies.json").read_text(encoding="utf-8")
     )
-    return pd.DataFrame(
-        rows, columns=[column.name for column in REGISTER_COLUMNS], dtype="string"
-    )
+    return register_frame(rows)

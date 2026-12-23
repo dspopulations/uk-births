@@ -10,8 +10,13 @@ from pathlib import Path
 import pandas as pd
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.schema import REGISTER_COLUMNS
-from dspopulations_uk_births.sources import excel_column_name
+from dspopulations_uk_births.schema import register_frame
+from dspopulations_uk_births.sources import (
+    check_raw_file,
+    excel_column_name,
+    read_sheet,
+    whole_number,
+)
 
 # Publication date, first and last calendar years of pregnancy end, sheet name.
 # The first two editions have one sheet per calendar year.
@@ -43,7 +48,7 @@ _LABELS = {
 def _sheet_counts(
     workbook: CalamineWorkbook, sheet: str, path: Path
 ) -> Iterator[tuple[int, str, str, str | None]]:
-    rows = workbook.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
+    rows = read_sheet(workbook, sheet)
     denominators = {}
     denom_col = None
     if sheet.isdecimal():
@@ -67,17 +72,17 @@ def _sheet_counts(
         label_col, count_col = 2, 3
         count_header = rows[0][count_col]
         tab = "Live and Stillbirths"
-        totals = workbook.get_sheet_by_name(tab).to_python(skip_empty_area=False)
+        totals = read_sheet(workbook, tab)
         if [str(c).strip() for c in totals[0][1:3]] != [
             "Year",
             "Number of live births",
         ]:
             raise ValueError(f"{tab}: unexpected denominator headers")
         for i, r in enumerate(totals[1:], 2):
-            y = r[1]
-            if not isinstance(y, (int, float)) or int(y) != y or int(y) in denominators:
-                raise ValueError(f"{tab}!B{i}: invalid or repeated denominator year")
-            denominators[int(y)] = (r[2], f"{tab}!C{i}")
+            year = whole_number(r[1], f"{tab}!B{i}")
+            if year in denominators:
+                raise ValueError(f"{tab}!B{i}: repeated denominator year")
+            denominators[year] = (r[2], f"{tab}!C{i}")
     else:
         header = next(
             (row for row in rows if row and row[0] == "Year pregnancy ended"), None
@@ -99,13 +104,12 @@ def _sheet_counts(
     for line, row in enumerate(rows, start=1):
         if str(row[label_col]).lstrip(" -") not in _LABELS:
             continue
-        count = row[count_col]
-        if not isinstance(count, (int, float)) or count < 0 or int(count) != count:
-            raise ValueError(f"{sheet} row {line}: expected a whole live birth count")
-        value = int(sheet) if sheet.isdecimal() else row[0]
-        if not isinstance(value, (float, int)) or int(value) != value:
-            raise ValueError(f"{sheet} row {line}: invalid year of pregnancy end")
-        year = int(value)
+        count = whole_number(row[count_col], f"{sheet} row {line}, live births")
+        year = (
+            int(sheet)
+            if sheet.isdecimal()
+            else whole_number(row[0], f"{sheet} row {line}, year of pregnancy end")
+        )
         column = excel_column_name(count_col + 1)
         location = f"{sheet}!{column}{line}"
         total, cell = (
@@ -119,19 +123,15 @@ def _sheet_counts(
                 f"{sheet}!{excel_column_name(denom_col + 1)}{line}",
             )
         if total is not None:
-            if (
-                not isinstance(total, (float, int))
-                or int(total) != total
-                or total < count
-                or total <= 0
-            ):
+            total = whole_number(total, f"{cell}, live birth denominator")
+            if total == 0 or total < count:
                 raise ValueError(f"{cell}: invalid live birth denominator")
             location += f"; {cell}"
         yield (
             year,
-            str(int(count)),
+            str(count),
             location,
-            str(int(total)) if total is not None else None,
+            str(total) if total is not None else None,
         )
 
 
@@ -142,7 +142,7 @@ def register_observations(data_dir: Path) -> pd.DataFrame:
         seen = set()
         for published, first, last, sheet in releases:
             path = data_dir / "raw" / source / f"{published}.xlsx"
-            with CalamineWorkbook.from_path(str(path)) as workbook:
+            with CalamineWorkbook.from_path(check_raw_file(path, source)) as workbook:
                 sheets = (
                     [sheet]
                     if sheet
@@ -176,8 +176,4 @@ def register_observations(data_dir: Path) -> pd.DataFrame:
                     }
                 )
                 seen.add(year)
-    return pd.DataFrame(
-        observations,
-        columns=[column.name for column in REGISTER_COLUMNS],
-        dtype="string",
-    )
+    return register_frame(observations)

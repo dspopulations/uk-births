@@ -3,8 +3,6 @@
 
 """Check Scottish age detail, registration totals and cell references."""
 
-import hashlib
-
 import pandas as pd
 import pytest
 
@@ -19,12 +17,8 @@ def counts():
 
 
 def test_workbooks_reproduce_scottish_rows(counts):
-    source_record = (DATA_DIR / "sources" / "nrs.md").read_text().splitlines()
     for edition, *_ in RELEASES:
         release = f"nrs-births-{edition}"
-        path = DATA_DIR / "raw" / "nrs" / f"{release}.xlsx"
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        assert any(path.name in line and digest in line for line in source_record)
         assert set(counts[counts.release == release].year) == set(
             map(str, range(1989, edition + 1))
         )

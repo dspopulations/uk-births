@@ -3,7 +3,6 @@
 
 """Welsh CARIS live birth counts by the period printed in each release."""
 
-import hashlib
 import json
 import os
 import re
@@ -17,8 +16,13 @@ import pandas as pd
 from pypdf import PdfReader
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.schema import REGISTER_COLUMNS
-from dspopulations_uk_births.sources import excel_column_name
+from dspopulations_uk_births.schema import register_frame
+from dspopulations_uk_births.sources import (
+    check_raw_file,
+    excel_column_name,
+    read_sheet,
+    whole_number,
+)
 
 # The release identifier follows the publication year, including for the early
 # reviews whose title and original filename do not give the same year.
@@ -35,25 +39,6 @@ PUBLICATIONS = {
     2023: ("2023-11-13", 2022, "caris-q90"),
     2024: ("2024-11-11", 2023, "caris-q90"),
     2025: ("2025-11-10", 2024, "caris-q90"),
-}
-
-SHA256 = {
-    "tables-2024-web-copy.xlsx": "c3c8960ffcfc061b3ea5345735065b1d5c98c07954fc26447552b8bc161bfd81",
-    "tables-2021-first.xlsx": "db44093fdfa256ba39d64ab8493be4ce720f1c235107d59bc5ce9a1c0b3a3634",
-    "annual-meeting-2018.pptx": "b3a07efc2a6707b0b75d79f88a4d19edaefde5f7f598a75455bf13c91f4f98bb",
-    "screening-2022.pdf": "8f332e1c7cf5b48319c0e3ae9cc3c64e87d61fcf37c307a2a8413157aacd6db5",
-    "review-2000-down-syndrome.pdf": "94ae85060817e2c3c789db1deccbe07328115c65bd032a6828570b28c0204019",
-    "tables-2006.xls": "b42381ff0c450658577491d4645b7d95d8c0196fa6635a80197531862fec21e6",
-    "review-2008.pdf": "6bd5e781d9f63b0c0876db8e26a84a4fe52fa42e5b4fc1f4cc189661d8cb50d1",
-    "review-2010.pdf": "f1227fad45792a42eeffb8202e359b2309031abd0118ff5e7d4a9a147bb43113",
-    "review-2011.pdf": "27e316f13232eb4a32f420aca803ddf931c9cc3a13dd772b435c9689d401bba1",
-    "review-2012.pdf": "c6c6fe0a7bd9097c0803cc2505ada7c8d9f26b68a3894c1a9ba239a6ec8d987d",
-    "review-2013.pdf": "618569a6d5ec4396da43af5df0e4d34000fa29d039d3742444801d5acdf96834",
-    "tables-2020-cy.xlsx": "bec38c2f734f2714c9f364a892989568239123022a133e4ff0f1b61807dc867c",
-    "tables-2021.xlsx": "ff645e0de438df817e9d8f44fc1c86c45d2039abb68124e114d48e8f312a6c62",
-    "tables-2022-cy.xlsx": "77609e491d5383a0ac056c74ae83109a4dfd97bfa5a127c3a73c1ef70aa7ddde",
-    "tables-2023.xlsx": "ea810c0788c7694c704de6da44ece445bb4cde1dd22238e510ea4d3859c78e28",
-    "tables-2024.xlsx": "8e1a1aed712051c259e539898e2e53d306413449e0c51c3d799026e80bb318b7",
 }
 
 # PDF page (counting the cover), text identifying the count, printed location.
@@ -127,11 +112,6 @@ SHEETS = {
 }
 
 
-def _check_file(path: Path) -> None:
-    if hashlib.sha256(path.read_bytes()).hexdigest() != SHA256[path.name]:
-        raise ValueError(f"CARIS checksum mismatch for {path.name}")
-
-
 def _capture(text: str, pattern: str) -> str:
     matches = re.findall(pattern, text)
     if len(matches) != 1:
@@ -141,8 +121,7 @@ def _capture(text: str, pattern: str) -> str:
 
 def _pdf_figure(raw: Path, year: int) -> dict[str, str]:
     name = "review-2000-down-syndrome.pdf" if year == 2000 else f"review-{year}.pdf"
-    path = raw / name
-    _check_file(path)
+    path = check_raw_file(raw / name, "caris")
     pdf = PdfReader(path)
     page, pattern, location = PDF_ROWS[year]
     count = _capture(
@@ -160,28 +139,22 @@ def _workbook_figure(
     raw: Path, year: int, *, filename: str | None = None
 ) -> dict[str, str]:
     name, sheet_name, subgroup, heading = SHEETS[year]
-    path = raw / (filename or name)
-    _check_file(path)
-    sheet = CalamineWorkbook.from_path(str(path)).get_sheet_by_name(sheet_name)
-    rows = sheet.to_python(skip_empty_area=False)
+    path = check_raw_file(raw / (filename or name), "caris")
+    with CalamineWorkbook.from_path(path) as book:
+        rows = read_sheet(book, sheet_name)
     (col,) = [i for row in rows for i, value in enumerate(row) if value == heading]
     (row_number,) = [i for i, row in enumerate(rows) if subgroup in row]
-    value = str(rows[row_number][col])
-    if not re.fullmatch(r"[0-9]+(?:\.0)?", value):
-        raise ValueError(
-            f"Expected a whole live birth count in {name}, found {value!r}"
-        )
+    count = whole_number(rows[row_number][col], f"{path.name}, {sheet_name}")
     cell = f"{excel_column_name(col + 1)}{row_number + 1}"
     return {
-        "count": value.split(".")[0],
+        "count": str(count),
         "location": f"{sheet_name}!{cell}, {subgroup}, {heading}",
     }
 
 
 def _meeting_2018(raw: Path) -> list[dict[str, str]]:
     """Read printed text in the two vector tables embedded in the slides."""
-    path = raw / "annual-meeting-2018.pptx"
-    _check_file(path)
+    path = check_raw_file(raw / "annual-meeting-2018.pptx", "caris")
     figures = []
     with ZipFile(path) as slides:
         for slide, image, end in ((8, 7, 2012), (15, 14, 2016)):
@@ -219,8 +192,7 @@ def _screening_2022(raw: Path) -> list[dict[str, str]]:
     """Read the year and live birth rows of the image on slide 14."""
     from PIL import Image, ImageOps
 
-    path = raw / "screening-2022.pdf"
-    _check_file(path)
+    path = check_raw_file(raw / "screening-2022.pdf", "caris")
     image_data = PdfReader(path).pages[13].images["/Image158"].data
     if image_data is None:
         raise ValueError("Could not read the live birth table image on CARIS slide 14")
@@ -335,6 +307,6 @@ def register_observations(data_dir: Path) -> pd.DataFrame:
             ),
         )
     )
-    return pd.DataFrame(
-        rows, columns=[c.name for c in REGISTER_COLUMNS], dtype="string"
-    ).sort_values(["published", "release", "period_end"], ignore_index=True)
+    return register_frame(rows).sort_values(
+        ["published", "release", "period_end"], ignore_index=True
+    )

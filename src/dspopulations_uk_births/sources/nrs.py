@@ -8,8 +8,13 @@ from pathlib import Path
 import pandas as pd
 from python_calamine import CalamineWorkbook
 
-from dspopulations_uk_births.schema import BIRTHS_COLUMNS
-from dspopulations_uk_births.sources import excel_column_name
+from dspopulations_uk_births.schema import births_frame
+from dspopulations_uk_births.sources import (
+    check_raw_file,
+    excel_column_name,
+    read_sheet,
+    whole_number,
+)
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
 # Last registration year, release date, worksheet, year heading row, last single age.
@@ -29,9 +34,7 @@ def _label(value: object) -> str:
 def _count(value: object, edition: int) -> int:
     if edition == 2023 and value == "-":
         return 0
-    if isinstance(value, (int, float)) and value >= 0 and value == int(value):
-        return int(value)
-    raise ValueError(f"Unexpected NRS birth count in the {edition} workbook: {value!r}")
+    return whole_number(value, f"the {edition} NRS workbook")
 
 
 def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
@@ -39,10 +42,9 @@ def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
     records = []
     for edition, published, sheet, header, last_age in RELEASES:
         release = f"nrs-births-{edition}"
-        with CalamineWorkbook.from_path(
-            data_dir / "raw" / "nrs" / f"{release}.xlsx"
-        ) as book:
-            table = book.get_sheet_by_name(sheet).to_python(skip_empty_area=False)
+        path = data_dir / "raw" / "nrs" / f"{release}.xlsx"
+        with CalamineWorkbook.from_path(check_raw_file(path, "nrs")) as book:
+            table = read_sheet(book, sheet)
         headings = [_label(value) for value in table[header - 1]]
         lines = {_label(row[0]): i for i, row in enumerate(table[header:], header)}
         for year in range(STUDY_START_YEAR, edition + 1):
@@ -104,6 +106,4 @@ def births_by_mother_age(data_dir: Path) -> pd.DataFrame:
                         "band_remainder" if key in residuals else None,
                     )
                 )
-    return pd.DataFrame(records, columns=[c.name for c in BIRTHS_COLUMNS]).astype(
-        "string"
-    )
+    return births_frame(records)

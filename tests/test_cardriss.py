@@ -3,8 +3,6 @@
 
 """Check the Scottish national counts across editions and the change of register."""
 
-import hashlib
-
 import pandas as pd
 import pytest
 from python_calamine import CalamineWorkbook
@@ -73,18 +71,6 @@ def test_overlap_and_latest_register_counts():
     )
     linked = rows.loc[rows.release.eq("sliccd-2025-02-25")].set_index("period_start")
     assert linked.at["2020-01-01", "denominator"] == "47670"
-
-
-def test_raw_workbooks_match_published_checksums():
-    for source, releases in cardriss.RELEASES.items():
-        record = (DATA_DIR / "sources" / f"{source}.md").read_text(encoding="utf-8")
-        for published, *_ in releases:
-            name = f"{published}.xlsx"
-            path = DATA_DIR / "raw" / source / name
-            checksum = hashlib.sha256(path.read_bytes()).hexdigest()
-            assert any(
-                name in line and checksum in line for line in record.splitlines()
-            )
 
 
 def test_missing_header_names_the_scottish_workbook_and_sheet():
