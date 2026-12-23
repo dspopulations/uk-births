@@ -6,9 +6,11 @@
 import fit_recording_thresholds as recording
 import numpy as np
 import pytest
+from check_fitted_recording_thresholds import direct_threshold
 from check_trend_thresholds import thresholds
 
 from dspopulations_uk_births import age_evidence
+from dspopulations_uk_births.posterior import normalised_weights
 
 
 def test_recording_thresholds_on_opposed_national_rates():
@@ -37,6 +39,40 @@ def test_in_model_shift_preserves_scottish_means_and_all_national_differences():
         np.testing.assert_allclose(np.diff(slopes + shift), np.diff(slopes))
         if (signs == -1).all():
             np.testing.assert_allclose(relative, recording.at_rate(1.5, signs, times))
+
+
+def simulated_fit(rate: float, slope: float):
+    """A normal posterior for one slope, which moves by 0.1 for each unit of change."""
+    draws = np.random.default_rng(12).normal(slope + 0.1 * rate, 1, (4, 5000))
+
+    def probability(change):
+        shift = 0.1 * (change - rate)
+        weights, ess = normalised_weights(shift * (draws - slope - 0.1 * rate))
+        return float((weights * (draws > 0)).sum()), weights, ess
+
+    return probability, draws > 0
+
+
+def test_direct_check_finds_a_known_crossing():
+    # The median of a slope of -0.3 + 0.1 * change is zero at a change of three.
+    probability, positive = simulated_fit(2.9, slope=-0.3)
+    root, ess, error = direct_threshold(probability, positive, 2.9, 0.5, "a trend")
+    assert 0.05 < error < 0.2
+    assert abs(root - 3) < 4 * error
+    assert ess > 0.9 * positive.size
+
+
+def test_direct_check_accepts_a_threshold_of_no_change():
+    probability, positive = simulated_fit(0, slope=0.4)
+    root, ess, error = direct_threshold(probability, positive, 0, 0.5, "a trend")
+    assert (root, ess) == (0, positive.size)
+    assert np.isnan(error)
+    probability, positive = simulated_fit(0, slope=-0.4)
+    with pytest.raises(ValueError, match="needs a change in recording for a trend"):
+        direct_threshold(probability, positive, 0, 0.5, "a trend")
+    probability, positive = simulated_fit(0.1, slope=0.4)
+    with pytest.raises(ValueError, match="needs no change in recording for a trend"):
+        direct_threshold(probability, positive, 0.1, 0.5, "a trend")
 
 
 def test_wrong_welsh_workbook_fails_before_reading_cells(tmp_path, monkeypatch):

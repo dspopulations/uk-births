@@ -4,6 +4,7 @@
 """Check the eight reference crossings with fits at the estimated boundary."""
 
 import argparse
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -26,6 +27,52 @@ from dspopulations_uk_births.posterior import (
     require_support,
 )
 from dspopulations_uk_births.runs import file_hashes, project_code, read_json
+
+
+def direct_threshold(
+    probability: Callable[[float], tuple[float, np.ndarray, float]],
+    positive: np.ndarray,
+    rate: float,
+    cut: float,
+    label: str,
+) -> tuple[float, float, float]:
+    """Return the change in recording at which this fit's probability reaches ``cut``.
+
+    ``probability`` gives the weighted probability of a positive slope at a change in
+    recording, the weights and their effective sample size. ``positive`` marks the draws
+    with a positive slope, for a fit at ``rate``. The results also give the effective
+    sample size and the threshold's simulation error.
+    """
+    if rate == 0:
+        # No change in recording is needed, so there is no crossing to locate.
+        if positive.mean() <= cut:
+            raise ValueError(
+                f"The direct fit needs a change in recording for {label}, "
+                "but the paired search found none"
+            )
+        return 0.0, float(positive.size), np.nan
+    width = 0.2
+    while True:
+        low, high = max(0, rate - width), rate + width
+        pl, _, ess_low = probability(low)
+        ph, _, ess_high = probability(high)
+        require_support(
+            min(ess_low, ess_high), positive.size, f"the direct check of {label}"
+        )
+        if low == 0 and pl > cut:
+            raise ValueError(
+                f"The direct fit needs no change in recording for {label}, "
+                "but the paired search found a threshold"
+            )
+        if pl <= cut < ph:
+            break
+        width *= 2
+    root = brentq(lambda change: probability(change)[0] - cut, low, high)
+    prob, w, ess = probability(root)
+    # Keep consecutive draws together and split each chain separately.
+    influence = w * w.size * (positive - prob)
+    gradient = (probability(root + 0.025)[0] - probability(root - 0.025)[0]) / 0.05
+    return root, ess, batch_mean_se(influence) / gradient
 
 
 def check(run, row, reference):
@@ -54,47 +101,29 @@ def check(run, row, reference):
             first, second = pattern.split(" faster than ")
             positive = (p.slope.sel(nation=first) > p.slope.sel(nation=second)).values
 
-        def probability(change):
-            # Exact negative binomial likelihood ratio, retaining the direct
-            # fit's parameters. Terms constant across draws cancel in the weights.
-            logscale = time * (
-                np.log1p(signs * change / 100) - np.log1p(signs * rate / 100)
-            )
-            logw = -((alpha + count) * np.log1p(success * np.expm1(logscale))).sum(
-                axis=2
-            )
-            w, ess = normalised_weights(logw)
-            return (w * positive).sum(), w, ess
-
-        cut = 0.5 if "median" in name else 0.975
-        width = 0.2
-        while True:
-            low, high = max(0, rate - width), rate + width
-            pl, _, ess_low = probability(low)
-            ph, _, ess_high = probability(high)
-            require_support(
-                min(ess_low, ess_high), positive.size, f"the direct check of {name}"
-            )
-            if pl <= cut < ph:
-                break
-            width *= 2
-        root = brentq(lambda c: probability(c)[0] - cut, low, high)
-        prob, w, ess = probability(root)
-        # Keep consecutive draws together and split each chain separately.
-        influence = w * w.size * (positive - prob)
-        se_prob = batch_mean_se(influence)
-        gradient = (probability(root + 0.025)[0] - probability(root - 0.025)[0]) / 0.05
-        return (
-            name,
-            row.after_fit,
-            row.inside_lower,
-            row.inside_upper,
-            rate,
-            positive.mean(),
-            root,
-            ess,
-            se_prob / gradient,
+    def probability(change):
+        # Exact negative binomial likelihood ratio, retaining the direct fit's
+        # parameters. Terms constant across draws cancel in the weights.
+        logscale = time * (
+            np.log1p(signs * change / 100) - np.log1p(signs * rate / 100)
         )
+        logw = -((alpha + count) * np.log1p(success * np.expm1(logscale))).sum(axis=2)
+        w, ess = normalised_weights(logw)
+        return float((w * positive).sum()), w, ess
+
+    cut = 0.5 if "median" in name else 0.975
+    root, ess, error = direct_threshold(probability, positive, rate, cut, name)
+    return (
+        name,
+        row.after_fit,
+        row.inside_lower,
+        row.inside_upper,
+        rate,
+        positive.mean(),
+        root,
+        ess,
+        error,
+    )
 
 
 def main():

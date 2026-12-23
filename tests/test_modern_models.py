@@ -21,6 +21,7 @@ def test_recovery_of_trend_and_validated_capture(model_id):
     )
     rows.loc[rows.nation.eq("Scotland") & rows.year.gt(2020), "source"] = "cardriss"
     rows["definition"] = rows.source
+    rows["recording_midyear"] = rows.groupby("definition").year.transform("mean")
     rows["known_fraction"] = 1.0
     rows["register_expected"] = 10_000.0
     validated = rows.nation.eq("Scotland") & rows.year.isin([2019, 2020])
