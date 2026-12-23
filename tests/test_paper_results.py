@@ -6,7 +6,7 @@
 import pandas as pd
 from estimate_register_adjusted_births import english_evidence
 
-from dspopulations_uk_births.models.ukb05 import annual_counts
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
 
 

@@ -14,6 +14,7 @@ from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from fit_ratio_trends import summaries
 
+from dspopulations_uk_births import comparison
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.models import fitting, ukb02, ukb05
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
@@ -76,7 +77,7 @@ def fit(
     *,
     spread_scale: float = ukb02.SPREAD_SCALE,
     target: float = TARGET_ACCEPT,
-    nations: tuple[str, ...] = ukb05.NATIONS,
+    nations: tuple[str, ...] = comparison.NATIONS,
 ) -> None:
     directory.mkdir()
     save_table(rows, directory / "observations.csv")
@@ -204,7 +205,7 @@ def resume_fit(rows: pd.DataFrame, folder: Path, *, target: float) -> None:
 
 def main() -> None:
     init_script()
-    rows = ukb05.annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
+    rows = comparison.annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     run = create_run("UKB02")
     fit(rows, run / "main")
     fit(rows, run / "narrower-spread", spread_scale=0.01)
@@ -212,16 +213,16 @@ def main() -> None:
     shared_years = rows.groupby("year").nation.nunique()
     fit(
         rows.loc[
-            rows.year.isin(shared_years.index[shared_years.eq(len(ukb05.NATIONS))])
+            rows.year.isin(shared_years.index[shared_years.eq(len(comparison.NATIONS))])
         ],
         run / "common-years",
     )
-    selections = ukb05.denominator_selections(rows)
+    selections = comparison.denominator_selections(rows)
     save_table(selections, run / "denominator-selections.csv")
     availability = []
     for name in ("no_known_mismatch", "confirmed_match", "retain_registration_proxy"):
         selected = rows.loc[selections[name]]
-        nations = tuple(n for n in ukb05.NATIONS if n in set(selected.nation))
+        nations = tuple(n for n in comparison.NATIONS if n in set(selected.nation))
         availability.append(
             {
                 "selection": name,

@@ -5,7 +5,7 @@
 
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import numpy as np
 import pandas as pd
@@ -152,13 +152,15 @@ def _ons_combined(rows: pd.DataFrame, year: int) -> pd.DataFrame:
 
 
 Allocation = Literal["standard", "scotland-nearby", "scotland-pooled"]
+ALLOCATIONS: tuple[Allocation, ...] = get_args(Allocation)
+"""Ways to split a published age band into single years. ``standard`` is the reference."""
 
 
 def annual_age_profiles(
     births: pd.DataFrame, raw: Path, allocation: Allocation = "standard"
 ) -> Iterator[tuple[dict, pd.Series]]:
     """Yield each selected population and its allocated births of known age."""
-    if allocation not in ("standard", "scotland-nearby", "scotland-pooled"):
+    if allocation not in ALLOCATIONS:
         raise ValueError(f"Unknown age allocation: {allocation}")
     data = births.copy()
     for column in [AGE, END]:

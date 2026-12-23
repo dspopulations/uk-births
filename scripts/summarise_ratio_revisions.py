@@ -14,8 +14,8 @@ from dse_research_utils.environment.setup import init_script
 from scipy.special import logsumexp
 from scipy.stats import nbinom
 
+from dspopulations_uk_births.comparison import NATIONS
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.models.ukb05 import NATIONS
 from dspopulations_uk_births.runs import file_hashes
 
 

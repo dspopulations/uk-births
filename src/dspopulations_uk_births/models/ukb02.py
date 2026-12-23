@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 import pymc as pm
 
-from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD, NATIONS
+from dspopulations_uk_births.comparison import NATIONS
+from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 
 SHARED_SLOPE_SD = 0.10
 SPREAD_SCALE = 0.03  # Prior scale of the spread between national slopes.

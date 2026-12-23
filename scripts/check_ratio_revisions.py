@@ -11,8 +11,8 @@ from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import summarise_run
 
 from dspopulations_uk_births import revisions
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR
 from dspopulations_uk_births.runs import create_run, file_hashes
 

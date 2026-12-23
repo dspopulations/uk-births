@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from summarise_ratio_revisions import revision_weights
 
-from dspopulations_uk_births.models.ukb05 import annual_counts
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR
 from dspopulations_uk_births.revisions import original_counts
 

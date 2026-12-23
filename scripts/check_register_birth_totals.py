@@ -13,10 +13,9 @@ from fit_ratio_trends import fit as fit_national
 from fit_shared_ratio_trend import fit as fit_shared
 from summarise_ratio_revisions import changes, paired_mean
 
-from dspopulations_uk_births.comparison import rescale_register_totals
+from dspopulations_uk_births.comparison import annual_counts, rescale_register_totals
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.maternal_age_sensitivity import exposure_weights
-from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
 from dspopulations_uk_births.runs import create_run, file_hashes
 

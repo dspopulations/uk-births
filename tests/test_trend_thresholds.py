@@ -3,12 +3,13 @@
 
 """Thresholds must cross zero in the specified direction on the growth-factor scale."""
 
-import check_threshold_age_evidence as evidence
 import fit_recording_thresholds as recording
 import numpy as np
 import pytest
 from check_trend_thresholds import thresholds
 from summarise_ratio_revisions import batch_mean_se
+
+from dspopulations_uk_births import age_evidence
 
 
 def test_recording_thresholds_on_opposed_national_rates():
@@ -50,6 +51,6 @@ def test_batch_error_keeps_uneven_batches_in_their_own_chain():
 def test_wrong_welsh_workbook_fails_before_reading_cells(tmp_path, monkeypatch):
     wrong = tmp_path / "reissued.ods"
     wrong.write_bytes(b"different edition")
-    monkeypatch.setattr(evidence, "WELSH", wrong)
-    with pytest.raises(ValueError, match="checksum mismatch"):
-        evidence.published_bounds()
+    monkeypatch.setattr(age_evidence, "WELSH", wrong)
+    with pytest.raises(ValueError, match="does not match a checksum"):
+        age_evidence.published_bounds()

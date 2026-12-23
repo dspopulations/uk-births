@@ -6,20 +6,17 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from check_threshold_age_evidence import (
-    EARLY_AGES,
-    EARLY_TOTALS,
-    SCOTTISH,
-    WELSH,
-    evidence_exposures,
-    published_bounds,
-)
 from dse_research_utils.environment.setup import init_script
 
+from dspopulations_uk_births.age_evidence import (
+    WORKBOOKS,
+    evidence_exposures,
+    evidence_scenarios,
+)
 from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
-from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -27,7 +24,6 @@ from dspopulations_uk_births.paths import (
     resolve_output_root,
 )
 from dspopulations_uk_births.plot_colours import REDUCTION_COLOUR
-from dspopulations_uk_births.register_age import SHAPES
 from dspopulations_uk_births.runs import file_hashes, project_code
 from dspopulations_uk_births.study import STUDY_START_YEAR
 
@@ -60,16 +56,11 @@ def national_expectations(births, limits):
 
 def register_expectations(births, annual):
     # Reconstruct the earlier reference scenario from the annual published bounds.
-    bounds = published_bounds().reset_index()
-    bounds["published_low"] = bounds.older_low / bounds.published_live
-    bounds["published_high"] = bounds.older_high / bounds.published_live
-    evidence = pd.concat(
-        [bounds.assign(allocation="standard", shape=sh) for sh in SHAPES]
-    )
+    evidence = evidence_scenarios(["standard"])
     results = []
-    for _, welsh, lookup in evidence_exposures(evidence, births, annual):
-        if welsh != "national":
-            continue
+    for _, _, lookup in evidence_exposures(
+        evidence, births, annual, welsh_2015=["national"]
+    ):
         for key, values in lookup.items():
             nation, shape, start, end, _, curve = key
             midpoint = 0 if nation == "England" else 0.5
@@ -404,10 +395,7 @@ def main():
         limits_file,
         comparison_file,
         DATA_DIR / "expected-live-births.csv",
-        EARLY_AGES,
-        EARLY_TOTALS,
-        SCOTTISH,
-        WELSH,
+        *WORKBOOKS,
         *workbooks(RAW_DIR),
         *project_code(),
         REPO_ROOT / "uv.lock",

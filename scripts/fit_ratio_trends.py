@@ -11,6 +11,7 @@ import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 
+from dspopulations_uk_births import comparison
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.models import fitting, ukb05
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
@@ -193,7 +194,7 @@ def plot_trends(annual: pd.DataFrame, path: Path) -> None:
         "Shading gives the 95% credible interval for the underlying ratio.",
         fontsize=10,
     )
-    for ax, nation in zip(axes, ukb05.NATIONS, strict=True):
+    for ax, nation in zip(axes, comparison.NATIONS, strict=True):
         sample = annual.loc[annual.nation.eq(nation)]
         colour = NATION_COLOURS[nation]
         for _, group in sample.groupby("definition", sort=False):
@@ -229,12 +230,12 @@ def plot_trends(annual: pd.DataFrame, path: Path) -> None:
 
 def main() -> None:
     init_script()
-    rows = ukb05.annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
+    rows = comparison.annual_counts(pd.read_csv(DATA_DIR / "recorded-to-expected.csv"))
     run = create_run("UKB05")
     fit(rows, run / "main", separate_slopes=False, slope_sd=0.10)
     fit(rows, run / "separate-slopes", separate_slopes=True, slope_sd=0.10)
     fit(rows, run / "wider-prior", separate_slopes=False, slope_sd=0.20)
-    selections = ukb05.denominator_selections(rows)
+    selections = comparison.denominator_selections(rows)
     save_table(selections, run / "denominator-selections.csv")
     for name in ("no_known_mismatch", "confirmed_match"):
         fit(

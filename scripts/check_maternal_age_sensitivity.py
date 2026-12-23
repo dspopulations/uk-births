@@ -13,9 +13,9 @@ from fit_shared_ratio_trend import fit
 from summarise_ratio_revisions import changes, paired_mean
 
 from dspopulations_uk_births import annual_expected, maternal_age_sensitivity
-from dspopulations_uk_births.annual_expected import Allocation, annual_age_profiles
+from dspopulations_uk_births.annual_expected import ALLOCATIONS, annual_age_profiles
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
 from dspopulations_uk_births.runs import create_run, file_hashes
 
@@ -31,12 +31,7 @@ def exposures(rows: pd.DataFrame, run: Path) -> pd.DataFrame:
     curves = maternal_age_sensitivity.risk_profiles(ages, limits)
     save_table(pd.DataFrame({"age": ages, **curves}), run / "risk-profiles.csv")
     records = []
-    allocations: tuple[Allocation, ...] = (
-        "standard",
-        "scotland-nearby",
-        "scotland-pooled",
-    )
-    for allocation in allocations:
+    for allocation in ALLOCATIONS:
         for info, counts in annual_age_profiles(births, RAW_DIR, allocation):
             if (info["nation"], info["year"]) not in wanted:
                 continue

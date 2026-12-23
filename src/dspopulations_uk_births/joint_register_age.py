@@ -9,7 +9,7 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from dspopulations_uk_births.annual_expected import Allocation, annual_age_profiles
+from dspopulations_uk_births.annual_expected import ALLOCATIONS, annual_age_profiles
 from dspopulations_uk_births.maternal_age_sensitivity import risk_profiles
 from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 from dspopulations_uk_births.register_age import PATHS, SHAPES, age_shares
@@ -37,12 +37,7 @@ def annual_exposures(
     selected = rows.set_index(["nation", "year"])
     periods = rows.groupby("nation").year.agg(["min", "max"])
     records = []
-    allocations: tuple[Allocation, ...] = (
-        "standard",
-        "scotland-nearby",
-        "scotland-pooled",
-    )
-    for allocation in allocations:
+    for allocation in ALLOCATIONS:
         for info, counts in annual_age_profiles(births, raw, allocation):
             nation, year = info["nation"], info["year"]
             if (nation, year) not in selected.index:

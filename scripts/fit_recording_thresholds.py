@@ -11,17 +11,17 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from check_joint_register_age import likelihood_for_nation
-from check_threshold_age_evidence import evidence_exposures
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
 from fit_shared_ratio_trend import checked_observations, resume_fit
 
 from dspopulations_uk_births import revisions
+from dspopulations_uk_births.age_evidence import evidence_exposures
 from dspopulations_uk_births.annual_expected import workbooks
+from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.models.ukb02 import SHARED_SLOPE_SD
-from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
 from dspopulations_uk_births.runs import (
     create_run,

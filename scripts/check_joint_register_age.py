@@ -24,13 +24,13 @@ from dspopulations_uk_births import (
     joint_register_age,
     revisions,
 )
+from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import (
     Scenario,
     exposure_key,
     translated_log_weights,
 )
-from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
 from dspopulations_uk_births.register_age import PATHS, SHAPES
 from dspopulations_uk_births.runs import (

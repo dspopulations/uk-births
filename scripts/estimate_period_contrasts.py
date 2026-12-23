@@ -8,26 +8,27 @@ import itertools
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from check_threshold_age_evidence import (
-    EARLY_AGES,
-    EARLY_TOTALS,
-    SCOTTISH,
-    WELSH,
-    evidence_exposures,
-    published_bounds,
-)
 from dse_research_utils.environment.setup import init_script
 from estimate_register_adjusted_births import PATHS, SOURCES
 from estimate_uk_reductions import EW
 
-from dspopulations_uk_births.annual_expected import annual_age_profiles, workbooks
+from dspopulations_uk_births.age_evidence import (
+    WORKBOOKS,
+    evidence_exposures,
+    evidence_scenarios,
+)
+from dspopulations_uk_births.annual_expected import (
+    ALLOCATIONS,
+    annual_age_profiles,
+    workbooks,
+)
+from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.file_io import (
     save_json,
     save_table,
     write_atomically,
 )
-from dspopulations_uk_births.models.ukb05 import annual_counts
 from dspopulations_uk_births.paths import (
     DATA_DIR,
     RAW_DIR,
@@ -234,19 +235,10 @@ def draw_corrections(cells, outcomes, rng, validation):
 
 def alternative_ages(births, annual, cells):
     """Change age-band weights or the register's age distribution under published bounds."""
-    bounds = published_bounds().reset_index()
-    bounds["published_low"] = bounds.older_low / bounds.published_live
-    bounds["published_high"] = bounds.older_high / bounds.published_live
-    allocations = ("standard", "scotland-nearby", "scotland-pooled")
-    evidence = pd.concat(
-        [
-            bounds.assign(allocation=a, shape=s)
-            for a, s in itertools.product(allocations, SHAPES)
-        ]
-    )
-    for allocation, welsh, lookup in evidence_exposures(evidence, births, annual):
-        if welsh != "national":
-            continue
+    evidence = evidence_scenarios(ALLOCATIONS)
+    for allocation, _, lookup in evidence_exposures(
+        evidence, births, annual, welsh_2015=["national"]
+    ):
         national, combined = age_tables(births, allocation)
         base = cells.drop(columns=["births", "age_expected", "older_expected"]).merge(
             national, on=["year", "nation"], validate="one_to_one"
@@ -573,10 +565,7 @@ def main():
         comparison_file,
         register_file,
         DATA_DIR / "extracted/morris-2005.csv",
-        WELSH,
-        EARLY_TOTALS,
-        EARLY_AGES,
-        SCOTTISH,
+        *WORKBOOKS,
         *workbooks(RAW_DIR),
         *project_code(),
         REPO_ROOT / "uv.lock",

@@ -9,7 +9,7 @@ import pytest
 import xarray as xr
 from scipy.stats import norm
 
-from dspopulations_uk_births.annual_expected import Allocation, annual_age_profiles
+from dspopulations_uk_births.annual_expected import ALLOCATIONS, annual_age_profiles
 from dspopulations_uk_births.expected import morris_probability
 from dspopulations_uk_births.maternal_age_sensitivity import (
     exposure_weights,
@@ -85,13 +85,8 @@ def test_welsh_age_allocations_preserve_the_published_bands_and_single_ages():
         & births.year.eq(2017)
         & births.release.eq("ons-districts-1993-2021-revised")
     ].set_index("mother_age_low")
-    allocations: tuple[Allocation, ...] = (
-        "standard",
-        "scotland-nearby",
-        "scotland-pooled",
-    )
     shares = []
-    for allocation in allocations:
+    for allocation in ALLOCATIONS:
         ages = next(
             ages
             for meta, ages in annual_age_profiles(births, RAW_DIR, allocation)
@@ -105,4 +100,4 @@ def test_welsh_age_allocations_preserve_the_published_bands_and_single_ages():
         )
         assert ages.loc[40:].sum() == pytest.approx(published.at[40, "births"])
         shares.append(ages.loc[40] / ages.loc[40:].sum())
-    assert len(set(shares)) == len(allocations)
+    assert len(set(shares)) == len(ALLOCATIONS)

@@ -24,8 +24,8 @@ from dspopulations_uk_births import (
     maternal_age_sensitivity,
     revisions,
 )
+from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
 from dspopulations_uk_births.runs import (
     create_run,

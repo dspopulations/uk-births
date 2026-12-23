@@ -13,8 +13,8 @@ from dse_research_utils.environment.setup import init_script
 from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import fit
 
+from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.models.ukb05 import NATIONS, annual_counts
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
 from dspopulations_uk_births.runs import create_run, file_hashes
 

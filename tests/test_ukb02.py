@@ -8,8 +8,8 @@ import pandas as pd
 import pymc as pm
 import pytest
 
+from dspopulations_uk_births.comparison import NATIONS
 from dspopulations_uk_births.models.ukb02 import build_model
-from dspopulations_uk_births.models.ukb05 import NATIONS
 
 
 @pytest.mark.slow
