@@ -8,11 +8,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from check_joint_register_age import expected_array
 from check_register_completeness import adjusted_changes
 from dse_research_utils.environment.setup import init_script
-from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import resume_fit
 
 from dspopulations_uk_births.comparison import (
@@ -23,6 +21,7 @@ from dspopulations_uk_births.comparison import (
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario
 from dspopulations_uk_births.paths import DATA_DIR
+from dspopulations_uk_births.posterior import interval_summary, open_posterior
 from dspopulations_uk_births.revisions import original_counts
 from dspopulations_uk_births.runs import (
     file_hashes,
@@ -89,9 +88,7 @@ def main():
                 default=0,
             )
         )
-        with xr.open_dataset(
-            folder / "fit.nc", engine="h5netcdf", group="posterior"
-        ) as p:
+        with open_posterior(folder) as p:
             slopes = (
                 p.slope.sel(nation=list(NATIONS))
                 .transpose("chain", "draw", "nation")
@@ -101,7 +98,7 @@ def main():
             checks.append(
                 {
                     **chosen.to_dict(),
-                    **{f"direct_{k}": v for k, v in summaries(values).items()},
+                    **{f"direct_{k}": v for k, v in interval_summary(values).items()},
                 }
             )
     save_table(pd.DataFrame(checks), run / "extreme-checks.csv")

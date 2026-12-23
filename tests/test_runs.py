@@ -84,6 +84,6 @@ def test_project_code_lists_loaded_repository_modules_only():
     names = {runs.file_label(path) for path in code}
     assert "src/dspopulations_uk_births/runs.py" in names
     # A script reached only through another script's imports.
-    assert check_trend_thresholds.likelihood_for_nation is not None
+    assert check_trend_thresholds.scenario_rows is not None
     assert "scripts/check_joint_register_age.py" in names
     assert not [name for name in names if not name.startswith(("src/", "scripts/"))]

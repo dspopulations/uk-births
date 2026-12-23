@@ -9,8 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
-from check_joint_register_age import likelihood_for_nation, scenario_rows
+from check_joint_register_age import scenario_rows
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from fit_shared_ratio_trend import checked_observations, fit
@@ -20,7 +19,14 @@ from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.posterior import (
+    SortedDraws,
+    enough_support,
+    normalised_weights,
+    open_posterior,
+)
 from dspopulations_uk_births.register_age import PATHS, SHAPES
+from dspopulations_uk_births.reweighting import nation_log_weights
 from dspopulations_uk_births.runs import (
     create_run,
     file_hashes,
@@ -42,13 +48,6 @@ def thresholds(shared_quantiles, pair_limits):
     for low, high in pair_limits:
         values.extend([np.tanh(-low / 2), np.tanh(high / 2)])
     return 100 * np.maximum(0, values)
-
-
-def draw_orders(p):
-    shared = p.shared.values.ravel()
-    slopes = {n: p.slope.sel(nation=n).values.ravel() for n in NATIONS}
-    draws = [shared, *(slopes[a] - slopes[b] for a, b in PAIRS)]
-    return [(order, x[order]) for x in draws for order in [x.argsort()]]
 
 
 def centred(months):
@@ -82,32 +81,27 @@ def evaluate(folder, todo, lookup, versions, results):
         latest[["nation", "year", "definition"]],
     )
     failed = []
-    with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
+    with open_posterior(folder) as p:
         weights = {
-            n: likelihood_for_nation(
-                p, source, versions, lookup, np.ones(len(source)), n
-            )
+            n: nation_log_weights(p, source, versions, lookup, np.ones(len(source)), n)
             for n in NATIONS
         }
-        ordered = draw_orders(p)
-        probs = [np.array([0.5, 0.025]), *(np.array([0.025, 0.975]) for _ in PAIRS)]
+        shared = SortedDraws(p.shared.values)
+        slopes = {n: p.slope.sel(nation=n).values for n in NATIONS}
+        differences = [SortedDraws(slopes[a] - slopes[b]) for a, b in PAIRS]
         for sc in todo:
-            logw = sum(weights[n](exposure_key(n, sc), sc.vintage) for n in NATIONS)
-            w = np.exp(logw - logw.max())
-            w /= w.sum()
-            ess = 1 / (w @ w)
-            if not np.isfinite(ess):
-                raise ValueError(f"Invalid weights for {sc}")
-            if ess < 0.1 * len(w):
+            logw = np.sum(
+                [weights[n](exposure_key(n, sc), sc.vintage) for n in NATIONS], axis=0
+            )
+            w, ess = normalised_weights(logw)
+            if not enough_support(ess, len(w)):
                 failed.append((ess, sc))
                 continue
-            quantiles = []
-            for (order, draws), q in zip(ordered, probs, strict=True):
-                cdf = w[order].cumsum()
-                quantiles.append(draws[np.searchsorted(cdf, cdf[-1] * q)])
-            results.append(
-                (*sc, str(folder), ess, *thresholds(quantiles[0], quantiles[1:]))
+            needed = thresholds(
+                shared.quantiles(w, (0.5, 0.025)),
+                [draws.quantiles(w, (0.025, 0.975)) for draws in differences],
             )
+            results.append((*sc, str(folder), ess, *needed))
     return failed
 
 

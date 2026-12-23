@@ -7,7 +7,6 @@ import fit_recording_thresholds as recording
 import numpy as np
 import pytest
 from check_trend_thresholds import thresholds
-from summarise_ratio_revisions import batch_mean_se
 
 from dspopulations_uk_births import age_evidence
 
@@ -38,14 +37,6 @@ def test_in_model_shift_preserves_scottish_means_and_all_national_differences():
         np.testing.assert_allclose(np.diff(slopes + shift), np.diff(slopes))
         if (signs == -1).all():
             np.testing.assert_allclose(relative, recording.at_rate(1.5, signs, times))
-
-
-def test_batch_error_keeps_uneven_batches_in_their_own_chain():
-    draws = np.broadcast_to(np.arange(3)[:, None], (3, 23))
-    blocks = np.repeat(np.arange(3), 10)
-    assert batch_mean_se(draws) == pytest.approx(
-        blocks.std(ddof=1) / np.sqrt(len(blocks))
-    )
 
 
 def test_wrong_welsh_workbook_fails_before_reading_cells(tmp_path, monkeypatch):

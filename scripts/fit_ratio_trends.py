@@ -16,6 +16,7 @@ from dspopulations_uk_births.file_io import save_json, save_table, write_atomica
 from dspopulations_uk_births.models import fitting, ukb05
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
 from dspopulations_uk_births.plot_colours import NATION_COLOURS
+from dspopulations_uk_births.posterior import interval_summary
 from dspopulations_uk_births.runs import (
     create_run,
     diagnostics_pass,
@@ -26,11 +27,6 @@ from dspopulations_uk_births.runs import (
 SETTINGS = fitting.SamplerSettings(
     prior_draws=2000, tune=1200, draws=2000, target_accept=0.93, seed=20261206
 )
-
-
-def summaries(draws: np.ndarray) -> dict[str, float]:
-    low, median, high = np.quantile(draws, [0.025, 0.5, 0.975])
-    return {"median": float(median), "lower_95": float(low), "upper_95": float(high)}
 
 
 def fit(
@@ -58,6 +54,7 @@ def fit(
             [
                 DATA_DIR / "recorded-to-expected.csv",
                 Path(ukb05.__file__),
+                Path(comparison.__file__),
                 Path(fitting.__file__),
                 Path(__file__),
                 REPO_ROOT / "uv.lock",
@@ -87,7 +84,7 @@ def fit(
                 "first_year": subset.year.min(),
                 "last_year": subset.year.max(),
                 "n_years": len(subset),
-                **summaries(100 * np.expm1(slope)),
+                **interval_summary(100 * np.expm1(slope)),
                 "probability_decrease": float((slope < 0).mean()),
             }
         )
@@ -108,7 +105,7 @@ def fit(
                 {
                     "nation": nation,
                     "year": rows.year.iloc[curr],
-                    **summaries(100 * change),
+                    **interval_summary(100 * change),
                 }
             )
     # Name the columns, because a selection with one definition has no breaks.

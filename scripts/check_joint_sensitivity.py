@@ -13,23 +13,28 @@ import xarray as xr
 from check_maternal_age_sensitivity import exposures
 from check_register_completeness import adjusted_changes, register_periods
 from dse_research_utils.environment.setup import init_script
-from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import checked_observations, fit
-from scipy.special import logsumexp
-from summarise_ratio_revisions import changes, log_count_weights
 
 from dspopulations_uk_births import (
     annual_expected,
-    expected,
-    maternal_age_sensitivity,
     revisions,
 )
 from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.posterior import (
+    SortedDraws,
+    annual_changes,
+    interval_summary,
+    normalised_weights,
+    open_posterior,
+    require_support,
+)
+from dspopulations_uk_births.reweighting import count_log_weights, exposure_log_weights
 from dspopulations_uk_births.runs import (
     create_run,
     file_hashes,
+    project_code,
     read_json,
     verify_hashes,
 )
@@ -63,18 +68,14 @@ def joint_weights(
     for vintage, target in versions.items():
         # First replace the counts at the reference expectation. Then replace the
         # expectation using those SAME target counts in the likelihood ratio.
-        log_counts = log_count_weights(p, rows, target).sum(axis=-1)
-        count_weights = np.exp(log_counts - logsumexp(log_counts))
+        log_counts = count_log_weights(p, rows, target).sum(axis=-1)
         for (curve, allocation), exposure in expectations.items():
-            w = count_weights * maternal_age_sensitivity.exposure_weights(
-                p, target, exposure
+            w, ess = normalised_weights(
+                log_counts + exposure_log_weights(p, target, exposure)
             )
-            w = w.ravel() / w.sum()
-            ess = float(1 / (w @ w))
-            if not np.isfinite(ess) or ess < 0.1 * w.size:
-                raise ValueError(
-                    f"Insufficient weight overlap: {recording}, {vintage}, {curve}, {allocation}"
-                )
+            require_support(
+                ess, w.size, f"{recording}, {vintage}, {curve}, {allocation}"
+            )
             weights[vintage, curve, allocation] = w
             diagnostics.append(
                 dict(
@@ -95,17 +96,9 @@ def conditional_results(
 ) -> list[dict]:
     records = []
     for quantity, sample in draws.items():
-        values = sample.ravel()
-        order = np.argsort(values)
-        ordered = values[order]
-        n_negative = np.searchsorted(ordered, 0.0)
+        values = SortedDraws(sample)
         for (vintage, curve, allocation), w in weights.items():
-            cumulative = np.cumsum(w[order])
-            low, median, high = ordered[
-                np.searchsorted(
-                    cumulative, cumulative[-1] * np.array([0.025, 0.5, 0.975])
-                )
-            ]
+            low, median, high = values.quantiles(w)
             records.append(
                 {
                     **assumptions,
@@ -113,13 +106,11 @@ def conditional_results(
                     "curve": curve,
                     "allocation": allocation,
                     "quantity": quantity,
-                    "mean": float(w @ values),
+                    "mean": values.mean(w),
                     "median": median,
                     "lower_95": low,
                     "upper_95": high,
-                    "probability_negative": cumulative[n_negative - 1] / cumulative[-1]
-                    if n_negative
-                    else 0.0,
+                    "probability_negative": values.probability_negative(w),
                 }
             )
     return records
@@ -177,17 +168,15 @@ def direct_check(
     fit(rows, run / "combined-direct-fit", target=0.995)
     keys = ["recording", "vintage", "curve", "allocation"]
     weighted = results.set_index(keys).loc[[DIRECT]].reset_index()
-    with xr.open_dataset(
-        run / "combined-direct-fit/fit.nc", group="posterior", engine="h5netcdf"
-    ) as p:
+    with open_posterior(run / "combined-direct-fit") as p:
         check = pd.DataFrame(
             [
                 {
                     "quantity": name,
                     "direct_mean": values.mean(),
-                    **{f"direct_{k}": v for k, v in summaries(values).items()},
+                    **{f"direct_{k}": v for k, v in interval_summary(values).items()},
                 }
-                for name, values in changes(p).items()
+                for name, values in annual_changes(p).items()
             ]
         )
     save_table(
@@ -240,9 +229,7 @@ def main() -> None:
         fit_files.extend(
             [folder / f for f in ["fit.nc", "manifest.json", "observations.csv"]]
         )
-        with xr.open_dataset(
-            folder / "fit.nc", group="posterior", engine="h5netcdf"
-        ) as p:
+        with open_posterior(folder) as p:
             weights, checks = joint_weights(p, rows, versions, expectations, name)
             diagnostics.extend(checks)
             if name == "stable":
@@ -266,7 +253,7 @@ def main() -> None:
                     )
             else:
                 extra.extend(
-                    conditional_results(changes(p), weights, {"recording": name})
+                    conditional_results(annual_changes(p), weights, {"recording": name})
                 )
         print(f"Completed {name}", flush=True)
     grid_table = pd.DataFrame(grid)
@@ -284,17 +271,11 @@ def main() -> None:
         checks_table,
     )
     inputs = [
-        Path(__file__),
-        Path(maternal_age_sensitivity.__file__),
-        Path(annual_expected.__file__),
-        Path(expected.__file__),
-        Path(revisions.__file__),
+        *project_code(),
         DATA_DIR / "extracted/morris-2005.csv",
         DATA_DIR / "births-by-mother-age.csv",
         DATA_DIR / "register-observations.csv",
         *annual_expected.workbooks(RAW_DIR),
-        REPO_ROOT / "scripts/check_maternal_age_sensitivity.py",
-        REPO_ROOT / "scripts/summarise_ratio_revisions.py",
     ]
     manifest = {
         "sha256": source_hashes | file_hashes(inputs),

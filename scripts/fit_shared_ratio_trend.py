@@ -12,12 +12,12 @@ import pandas as pd
 import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
-from fit_ratio_trends import summaries
 
 from dspopulations_uk_births import comparison
 from dspopulations_uk_births.file_io import save_json, save_table, write_atomically
 from dspopulations_uk_births.models import fitting, ukb02, ukb05
 from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
+from dspopulations_uk_births.posterior import interval_summary
 from dspopulations_uk_births.runs import (
     create_run,
     diagnostics_pass,
@@ -39,7 +39,7 @@ def trend_tables(draws: xr.Dataset) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
             "series": "Shared"
             if len(nations) == 3
             else "Shared (" + " and ".join(nations) + ")",
-            **summaries(shared),
+            **interval_summary(shared),
             "probability_decline": float((shared < 0).mean()),
         }
     ]
@@ -48,7 +48,7 @@ def trend_tables(draws: xr.Dataset) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
         rates.append(
             {
                 "series": nation,
-                **summaries(values),
+                **interval_summary(values),
                 "probability_decline": float((values < 0).mean()),
             }
         )
@@ -59,7 +59,7 @@ def trend_tables(draws: xr.Dataset) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
             {
                 "first": first,
                 "second": second,
-                **summaries(difference),
+                **interval_summary(difference),
                 "probability_first_lower": float((difference < 0).mean()),
             }
         )
@@ -67,7 +67,10 @@ def trend_tables(draws: xr.Dataset) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return (
         pd.DataFrame(rates),
         pd.DataFrame(pairs),
-        {**summaries(gap), "probability_range_over_2pp": float((gap > 2).mean())},
+        {
+            **interval_summary(gap),
+            "probability_range_over_2pp": float((gap > 2).mean()),
+        },
     )
 
 
@@ -107,8 +110,8 @@ def fit(
                 Path(__file__),
                 Path(ukb02.__file__),
                 Path(ukb05.__file__),
+                Path(comparison.__file__),
                 Path(fitting.__file__),
-                REPO_ROOT / "scripts/fit_ratio_trends.py",
                 DATA_DIR / "recorded-to-expected.csv",
                 REPO_ROOT / "uv.lock",
             ]

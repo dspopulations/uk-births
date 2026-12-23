@@ -5,19 +5,16 @@
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
-from functools import cache
 from itertools import combinations, product
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from check_joint_sensitivity import CHECKS
 from check_register_completeness import adjusted_changes, register_periods
 from dse_research_utils.environment.setup import init_script
 from dse_research_utils.metadata.provenance import sha256_file
 from fit_shared_ratio_trend import checked_observations, fit
-from summarise_ratio_revisions import changes, log_count_weights
 
 from dspopulations_uk_births import (
     comparison,
@@ -26,16 +23,21 @@ from dspopulations_uk_births import (
 )
 from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.joint_register_age import (
-    Scenario,
-    exposure_key,
-    translated_log_weights,
+from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
+from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.posterior import (
+    SortedDraws,
+    annual_changes,
+    enough_support,
+    normalised_weights,
+    open_posterior,
 )
-from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
 from dspopulations_uk_births.register_age import PATHS, SHAPES
+from dspopulations_uk_births.reweighting import nation_log_weights, relative_recording
 from dspopulations_uk_births.runs import (
     create_run,
     file_hashes,
+    project_code,
     read_json,
     verify_hashes,
 )
@@ -53,8 +55,8 @@ DIRECT = Scenario(
 )
 
 
-def ordered_draws(p, recording, periods):
-    base = changes(p)
+def policy_draws(p, recording, periods):
+    base = annual_changes(p)
     values = {
         ("stable" if recording == "stable" else "offset", q): base[q]
         for q in QUANTITIES
@@ -82,12 +84,7 @@ def ordered_draws(p, recording, periods):
             common = adjusted_changes(slopes, periods, np.full(len(periods), 2 * sign))
             for q in QUANTITIES:
                 values[f"common-{2 * sign:+d}", q] = common[q]
-    ordered = {}
-    for key, draws in values.items():
-        v = draws.ravel()
-        order = v.argsort()
-        ordered[key] = (order, v[order], v)
-    return ordered
+    return {key: SortedDraws(draws) for key, draws in values.items()}
 
 
 def expected_array(rows, lookup, scenario):
@@ -109,39 +106,6 @@ def scenario_rows(rows, lookup, scenario, versions, relative):
     )
 
 
-def likelihood_for_nation(p, source, versions, lookup, relative, nation):
-    mask = source.nation.eq(nation).to_numpy()
-    rows = source.loc[mask]
-    era, names = pd.factorize(rows.definition)
-    alpha = np.exp(-2 * p.log_extra_cv.sel(nation=nation).values.reshape(-1, 1))
-    exposure = rows.expected_live_births.to_numpy()
-    mean = p.ratio.values.reshape(-1, len(source))[:, mask] * exposure
-    prob = mean / (mean + alpha)
-    levels = p.log_level.sel(era=names.tolist()).values.reshape(-1, len(names))
-    adjustment = (
-        relative[mask]
-        / rows.get("relative_recording", pd.Series(1.0, index=rows.index)).to_numpy()
-    )
-    count_weights = {}
-    for vintage, target in versions.items():
-        changed = source.assign(
-            recorded_live_births=target.recorded_live_births.to_numpy()
-        )
-        count_weights[vintage] = (
-            log_count_weights(p, source, changed)[:, :, mask].sum(axis=-1).ravel()
-        )
-
-    @cache
-    def weights(key, vintage):
-        log_scale = np.log(lookup[key] / exposure * adjustment)
-        observed = versions[vintage].recorded_live_births.to_numpy()[mask]
-        return count_weights[vintage] + translated_log_weights(
-            log_scale, era, observed, alpha, prob, levels
-        )
-
-    return weights
-
-
 def evaluate(
     folder,
     scenarios,
@@ -155,33 +119,28 @@ def evaluate(
     diagnostics,
 ):
     failed = []
-    with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
+    with open_posterior(folder) as p:
         weights = [
-            likelihood_for_nation(p, source, versions, lookup, relative, n)
+            nation_log_weights(p, source, versions, lookup, relative, n)
             for n in NATIONS
         ]
-        ordered = ordered_draws(p, recording, periods)
+        policies = policy_draws(p, recording, periods)
         for scenario in scenarios:
-            logw = sum(
-                fn(exposure_key(n, scenario), scenario.vintage)
-                for n, fn in zip(NATIONS, weights, strict=True)
+            logw = np.sum(
+                [
+                    fn(exposure_key(n, scenario), scenario.vintage)
+                    for n, fn in zip(NATIONS, weights, strict=True)
+                ],
+                axis=0,
             )
-            w = np.exp(logw - logw.max())
-            w /= w.sum()
-            ess = float(1 / (w @ w))
-            if not np.isfinite(ess):
-                raise ValueError(f"Invalid weights for {scenario}")
-            if ess < 0.1 * len(w):
+            w, ess = normalised_weights(logw)
+            if not enough_support(ess, len(w)):
                 failed.append((ess, scenario))
                 continue
             key = tuple(scenario)
             diagnostics.append((*key, folder.name, ess, len(w), w.max()))
-            for (policy, q), (order, sorted_draws, draws) in ordered.items():
-                cdf = np.cumsum(w[order])
-                low, median, high = sorted_draws[
-                    np.searchsorted(cdf, cdf[-1] * np.array([0.025, 0.5, 0.975]))
-                ]
-                results.append((*key, policy, q, w @ draws, low, median, high))
+            for (policy, q), draws in policies.items():
+                results.append((*key, policy, q, draws.mean(w), *draws.quantiles(w)))
     return failed
 
 
@@ -191,9 +150,7 @@ def process_recording(
     out = run / recording
     out.mkdir()
     rows = checked_observations(completeness / recording, latest)
-    relative = rows.get(
-        "relative_recording", pd.Series(1.0, index=rows.index)
-    ).to_numpy()
+    relative = relative_recording(rows)
     keys = ["nation", "shape", "start", "end", "allocation", "curve"]
     lookup = {
         key: g.set_index("year")
@@ -307,10 +264,8 @@ def process_recording(
             folder,
             target=0.995,
         )
-        with xr.open_dataset(
-            folder / "fit.nc", group="posterior", engine="h5netcdf"
-        ) as p:
-            direct = changes(p)
+        with open_posterior(folder) as p:
+            direct = annual_changes(p)
             data = result.loc[
                 result[list(Scenario._fields)].eq(DIRECT._asdict()).all(axis=1)
             ].copy()
@@ -375,10 +330,7 @@ def main():
             files.update(task.result())
     inputs |= file_hashes(
         [
-            Path(__file__),
-            Path(joint_register_age.__file__),
-            Path(revisions.__file__),
-            REPO_ROOT / "scripts/check_joint_sensitivity.py",
+            *project_code(),
             DATA_DIR / "extracted/morris-2005.csv",
             DATA_DIR / "register-observations.csv",
         ]

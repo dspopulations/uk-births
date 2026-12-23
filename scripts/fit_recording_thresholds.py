@@ -9,8 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
-from check_joint_register_age import likelihood_for_nation
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
 from fit_shared_ratio_trend import checked_observations, resume_fit
@@ -23,6 +21,12 @@ from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.models.ukb02 import SHARED_SLOPE_SD
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR, REPO_ROOT
+from dspopulations_uk_births.posterior import (
+    enough_support,
+    normalised_weights,
+    open_posterior,
+)
+from dspopulations_uk_births.reweighting import nation_log_weights, relative_recording
 from dspopulations_uk_births.runs import (
     create_run,
     file_hashes,
@@ -137,7 +141,7 @@ def probabilities(
         latest[["nation", "year", "definition"]],
     )
     np.testing.assert_allclose(
-        source.get("relative_recording", 1.0),
+        relative_recording(source),
         at_rate(source_rate, signs, time),
         rtol=1e-12,
     )
@@ -145,7 +149,7 @@ def probabilities(
     # time factor. The national deviations and their scale have unchanged priors.
     sign = signs[latest.nation.eq("Scotland")][0]
     shift, relative = translated_recording(rate, source_rate, signs, time, sign)
-    with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
+    with open_posterior(folder) as p:
         shared = p.shared.values.ravel()
         prior = -shift * (shared + shift / 2) / SHARED_SLOPE_SD**2
         if target == "Shared":
@@ -154,20 +158,20 @@ def probabilities(
             a, b = target.split(" faster than ")
             positive = (p.slope.sel(nation=a) > p.slope.sel(nation=b)).values.ravel()
         functions = [
-            likelihood_for_nation(p, source, versions, lookups[n], relative, n)
+            nation_log_weights(p, source, versions, lookups[n], relative, n)
             for n in NATIONS
         ]
         vintage = old.vintage.to_numpy()
         probs, effective = np.empty(len(indices)), np.empty(len(indices))
+        supported = np.empty(len(indices), dtype=bool)
         for k, i in enumerate(indices):
             wlog = prior + sum(
                 fn(key, vintage[i]) for fn, key in zip(functions, keys[i], strict=True)
             )
-            w = np.exp(wlog - wlog.max())
-            w /= w.sum()
+            w, effective[k] = normalised_weights(wlog)
+            supported[k] = enough_support(effective[k], positive.size)
             probs[k] = w @ positive
-            effective[k] = 1 / (w @ w)
-        return probs, effective
+        return probs, effective, supported
 
 
 def analyse(target, out, baseline, old, reference, versions, lookups, keys):
@@ -210,7 +214,7 @@ def analyse(target, out, baseline, old, reference, versions, lookups, keys):
         )
         while len(todo):
             source_rate, folder = sources.pop(0)
-            p, ess = probabilities(
+            p, ess, ok = probabilities(
                 folder,
                 source_rate,
                 target,
@@ -221,9 +225,6 @@ def analyse(target, out, baseline, old, reference, versions, lookups, keys):
                 lookups,
                 keys,
             )
-            if not np.isfinite(ess).all():
-                raise ValueError("Non-finite posterior weights")
-            ok = ess >= 1000
             if np.any(ok):
                 result[todo[ok]] = p[ok]
                 diagnostics.append((rate, str(folder), ok.sum(), ess[ok].min()))

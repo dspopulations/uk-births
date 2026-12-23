@@ -9,8 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
-from check_joint_register_age import likelihood_for_nation
 from check_trend_thresholds import TARGETS, evaluate
 from dse_research_utils.environment.setup import init_script
 from fit_shared_ratio_trend import checked_observations
@@ -33,7 +31,13 @@ from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.joint_register_age import Scenario, exposure_key
 from dspopulations_uk_births.paths import DATA_DIR, RAW_DIR
+from dspopulations_uk_births.posterior import (
+    normalised_weights,
+    open_posterior,
+    require_support,
+)
 from dspopulations_uk_births.register_age import SHAPES
+from dspopulations_uk_births.reweighting import nation_log_weights
 from dspopulations_uk_births.runs import (
     file_hashes,
     project_code,
@@ -57,23 +61,23 @@ def adjusted_pair_check(run, manifest, latest, lookup):
     time = latest.year - latest.groupby("definition").year.transform("mean")
     sign = latest.nation.map({"Scotland": -1, "England": 1, "Wales": 0})
     records = []
-    with xr.open_dataset(anchor / "fit.nc", group="posterior", engine="h5netcdf") as p:
+    with open_posterior(anchor) as p:
         difference = (
             p.slope.sel(nation="Scotland") - p.slope.sel(nation="England")
         ).values.ravel()
         for rate in np.arange(10, 41) / 20:
             relative = np.exp(time * np.log1p(sign * rate / 100)).to_numpy()
-            logw = sum(
-                likelihood_for_nation(
-                    p, source, {"latest": latest}, lookup, relative, n
-                )(exposure_key(n, scenario), "latest")
-                for n in NATIONS
+            logw = np.sum(
+                [
+                    nation_log_weights(
+                        p, source, {"latest": latest}, lookup, relative, n
+                    )(exposure_key(n, scenario), "latest")
+                    for n in NATIONS
+                ],
+                axis=0,
             )
-            weights = np.exp(logw - logw.max())
-            weights /= weights.sum()
-            ess = 1 / (weights @ weights)
-            if ess < len(weights) * 0.1:
-                raise ValueError(f"Insufficient overlap at {rate}% recording change")
+            weights, ess = normalised_weights(logw)
+            require_support(ess, len(weights), f"a {rate}% recording change")
             prob = weights @ (difference > 0)
             records.append((rate, prob, ess))
             if prob > 0.975:

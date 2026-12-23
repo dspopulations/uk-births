@@ -5,17 +5,14 @@
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from scipy.optimize import brentq
-from scipy.special import expit, logit, logsumexp
-from scipy.stats import nbinom
+from scipy.special import expit, logit
 
 from dspopulations_uk_births.expected import (
     MORRIS_MIDPOINT,
     MORRIS_RATE,
     morris_probability,
 )
-from dspopulations_uk_births.models.ukb05 import LOG_LEVEL_MEAN, LOG_LEVEL_SD
 
 
 def risk_profiles(ages: np.ndarray, limits: pd.DataFrame) -> dict[str, np.ndarray]:
@@ -51,28 +48,3 @@ def risk_profiles(ages: np.ndarray, limits: pd.DataFrame) -> dict[str, np.ndarra
         delta = brentq(boundary_error, 0, 10, args=(sign,))
         curves[name] = morris_probability(ages - sign * delta)
     return curves
-
-
-def exposure_weights(
-    p: xr.Dataset, rows: pd.DataFrame, expected: np.ndarray
-) -> np.ndarray:
-    """Translate each register level and weight by the exact posterior density ratio."""
-    if (
-        p.observation.values.tolist()
-        != (rows.nation + " " + rows.year.astype(str)).tolist()
-    ):
-        raise ValueError("Posterior and observed years are out of order")
-    log_change = np.log(expected / rows.expected_live_births.to_numpy())
-    groups = pd.Series(log_change).groupby(rows.definition.to_numpy()).mean()
-    adjustment = groups.loc[rows.definition].to_numpy()
-    scale = np.exp(log_change - adjustment)
-    mean = p.ratio.values * rows.expected_live_births.to_numpy()
-    alpha = np.exp(-2 * p.log_extra_cv.sel(nation=rows.nation.to_numpy()).values)
-    observed = rows.recorded_live_births.to_numpy()
-    new = nbinom.logpmf(observed, alpha, alpha / (alpha + mean * scale))
-    old = nbinom.logpmf(observed, alpha, alpha / (alpha + mean))
-    level = p.log_level.values - LOG_LEVEL_MEAN
-    shift = groups.loc[p.era.values].to_numpy()
-    log_prior_change = (level * shift - 0.5 * shift**2).sum(axis=2) / LOG_LEVEL_SD**2
-    lw = (new - old).sum(axis=2) + log_prior_change
-    return np.exp(lw - logsumexp(lw)) * lw.size

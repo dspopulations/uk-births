@@ -3,8 +3,6 @@
 
 """Refit UKB02 after changing only matched register vintages."""
 
-from pathlib import Path
-
 import pandas as pd
 from dse_research_utils.environment.setup import init_script
 from fit_shared_ratio_trend import fit
@@ -14,7 +12,7 @@ from dspopulations_uk_births import revisions
 from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
 from dspopulations_uk_births.paths import DATA_DIR
-from dspopulations_uk_births.runs import create_run, file_hashes
+from dspopulations_uk_births.runs import create_run, file_hashes, project_code
 
 
 def main() -> None:
@@ -35,8 +33,7 @@ def main() -> None:
     paths = [
         register_file,
         DATA_DIR / "recorded-to-expected.csv",
-        Path(__file__),
-        Path(revisions.__file__),
+        *project_code(),
     ]
     save_json(file_hashes(paths), run / "revision-inputs.json")
 

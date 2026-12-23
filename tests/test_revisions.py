@@ -5,8 +5,6 @@
 
 import numpy as np
 import pandas as pd
-import pytest
-from summarise_ratio_revisions import revision_weights
 
 from dspopulations_uk_births.comparison import annual_counts
 from dspopulations_uk_births.paths import DATA_DIR
@@ -53,12 +51,3 @@ def test_comparable_vintages_keep_population_and_case_definition_fixed():
     assert len(early) == 19 and early.register_all_live_births.notna().all()
     assert early.loc[early.year.eq(2018), "register_all_live_births"].item() == 51315
     assert (matched.revision.eq(0)).sum() == 14
-
-
-def test_revision_weights_require_support_across_draws():
-    weights, ess = revision_weights(np.zeros((2, 15)), "uniform")
-    np.testing.assert_array_equal(weights, 1)
-    assert ess == pytest.approx(30)
-    for unsupported in (np.r_[0.0, np.full(29, -1000.0)], np.full(30, np.nan)):
-        with pytest.raises(ValueError, match="Insufficient weight overlap"):
-            revision_weights(unsupported, "revised counts")

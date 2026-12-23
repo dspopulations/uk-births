@@ -3,21 +3,25 @@
 
 """Compare annual trends using national and register totals at the same maternal ages."""
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
-import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from fit_ratio_trends import fit as fit_national
 from fit_shared_ratio_trend import fit as fit_shared
-from summarise_ratio_revisions import changes, paired_mean
 
 from dspopulations_uk_births.comparison import annual_counts, rescale_register_totals
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.maternal_age_sensitivity import exposure_weights
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
-from dspopulations_uk_births.runs import create_run, file_hashes
+from dspopulations_uk_births.paths import DATA_DIR
+from dspopulations_uk_births.posterior import (
+    SortedDraws,
+    annual_changes,
+    normalised_weights,
+    open_posterior,
+    paired_mean,
+    require_support,
+)
+from dspopulations_uk_births.reweighting import exposure_log_weights
+from dspopulations_uk_births.runs import create_run, file_hashes, project_code
 
 
 def main() -> None:
@@ -36,11 +40,9 @@ def main() -> None:
     estimates = []
     checks = []
     for model in ("shared", "national"):
-        with xr.open_dataset(
-            run / f"{model}-baseline/fit.nc", group="posterior", engine="h5netcdf"
-        ) as p:
+        with open_posterior(run / f"{model}-baseline") as p:
             if model == "shared":
-                draws = changes(p)
+                draws = annual_changes(p)
             else:
                 draws = {
                     name: 100 * np.expm1(p.log_trend.sel(trend_group=name).values)
@@ -60,12 +62,10 @@ def main() -> None:
                     rows.expected_live_births,
                 )
                 # Both models give each register level the same normal prior.
-                weights = exposure_weights(p, rows, expected)
-                ess = float(weights.sum() ** 2 / np.square(weights).sum())
-                if not np.isfinite(ess) or ess < 0.1 * weights.size:
-                    raise ValueError(
-                        f"Too little overlap to weight {model}, {scenario}"
-                    )
+                weights, ess = normalised_weights(
+                    exposure_log_weights(p, rows, expected)
+                )
+                require_support(ess, weights.size, f"{model}, {scenario}")
                 checks.append(
                     {
                         "model": model,
@@ -77,13 +77,8 @@ def main() -> None:
                 for quantity, values in draws.items():
                     if model == "national" and quantity != scenario:
                         continue
-                    mean, reverse_shift, se = paired_mean(values, weights)
-                    low, median, high = np.quantile(
-                        values.ravel(),
-                        [0.025, 0.5, 0.975],
-                        weights=weights.ravel(),
-                        method="inverted_cdf",
-                    )
+                    mean, shift, se = paired_mean(values, weights)
+                    low, median, high = SortedDraws(values).quantiles(weights)
                     estimates.append(
                         {
                             "model": model,
@@ -91,7 +86,7 @@ def main() -> None:
                             "quantity": quantity,
                             "baseline_mean": float(values.mean()),
                             "rescaled_mean": mean,
-                            "shift_pp_per_year": -reverse_shift,
+                            "shift_pp_per_year": shift,
                             "simulation_se_shift": se,
                             "median": median,
                             "lower_95": low,
@@ -100,13 +95,7 @@ def main() -> None:
                     )
     save_table(pd.DataFrame(estimates), run / "trend-comparisons.csv")
     save_table(pd.DataFrame(checks), run / "weight-checks.csv")
-    inputs = [
-        Path(__file__),
-        REPO_ROOT / "scripts/summarise_ratio_revisions.py",
-        REPO_ROOT / "src/dspopulations_uk_births/comparison.py",
-        REPO_ROOT / "src/dspopulations_uk_births/maternal_age_sensitivity.py",
-        DATA_DIR / "recorded-to-expected.csv",
-    ]
+    inputs = [*project_code(), DATA_DIR / "recorded-to-expected.csv"]
     save_json(
         {
             "sha256": file_hashes(inputs),

@@ -8,23 +8,20 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from dse_research_utils.environment.setup import init_script
-from fit_ratio_trends import summaries
 from fit_shared_ratio_trend import fit
 
 from dspopulations_uk_births.comparison import NATIONS, annual_counts
 from dspopulations_uk_births.file_io import save_json, save_table
-from dspopulations_uk_births.paths import DATA_DIR, REPO_ROOT
-from dspopulations_uk_births.runs import create_run, file_hashes
+from dspopulations_uk_births.paths import DATA_DIR
+from dspopulations_uk_births.posterior import interval_summary, open_posterior
+from dspopulations_uk_births.runs import create_run, file_hashes, project_code
 
 
 def register_periods(rows: pd.DataFrame, stable_fit: Path) -> pd.DataFrame:
     """Average the within-period likelihood information over the stable fit's draws."""
     records = []
-    with xr.open_dataset(
-        stable_fit / "fit.nc", group="posterior", engine="h5netcdf"
-    ) as p:
+    with open_posterior(stable_fit) as p:
         for _, group in rows.groupby(["nation", "source", "definition"]):
             nation, source, definition = group[["nation", "source", "definition"]].iloc[
                 0
@@ -112,9 +109,7 @@ def adjusted_changes(
 def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
     periods = register_periods(rows, run / "stable")
     save_table(periods, run / "register-periods.csv")
-    with xr.open_dataset(
-        run / "stable/fit.nc", group="posterior", engine="h5netcdf"
-    ) as p:
+    with open_posterior(run / "stable") as p:
         slopes = (
             p.slope.sel(nation=list(NATIONS))
             .transpose("chain", "draw", "nation")
@@ -132,7 +127,7 @@ def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
                 {
                     **assumptions,
                     "quantity": name,
-                    **summaries(draws),
+                    **interval_summary(draws),
                     "probability_negative": float((draws < 0).mean()),
                 }
             )
@@ -147,7 +142,7 @@ def summarise_scenarios(rows: pd.DataFrame, run: Path) -> None:
     save_table(
         pd.DataFrame(
             [
-                {"quantity": name, **summaries(100 * np.expm1(values))}
+                {"quantity": name, **interval_summary(100 * np.expm1(values))}
                 for name, values in thresholds.items()
             ]
         ),
@@ -199,12 +194,7 @@ def main() -> None:
     fit(rows, run / "stable")
     summarise_scenarios(rows, run)
     direct_checks(rows, run)
-    files = [
-        Path(__file__),
-        REPO_ROOT / "scripts/fit_shared_ratio_trend.py",
-        REPO_ROOT / "scripts/fit_ratio_trends.py",
-        DATA_DIR / "recorded-to-expected.csv",
-    ]
+    files = [*project_code(), DATA_DIR / "recorded-to-expected.csv"]
     save_json(file_hashes(files), run / "analysis-inputs.json")
 
 

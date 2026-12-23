@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
 from dse_research_utils.environment.setup import init_script
 from fit_recording_thresholds import (
     ANCHORS,
@@ -18,10 +17,14 @@ from fit_recording_thresholds import (
 )
 from fit_shared_ratio_trend import checked_observations, resume_fit
 from scipy.optimize import brentq
-from scipy.special import softmax
-from summarise_ratio_revisions import batch_mean_se
 
 from dspopulations_uk_births.file_io import save_json, save_table
+from dspopulations_uk_births.posterior import (
+    batch_mean_se,
+    normalised_weights,
+    open_posterior,
+    require_support,
+)
 from dspopulations_uk_births.runs import file_hashes, project_code, read_json
 
 
@@ -40,7 +43,7 @@ def check(run, row, reference):
     rate = (row.inside_lower + row.inside_upper) / 2
     target = rows.assign(relative_recording=at_rate(rate, signs, time))
     resume_fit(target, folder, target=0.995)
-    with xr.open_dataset(folder / "fit.nc", group="posterior", engine="h5netcdf") as p:
+    with open_posterior(folder) as p:
         mean = p.ratio.values * rows.expected_live_births.to_numpy()
         alpha = np.exp(-2 * p.log_extra_cv.sel(nation=rows.nation.to_numpy()).values)
         success = mean / (mean + alpha)
@@ -53,29 +56,30 @@ def check(run, row, reference):
 
         def probability(change):
             # Exact negative binomial likelihood ratio, retaining the direct
-            # fit's parameters. Terms constant across draws cancel in softmax.
+            # fit's parameters. Terms constant across draws cancel in the weights.
             logscale = time * (
                 np.log1p(signs * change / 100) - np.log1p(signs * rate / 100)
             )
             logw = -((alpha + count) * np.log1p(success * np.expm1(logscale))).sum(
                 axis=2
             )
-            w = softmax(logw)
-            return (w * positive).sum(), w
+            w, ess = normalised_weights(logw)
+            return (w * positive).sum(), w, ess
 
         cut = 0.5 if "median" in name else 0.975
         width = 0.2
         while True:
             low, high = max(0, rate - width), rate + width
-            pl, wl = probability(low)
-            ph, wh = probability(high)
-            if min(1 / (wl**2).sum(), 1 / (wh**2).sum()) < 1000:
-                raise ValueError(f"Insufficient overlap for the direct check: {name}")
+            pl, _, ess_low = probability(low)
+            ph, _, ess_high = probability(high)
+            require_support(
+                min(ess_low, ess_high), positive.size, f"the direct check of {name}"
+            )
             if pl <= cut < ph:
                 break
             width *= 2
         root = brentq(lambda c: probability(c)[0] - cut, low, high)
-        prob, w = probability(root)
+        prob, w, ess = probability(root)
         # Keep consecutive draws together and split each chain separately.
         influence = w * w.size * (positive - prob)
         se_prob = batch_mean_se(influence)
@@ -88,7 +92,7 @@ def check(run, row, reference):
             rate,
             positive.mean(),
             root,
-            1 / (w**2).sum(),
+            ess,
             se_prob / gradient,
         )
 
