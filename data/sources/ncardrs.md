@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
+> AI-assisted draft by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # National Congenital Anomaly and Rare Disease Registration Service (NCARDRS)
 
@@ -7,7 +7,7 @@ Record updated 9 December 2026. The releases cover the 2015 to 2023 birth cohort
 
 ## Terms
 
-Contains public sector information licensed under the Open Government Licence v3.0. Attribution belongs to Public Health England, NHS Digital and NHS England for their respective releases. We retain unchanged data workbooks. For the two early PDFs and the illustrated 2021 workbook we keep the original files locally and distribute numerical extracts, as the licence excludes logos and third-party material. [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), [NHS England terms, section 8](https://digital.nhs.uk/about-nhs-digital/terms-and-conditions).
+Contains public sector information licensed under the Open Government Licence v3.0. Attribution belongs to Public Health England, NHS Digital and NHS England for their respective releases. We retain unchanged data workbooks. For the two early PDFs, the 2020 release page and the illustrated 2021 workbook we keep the original files locally and distribute numerical extracts, as the licence excludes logos and third-party material. [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), [NHS England terms, section 8](https://digital.nhs.uk/about-nhs-digital/terms-and-conditions).
 
 ## Releases
 

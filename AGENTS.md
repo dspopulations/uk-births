@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Repository assistant instructions
 
@@ -105,7 +105,7 @@ A posterior interval describes uncertainty given the model. It does not cover ev
 
 Name notes `YYYYMMDDHHMM-slug.md` and add a row for each to `notes/README.md`. A test checks the index. A note records what was true when it was written. Correct an earlier conclusion with a notice that links to its successor.
 
-The report book in `docs/report` renders in place to `output/report`, which git ignores: run `quarto render docs/report`. A report for a single model run is a template in `docs/`. Its script copies the template into the run directory with the run's artefacts, and renders the copy.
+The report book in `docs/report` renders in place to `output/report`, which git ignores: run `quarto render docs/report`. The working paper and supplement in `docs/paper` render to `output/paper`: run `quarto render docs/paper`. Scripts write the tables and figures that the paper and report include. Do not edit those files by hand. See `docs/paper/README.md` for the order to run the scripts.
 
 ## Code conventions
 

@@ -9,8 +9,8 @@ Two tables in ``data/`` hold the study's data:
   as each source published them. A row covers one release, nation, area,
   period, maternal-age band, outcome and case definition, and holds either
   the figure the source reported or the source's own estimate.
-- ``births-by-mother-age.csv``: all births by nation, calendar year and
-  mother's age, the denominators for expected births.
+- ``births-by-mother-age.csv``: all births by nation, year of birth or
+  registration, and mother's age. Expected births are calculated from them.
 
 Each row names the release it came from. A restated figure is a new row with
 its own release and vintage, so every published version stays in the data.

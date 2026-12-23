@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Data preparation
 
@@ -25,7 +25,7 @@ To refresh the Northern Ireland extract, save the four study PDFs listed in the 
 
 1. **Record the source.** Write `data/sources/<source>.md` from the [template](../data/sources/README.md), including its terms.
 2. **Save the raw files.** Put each published file, unchanged, in `data/raw/<source>/`. Record its SHA-256 checksum and the date it was read. `.gitattributes` turns off line-ending conversion under `data/raw/`, so a checkout keeps the published bytes.
-3. **Parse.** Add `src/dspopulations_uk_births/sources/<source>.py`. It reads the raw files and returns frames with the [schema](../src/dspopulations_uk_births/schema.py) columns. For each figure, it records where it was read: a sheet and cell range, a table, or a page and sentence.
+3. **Parse.** Add `src/dspopulations_uk_births/sources/<source>.py`. SLiCCD shares `cardriss.py`, because both come from Public Health Scotland, and NDSCR has a module for each publication. Each module checks its raw files against the source record with `check_raw_file`, then returns frames with the [schema](../src/dspopulations_uk_births/schema.py) columns. For each figure, it records where it was read: a sheet and cell range, a table, or a page and passage.
 4. **Test the parser** against the raw files, with expected values for a few figures checked by eye against the publication.
 5. **Build the tidy tables.** Run `uv run python scripts/prepare_data.py` to write the register observations, maternal-age counts, annual expected births and the recorded-to-expected ratios.
 6. **Validate.** Run `uv run python scripts/validate_data.py`. CI runs it too.
@@ -78,15 +78,15 @@ For 1989 to 1997 the [supplement](paper/supplement.qmd#estimating-births-from-19
 
 ## Checks across sources
 
-These need more than one source, so they live in analysis scripts and notes rather than in the schema checks:
+The schema checks cover one table at a time. These checks compare sources or releases:
 
-- register denominators against ONS, NRS and NISRA births;
-- NCARDRS against EUROCAT for England, and CARIS against EUROCAT for Wales;
-- each release against the previous one, listing every revised figure.
+- The build compares each register's live birth denominator with the total births used in the expectation. It records the result in `denominator_check`.
+- `scripts/build_paper_results.py` compares pooled EUROCAT counts with the study's rate for Great Britain. The exports give no separate count for each register, so they cannot check NCARDRS or CARIS directly. [EUROCAT source record](../data/sources/eurocat.md#counts-and-limits).
+- The [note on register revisions](../notes/202612061622-effect-of-register-revisions.md) compares first published counts with later restatements. The [revised trend estimates](../notes/202612061725-corrected-denominators-and-trends.md) supersede its numerical results.
 
 ## Figures from PDF text
 
-Some figures appear only in a report's text, for example where a table is published as an image. A parser may read such a figure from the PDF's extracted text. Its `location` names the page and quotes enough of the sentence to find it. A test pins the value.
+Some figures appear only in a report's text, for example where a table is published as an image. A parser may read such a figure from the PDF's extracted text. Its `location` names the page and the passage or table. A test pins the value.
 
 ## Projection inputs
 

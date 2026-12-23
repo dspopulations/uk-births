@@ -42,7 +42,8 @@ from dspopulations_uk_births.sources.ons import COMBINED
 from dspopulations_uk_births.study import RECENT_PERIODS
 
 PERIODS = ((1989, 1994), *RECENT_PERIODS)
-# Doidge et al. give this central estimate and plausible range for 1998 to 2013.
+# Prevalence per 10,000 and its plausible range for 1998 to 2013, from Doidge et al.
+# The source record still needs the page.
 DOIDGE_PREVALENCE = {"lower": 11.6, "central": 12.3, "upper": 12.7}
 CONTRASTS = (("long", PERIODS[0], PERIODS[1]), ("recent", PERIODS[1], PERIODS[2]))
 COMPONENTS = ("total births", "maternal age", "remaining ratio")

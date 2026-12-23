@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Study aims and plan
 
@@ -64,8 +64,8 @@ The DHSC abortion statistics under ground E are excluded. The Department of Heal
 ## Checks on the data
 
 - Counts divided by denominators reproduce the published rates and intervals.
-- Register denominators agree with ONS, NRS and NISRA births.
-- NCARDRS agrees with EUROCAT for England, and CARIS with EUROCAT for Wales.
+- Compare register denominators with ONS, NRS and NISRA births, and flag each difference. The English totals match in 2018 to 2022, and the register gives none for 2015 to 2017. The English total for 2023 differs, as does every Welsh and Scottish total used in the trends. [Denominator check](../notes/202612061725-corrected-denominators-and-trends.md#which-years-remain).
+- Compare the UK and Great Britain rates with pooled counts from regional EUROCAT registers. The export gives no separate count for each register, so it cannot check NCARDRS or CARIS alone. [EUROCAT source record](../data/sources/eurocat.md#counts-and-limits).
 - Every revision between releases is listed.
 - NDSCR and NCARDRS overlap. The NCARDRS 2015 report gives live birth outcomes for English diagnoses from 2005 to 2014. The NDSCR 2013 report gives England and Wales combined to 2013. Both series are dated by diagnosis. [NCARDRS source record](../data/sources/ncardrs.md) and [NDSCR source record](../data/sources/ndscr.md).
 - On 8 December 2026, no register release in the [register table](../data/register-observations.csv) gave live births with Down syndrome by maternal age. NDSCR table 5 gives all diagnoses by mother's age band. The Dean study gives live births by age band for one Northern Ireland district. [NDSCR source record](../data/sources/ndscr.md#2013-annual-report) and [Northern Ireland studies](../data/sources/ni-studies.md).
@@ -74,22 +74,22 @@ The DHSC abortion statistics under ground E are excluded. The Department of Heal
 
 1. **Descriptive trends.** Expected births and the ratio of recorded to expected live births. The [first note](../notes/202612061552-recorded-and-expected-live-births.md) compared them by nation and period.
 2. **UKB01.** Recent register counts in each nation and year are negative binomial around age-expected births times the ratio, with recording fixed at reference values. The log ratio follows two straight segments joined in 2019. [Technical report](../docs/report/models.qmd).
-3. **UKB02.** A shared trend with a deviation for each nation. The [first fit](../notes/202612061614-shared-ratio-trend.md) covers England, Wales and Scotland over their observed years and allows for changes of method.
+3. **UKB02.** A shared trend with a deviation for each nation. The [first fit](../notes/202612061614-shared-ratio-trend.md) covers England, Wales and Scotland over their observed years and allows for changes of method. The [corrected fit](../notes/202612061725-corrected-denominators-and-trends.md) supersedes its results.
 4. **UKB03.** UKB01 with recording estimated for each register definition, and the Scottish validation study informing capture in 2019 and 2020. Recording is identified mainly by its priors where no validation data exist. [Technical report](../docs/report/models.qmd#how-completeness-enters-the-fit).
-5. **UKB04.** Model all affected pregnancies, then the share born alive within them. This separates rising prenatal diagnosis from rising maternal age, and needs counts by outcome.
-6. **Projections.** Posterior predictions from projected births by mother's age.
-7. **Factors.** Only if the data review supports it: screening changes as covariates, such as non-invasive prenatal testing from 30 April 2018 in Wales and 1 June 2021 in England, and regional differences.
+5. **UKB04.** Planned. Model all affected pregnancies, then the share born alive within them. This separates rising prenatal diagnosis from rising maternal age, and needs counts by outcome.
+6. **UKB05.** A separate annual trend for each nation, with a new level at each change of register or case definition. [First fit](../notes/202612061600-national-ratio-trends.md) and [corrected results](../notes/202612061725-corrected-denominators-and-trends.md#full-series-results).
+7. **Projections.** Posterior predictions from projected births by mother's age. [Results](../docs/report/projections.qmd).
+8. **Factors.** Only if the data review supports it: screening changes as covariates, such as non-invasive prenatal testing from 30 April 2018 in Wales and 1 June 2021 in England, and regional differences.
 
 ## Milestones
 
 1. Scaffold the repository. Done on 5 December 2026.
-2. Write the phase 1 source records and parsers, then a descriptive note for England and Wales. On 6 December 2026 the study added the [NDSCR financial-year and calendar-year series](../data/sources/ndscr.md).
+2. Wrote the phase 1 source records and parsers, and a [descriptive note](../notes/202612061552-recorded-and-expected-live-births.md), on 6 December 2026. They include the [NDSCR financial-year and calendar-year series](../data/sources/ndscr.md).
 3. Checked EUROCAT on 8 December 2026. Its historical register profile reproduces the England and Wales source. The August 2026 public chart groups live births with stillbirths. The spreadsheet export lists live births separately in the `LB N` column for the selected registers pooled. Supplementary Table 16 uses that column for five registers in 2014 and 2015. [EUROCAT source record and export](../data/sources/eurocat.md) and [source comparison](../docs/report/sources.qmd).
-4. Use the verified Northern Ireland study counts already collected. The search for annual Northern Ireland figures closed on 6 December 2026. [Search record](../notes/202612061325-northern-ireland-annual-counts.md).
+4. Used the Northern Irish neonatal count for 1997 to 2001 to [check the historical estimates](../docs/paper/supplement.qmd#using-the-northern-irish-neonatal-count). The search for annual Northern Ireland figures closed on 6 December 2026. [Search record](../notes/202612061325-northern-ireland-annual-counts.md).
 5. Fitted UKB01, UKB02, UKB03 and UKB05. The [technical report](../docs/report/index.qmd) covers the data checks, historical estimates, recent models and projections.
 6. Produced [projections through mid-2036](../docs/report/projections.qmd) under three ONS fertility assumptions and two assumptions about future trends.
 
 ## Open decisions
 
 - Move the Morris curve from the US births study into `dse-research-utils`, so both studies use one copy.
-- The paper reports both 2014 adjustments. Direct resident birth-year evidence would allow a check on that estimate.

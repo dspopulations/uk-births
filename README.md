@@ -1,5 +1,5 @@
 > [!NOTE]
-> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5).
+> AI-assisted draft by Claude Code (Opus 5.5). AI-assisted revision by Codex (GPT-6). AI-assisted revision by Claude Code (Opus 5.5). AI-assisted revision by Claude Code (Opus 5.6).
 
 # Live births with Down syndrome in the UK
 
@@ -21,7 +21,7 @@ The registers that count births with Down syndrome have changed several times:
 - Scotland's [linked records](data/sources/sliccd.md) cover 2000 to 2021. The [CARDRISS register](data/sources/cardriss.md) covers 2021 to 2024. Each release keeps its own live birth counts.
 - Northern Ireland's [PHA core tables](data/sources/pha-ni.md) report births with Down syndrome. The tables do not give a separate live birth count. [Northern Ireland studies](data/sources/ni-studies.md) give live birth counts for several periods between 1961 and 2001.
 
-The study puts these sources into one series, keeps every published version of each figure, and checks the sources against each other and against EUROCAT. It then models the trends with PyMC. It separates three drivers: the number of births, mothers' ages, and the remaining change in estimated births relative to age-expected births. The remaining change can reflect prenatal screening and termination, other pregnancy outcomes and changes in recording. The data alone cannot attribute it to screening policy.
+The study puts these sources into one series, keeps every published version of each figure, and compares the sources with each other and with regional EUROCAT counts. It then models the trends with PyMC. It separates three drivers: the number of births, mothers' ages, and the remaining change in estimated births relative to age-expected births. The remaining change can reflect prenatal screening and termination, other pregnancy outcomes and changes in recording. The data alone cannot attribute it to screening policy.
 
 The [corrected trend estimates](notes/202612061725-corrected-denominators-and-trends.md) compare England, Wales and Scotland and allow for changes in register or case definition. Excluding years in which the published birth totals differ leaves England alone. A separate comparison retains Scotland using the year of registration. The [period weights of 7 December 2026](notes/202612071138-recording-changes-within-register-periods.md) correct how those estimates allow for changes in recording within a register period.
 
@@ -54,20 +54,7 @@ The configured platforms are Linux x86-64 and arm64, Apple Silicon macOS and Win
 
 ## Checks
 
-Install [fnm](https://github.com/Schniz/fnm) to select the Node.js version in `.nvmrc`, and [pnpm](https://pnpm.io/installation) at the version pinned in `package.json`. Then run:
-
-```bash
-uv run ruff check src scripts tests
-uv run ruff format --check src scripts tests
-uv run ty check
-uv run python scripts/validate_data.py
-uv run pytest
-pnpm install --frozen-lockfile
-pnpm run spellcheck
-pnpm run format:check
-```
-
-The default pytest run excludes slow model fits. Run `uv run pytest -m slow` when a change needs them.
+Install [fnm](https://github.com/Schniz/fnm) to select the Node.js version in `.nvmrc`, and [pnpm](https://pnpm.io/installation) at the version pinned in `package.json`. Then run the [checks in the contributing guide](CONTRIBUTING.md#checks-before-opening-a-pull-request).
 
 ## Data and licences
 
@@ -77,4 +64,4 @@ The default pytest run excludes slow model fits. Run `uv run pytest -m slow` whe
 
 ## Technical report and projections
 
-The [technical report](docs/report/index.qmd) covers historical evidence, register completeness and projections from ONS births by maternal age. Build it with `quarto render docs/report`. The [model and projection note](notes/202612081015-modern-models-and-projections.md) identifies the checked runs. The [reviewer instructions](docs/paper/README.md#reviewer-materials) give the commands for the paper and report.
+The [technical report](docs/report/index.qmd) covers historical evidence, register completeness and projections from ONS births by maternal age. Build it with `quarto render docs/report`. The [run identifier](docs/paper/_analysis-run.qmd) names the fits behind the paper and the report. The [model and projection note](notes/202612081015-modern-models-and-projections.md) describes the first three fits, and the [Scottish overlap note](notes/202612081048-scottish-overlap.md) the fourth. The [reviewer instructions](docs/paper/README.md#reviewer-materials) give the commands for the paper and report.
